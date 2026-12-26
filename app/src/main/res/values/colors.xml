@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="v2_bg">#000000</color>
+    <color name="v2_bg_glow">#0B1420</color>
+    <color name="v2_card">#16191E</color>
+    <color name="v2_card_pressed">#1F242D</color>
+    <color name="v2_card_stroke">#16FFFFFF</color>
+    <color name="v2_text">#FFFFFF</color>
+    <color name="v2_text_sec">#8E8E93</color>
+    <color name="v2_accent">#3D8BFD</color>
+    <color name="v2_primary">#2B6FD6</color>
+    <color name="v2_primary_pressed">#1E5FAF</color>
+    <color name="v2_green">#30D158</color>
+    <color name="v2_red">#FF453A</color>
+    <color name="v2_yellow">#FFD60A</color>
+    <color name="v2_key_bg">#23272E</color>
+    <color name="v2_dock_border">#1C1C1E</color>
+    <color name="v2_sep">#14FFFFFF</color>
+</resources>

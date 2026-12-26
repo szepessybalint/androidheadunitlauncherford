@@ -1,0 +1,3276 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mondeo SYNC – Design Előnézet v2</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :root {
+    --bg: #000000;
+    --card: #16191E;
+    --card-border: rgba(255, 255, 255, 0.06);
+    --card-hover: #1D2128;
+    --text: #FFFFFF;
+    --text-sec: #8E8E93;
+    --accent: #3D8BFD;
+    --primary: #2B6FD6;
+    --primary-pressed: #1E5FAF;
+    --green: #30D158;
+    --red: #FF453A;
+    --key-bg: #23272E;
+    --dock-border: #1C1C1E;
+    --sep: rgba(255, 255, 255, 0.08);
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: #0D0F12;
+    color: #E8ECF0;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  /* Control panel (outside device frame) */
+  .ctrl-panel {
+    background: #14181F;
+    border-bottom: 1px solid #252C36;
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    font-size: 13px;
+  }
+
+  .ctrl-title {
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 14px;
+    margin-right: 4px;
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ctrl-group label {
+    color: var(--text-sec);
+    white-space: nowrap;
+  }
+
+  .ctrl-panel select,
+  .ctrl-panel button {
+    background: #1E242E;
+    color: #FFFFFF;
+    border: 1px solid #2E3746;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .ctrl-panel button:hover,
+  .ctrl-panel select:hover {
+    border-color: var(--accent);
+  }
+
+  .ctrl-panel button.active {
+    background: var(--primary);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .ctrl-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+
+  .ctrl-check input {
+    accent-color: var(--accent);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  .scale-badge {
+    margin-left: auto;
+    color: var(--text-sec);
+    font-size: 12px;
+    background: #0D1015;
+    border: 1px solid #252C36;
+    border-radius: 8px;
+    padding: 4px 10px;
+  }
+
+  /* Legend bar */
+  .legend-bar {
+    display: none;
+    background: #10141A;
+    border-bottom: 1px solid #252C36;
+    padding: 8px 18px;
+    font-size: 12px;
+    color: #CBD3DC;
+    gap: 6px 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .legend-bar.visible {
+    display: flex;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .legend-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #000000;
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  /* Stage + bezel */
+  .stage {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .device-scaler {
+    transform-origin: top center;
+  }
+
+  .device-bezel {
+    background: linear-gradient(180deg, #1E2126 0%, #0E1013 100%);
+    padding: 16px;
+    border-radius: 26px;
+    border: 1px solid #2F343D;
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    display: inline-block;
+  }
+
+  /* Physical screen (pure black for letterboxing) */
+  .screen {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Aspect ratio container inside physical screen */
+  .aspect-box {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse 65% 65% at 15% 10%, #0B1420 0%, #000000 72%);
+    overflow: hidden;
+    display: flex;
+  }
+
+  /* Scaled app root (dock + main) */
+  .app-root {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    color: var(--text);
+  }
+
+  /* Size classes */
+  .aspect-box.small {
+    --dock-w: 84px;
+    --dock-icon: 52px;
+    --pad: 12px;
+    --gap: 12px;
+    --title: 20px;
+    --freq: 64px;
+    --app-icon: 60px;
+    --key: 52px;
+    --ctrl-circle: 56px;
+    --radio-ruler-h: 48px;
+  }
+
+  .aspect-box.large {
+    --dock-w: 96px;
+    --dock-icon: 60px;
+    --pad: 16px;
+    --gap: 14px;
+    --title: 24px;
+    --freq: 96px;
+    --app-icon: 72px;
+    --key: 62px;
+    --ctrl-circle: 64px;
+    --radio-ruler-h: 56px;
+  }
+
+  /* Icon helper */
+  .icon {
+    display: block;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+
+  /* App icon rounded squares (~26% radius) */
+  .app-glyph {
+    border-radius: 26%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(0, 0, 0, 0.45);
+    flex-shrink: 0;
+  }
+
+  .app-glyph svg {
+    width: 56%;
+    height: 56%;
+  }
+
+  .g-carplay { background: linear-gradient(145deg, #2D7FF9, #184BA8); }
+  .g-radio   { background: linear-gradient(145deg, #FF9F0A, #D9480F); }
+  .g-phone   { background: linear-gradient(145deg, #30D158, #1E8E3E); }
+  .g-nav     { background: linear-gradient(145deg, #32ADE6, #0B6FA4); }
+  .g-dsp     { background: linear-gradient(145deg, #7A5AF8, #4229A6); }
+  .g-torque  { background: linear-gradient(145deg, #22B8CF, #0B7285); }
+  .g-music   { background: linear-gradient(145deg, #FF375F, #B0123A); }
+  .g-settings{ background: linear-gradient(145deg, #8E8E93, #48484A); }
+
+  /* Left Dock */
+  .dock {
+    position: relative;
+    width: var(--dock-w);
+    min-width: var(--dock-w);
+    height: 100%;
+    background: #000000;
+    border-right: 1px solid var(--dock-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 0;
+    flex-shrink: 0;
+  }
+
+  .dock-clock-block {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .dock-clock {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    line-height: 1.05;
+    color: var(--text);
+  }
+
+  .dock-bt {
+    width: 14px;
+    height: 14px;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+
+  .dock-logo-wrap {
+    position: relative;
+    width: calc(var(--dock-w) - 20px);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dock-logo-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+  }
+
+  .dock-quick-list {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dock-icon-btn {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 1px 0;
+  }
+
+  .dock-icon-btn::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 62%;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+
+  .dock-icon-btn.active::before {
+    opacity: 1;
+  }
+
+  .dock-icon-btn .app-glyph {
+    width: var(--dock-icon);
+    height: var(--dock-icon);
+    transition: transform 0.08s ease;
+  }
+
+  .dock-icon-btn:active .app-glyph {
+    transform: scale(0.92);
+  }
+
+  .aspect-box.small .dock {
+    padding: 8px 0;
+  }
+
+  .aspect-box.small .dock-quick-list {
+    gap: 8px;
+  }
+
+  .aspect-box.small .dock-icon-btn .app-glyph {
+    width: 44px;
+    height: 44px;
+  }
+
+  .aspect-box.small .dock-logo-wrap {
+    margin-bottom: 8px;
+  }
+
+  .dock-home-btn {
+    position: relative;
+    margin-top: auto;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: #1C1C1E;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .dock-home-btn:active {
+    background: #2B2F36;
+    transform: scale(0.94);
+  }
+
+  .dock-home-btn svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .aspect-box.small .dock-home-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  /* Main Area */
+  .main-area {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: var(--pad);
+    overflow: hidden;
+  }
+
+  .view {
+    display: none;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .view.active {
+    display: flex;
+  }
+
+  /* Card style */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+  }
+
+  /* ===== 1. DASHBOARD ===== */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: var(--gap);
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .carplay-card {
+    position: relative;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .carplay-card:active {
+    background: var(--card-hover);
+  }
+
+  .dash-date {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    font-size: 15px;
+    color: var(--text-sec);
+    font-weight: 500;
+  }
+
+  .carplay-circle {
+    width: calc(var(--app-icon) * 1.5);
+    height: calc(var(--app-icon) * 1.5);
+    border-radius: 50%;
+    background: linear-gradient(145deg, #2D7FF9, #184BA8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 12px 32px rgba(45, 127, 249, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    color: #FFFFFF;
+    margin-bottom: 18px;
+  }
+
+  .carplay-circle svg {
+    width: 48%;
+    height: 48%;
+  }
+
+  .carplay-title {
+    font-size: var(--title);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .carplay-sub {
+    font-size: 14px;
+    color: var(--text-sec);
+    margin-bottom: 20px;
+  }
+
+  .primary-pill {
+    background: var(--primary);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 999px;
+    padding: 11px 32px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .primary-pill:active {
+    background: var(--primary-pressed);
+  }
+
+  .dash-right {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .radio-widget {
+    position: relative;
+    flex: 1.3;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    min-height: 0;
+  }
+
+  .radio-widget:active {
+    background: var(--card-hover);
+  }
+
+  .widget-kicker {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .widget-freq-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .widget-freq {
+    font-size: calc(var(--freq) * 0.6);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+
+  .widget-unit {
+    font-size: 16px;
+    color: var(--text-sec);
+    font-weight: 500;
+  }
+
+  .widget-station {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .widget-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+  }
+
+  .round-btn {
+    border: none;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: #23272E;
+    color: #FFFFFF;
+    flex-shrink: 0;
+    transition: transform 0.08s ease;
+  }
+
+  .round-btn:active {
+    transform: scale(0.92);
+  }
+
+  .round-btn.accent {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .round-btn.green {
+    background: var(--green);
+    color: #FFFFFF;
+  }
+
+  .round-btn.red {
+    background: var(--red);
+    color: #FFFFFF;
+  }
+
+  .round-btn.sm {
+    width: 42px;
+    height: 42px;
+  }
+
+  .round-btn.sm svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .round-btn.md {
+    width: 48px;
+    height: 48px;
+  }
+
+  .round-btn.md svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .compact-tiles {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--gap);
+    min-height: 0;
+  }
+
+  .compact-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .compact-tile:active {
+    background: var(--card-hover);
+  }
+
+  .compact-tile .app-glyph {
+    width: var(--dock-icon);
+    height: var(--dock-icon);
+  }
+
+  .compact-tile-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.15;
+    max-width: 100%;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .aspect-box.small .compact-tile-label {
+    font-size: 12px;
+  }
+
+  /* ===== 2. ALKALMAZÁSOK ===== */
+  .apps-view-wrap {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .apps-pager {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    align-items: center;
+  }
+
+  .apps-pager::-webkit-scrollbar {
+    display: none;
+  }
+
+  .apps-page {
+    min-width: 100%;
+    height: 100%;
+    scroll-snap-align: start;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    align-items: center;
+    justify-items: center;
+    padding: 12px 10px;
+  }
+
+  .aspect-box.small .apps-page {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .app-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 140px;
+  }
+
+  .app-cell:active {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .app-cell .app-glyph {
+    width: var(--app-icon);
+    height: var(--app-icon);
+    font-size: calc(var(--app-icon) * 0.42);
+    font-weight: 700;
+  }
+
+  .app-cell-label {
+    font-size: 13px;
+    color: var(--text);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .page-dots {
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .page-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    border: none;
+    padding: 0;
+  }
+
+  .page-dot.active {
+    background: #FFFFFF;
+  }
+
+  /* ===== 3. RÁDIÓ (CUSTOM SCREEN) ===== */
+  .radio-screen-card {
+    width: 100%;
+    height: 100%;
+    padding: 16px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+  }
+
+  .aspect-box.small .radio-screen-card {
+    padding: 10px 14px;
+  }
+
+  .screen-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .screen-title {
+    font-size: var(--title);
+    font-weight: 600;
+    margin-right: auto;
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: #0D1014;
+    border: 1px solid var(--sep);
+    border-radius: 10px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .segmented button {
+    background: transparent;
+    color: var(--text-sec);
+    border: none;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .segmented button.active {
+    background: #2C313A;
+    color: #FFFFFF;
+  }
+
+  .aspect-box.small .segmented button {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .star-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #0D1014;
+    border: 1px solid var(--sep);
+    color: var(--text-sec);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .star-btn.fav {
+    color: #FFD60A;
+  }
+
+  .star-btn svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .radio-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .radio-freq-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10px;
+    line-height: 1;
+  }
+
+  .radio-freq-big {
+    font-size: var(--freq);
+    font-weight: 300;
+    letter-spacing: -2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .radio-unit-big {
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--text-sec);
+  }
+
+  .aspect-box.small .radio-unit-big {
+    font-size: 18px;
+  }
+
+  .radio-station-name {
+    font-size: 20px;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  .aspect-box.small .radio-station-name {
+    font-size: 17px;
+    margin-top: 2px;
+  }
+
+  .radio-rds-line {
+    font-size: 13px;
+    color: var(--text-sec);
+    margin-top: 3px;
+  }
+
+  .radio-chips {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .aspect-box.small .radio-chips {
+    margin-top: 5px;
+  }
+
+  .info-chip {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    color: var(--text-sec);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    padding: 2px 7px;
+  }
+
+  .info-chip.lit {
+    color: var(--accent);
+    border-color: rgba(61, 139, 253, 0.45);
+  }
+
+  /* Tuning ruler canvas */
+  .ruler-wrap {
+    width: 100%;
+    height: var(--radio-ruler-h);
+    background: #0D1015;
+    border: 1px solid var(--sep);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    cursor: ew-resize;
+    flex-shrink: 0;
+    touch-action: none;
+  }
+
+  .ruler-wrap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .radio-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  .aspect-box.small .radio-controls {
+    gap: 10px;
+  }
+
+  .radio-play-circle {
+    width: var(--ctrl-circle);
+    height: var(--ctrl-circle);
+  }
+
+  .radio-play-circle svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .scan-pill {
+    margin-left: 8px;
+    background: #23272E;
+    border: 1px solid var(--sep);
+    color: #FFFFFF;
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .scan-pill.scanning {
+    background: var(--primary);
+    border-color: var(--accent);
+  }
+
+  .scan-pill svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .preset-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .preset-btn {
+    background: #1C2027;
+    border: 1px solid var(--sep);
+    border-radius: 14px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #FFFFFF;
+    font-family: inherit;
+    min-width: 0;
+  }
+
+  .aspect-box.small .preset-btn {
+    padding: 6px 4px;
+  }
+
+  .preset-btn.active {
+    border-color: var(--accent);
+    background: rgba(61, 139, 253, 0.14);
+  }
+
+  .preset-btn:active {
+    transform: scale(0.96);
+  }
+
+  .preset-slot {
+    font-size: 11px;
+    color: var(--text-sec);
+    font-weight: 600;
+  }
+
+  .preset-freq {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 1px 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .aspect-box.small .preset-freq {
+    font-size: 14px;
+  }
+
+  .preset-name {
+    font-size: 11px;
+    color: var(--text-sec);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* ===== 4. TELEFON (CUSTOM SCREEN) ===== */
+  .phone-wrap {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    min-height: 0;
+  }
+
+  .bt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--sep);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--text-sec);
+    white-space: nowrap;
+  }
+
+  .bt-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  .bt-chip svg {
+    width: 15px;
+    height: 15px;
+    color: var(--accent);
+  }
+
+  .phone-body {
+    flex: 1;
+    display: flex;
+    gap: var(--gap);
+    min-height: 0;
+  }
+
+  .phone-list-card {
+    flex: 1.2;
+    padding: 8px 6px;
+    overflow-y: auto;
+    min-width: 0;
+  }
+
+  .letter-hdr {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-sec);
+    padding: 8px 14px 4px;
+    text-transform: uppercase;
+  }
+
+  .contact-row {
+    height: 56px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 14px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .contact-row:active {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: #FFFFFF;
+    flex-shrink: 0;
+  }
+
+  .contact-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .contact-name {
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .contact-name.missed {
+    color: var(--red);
+  }
+
+  .contact-sub {
+    font-size: 12px;
+    color: var(--text-sec);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+  }
+
+  .contact-sub svg {
+    width: 14px;
+    height: 14px;
+    color: var(--red);
+  }
+
+  .dialer-card {
+    flex: 1;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  .aspect-box.small .dialer-card {
+    padding: 10px 12px;
+  }
+
+  .dial-display {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--sep);
+  }
+
+  .dial-number {
+    flex: 1;
+    font-size: 28px;
+    font-weight: 300;
+    text-align: center;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-height: 34px;
+  }
+
+  .aspect-box.small .dial-number {
+    font-size: 24px;
+  }
+
+  .dial-backspace {
+    background: transparent;
+    border: none;
+    color: var(--text-sec);
+    cursor: pointer;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+  }
+
+  .dial-backspace:active {
+    color: #FFFFFF;
+  }
+
+  .dial-backspace svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, var(--key));
+    gap: 10px 16px;
+    justify-content: center;
+  }
+
+  .aspect-box.small .keypad {
+    gap: 7px 14px;
+  }
+
+  .key-btn {
+    width: var(--key);
+    height: var(--key);
+    border-radius: 50%;
+    border: none;
+    background: var(--key-bg);
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 0;
+  }
+
+  .aspect-box.small .key-btn {
+    width: 48px;
+    height: 48px;
+  }
+
+  .key-btn:active {
+    background: #353B45;
+  }
+
+  .key-digit {
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .aspect-box.small .key-digit {
+    font-size: 21px;
+  }
+
+  .key-letters {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text-sec);
+    margin-top: 2px;
+    min-height: 10px;
+  }
+
+  .call-fab {
+    width: var(--key);
+    height: var(--key);
+  }
+
+  .aspect-box.small .call-fab {
+    width: 50px;
+    height: 50px;
+  }
+
+  .call-fab svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* Call Overlay (covers main area) */
+  .call-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: 40;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px;
+  }
+
+  .call-overlay.open {
+    display: flex;
+  }
+
+  .call-avatar-lg {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: 600;
+    color: #FFFFFF;
+  }
+
+  .call-name {
+    font-size: 28px;
+    font-weight: 600;
+  }
+
+  .call-status {
+    font-size: 16px;
+    color: var(--text-sec);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .call-actions-row {
+    display: flex;
+    gap: 24px;
+    margin-top: 12px;
+  }
+
+  .call-toggle-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .call-toggle-label {
+    font-size: 12px;
+    color: var(--text-sec);
+  }
+
+  .call-toggle-btn {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #23272E;
+    color: #FFFFFF;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .call-toggle-btn.on {
+    background: #FFFFFF;
+    color: #000000;
+  }
+
+  .call-toggle-btn svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .call-decision-row {
+    display: flex;
+    gap: 44px;
+    margin-top: 16px;
+  }
+
+  .call-end-btn {
+    width: 64px;
+    height: 64px;
+  }
+
+  .call-end-btn svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  /* ===== 5. BEÁLLÍTÁSOK (iOS-style grouped) ===== */
+  .settings-scroll {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    padding: 4px 8px 16px;
+  }
+
+  .settings-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .settings-page-title {
+    font-size: var(--title);
+    font-weight: 600;
+    margin: 2px 6px 12px;
+  }
+
+  .settings-group-hdr {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--text-sec);
+    margin: 14px 14px 6px;
+  }
+
+  .settings-group {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+  .s-row {
+    min-height: 56px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--sep);
+  }
+
+  .s-row:last-child {
+    border-bottom: none;
+  }
+
+  .s-row.clickable {
+    cursor: pointer;
+  }
+
+  .s-row.clickable:active {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .s-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    flex-shrink: 0;
+  }
+
+  .s-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .s-label {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 500;
+    min-width: 0;
+  }
+
+  .s-value {
+    font-size: 14px;
+    color: var(--text-sec);
+    white-space: nowrap;
+  }
+
+  .s-chevron {
+    width: 18px;
+    height: 18px;
+    color: #5A5A5E;
+    flex-shrink: 0;
+  }
+
+  .s-slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 240px;
+    max-width: 48%;
+  }
+
+  .s-slider-wrap input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .s-hint {
+    font-size: 12px;
+    color: var(--text-sec);
+    margin: 6px 14px 2px;
+    line-height: 1.4;
+  }
+
+  /* Custom toggle switch */
+  .toggle-switch {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+
+  .toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .toggle-track {
+    position: absolute;
+    inset: 0;
+    background: #39393D;
+    border-radius: 999px;
+    transition: background 0.16s ease;
+    cursor: pointer;
+  }
+
+  .toggle-track::after {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    left: 3px;
+    top: 3px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transition: transform 0.16s ease;
+  }
+
+  .toggle-switch input:checked + .toggle-track {
+    background: var(--accent);
+  }
+
+  .toggle-switch input:checked + .toggle-track::after {
+    transform: translateX(20px);
+  }
+
+  /* Picker Dialog */
+  .picker-backdrop {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 60;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .picker-backdrop.open {
+    display: flex;
+  }
+
+  .picker-dialog {
+    width: 400px;
+    max-width: 92%;
+    max-height: 86%;
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+  }
+
+  .picker-title {
+    padding: 16px 20px 12px;
+    font-size: 17px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--sep);
+  }
+
+  .picker-list {
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .picker-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    gap: 14px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .picker-row:active {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .picker-row-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: #FFFFFF;
+    flex-shrink: 0;
+  }
+
+  .picker-row-label {
+    font-size: 15px;
+  }
+
+  .picker-row.auto .picker-row-label {
+    color: var(--accent);
+  }
+
+  .picker-footer {
+    padding: 8px 14px;
+    border-top: 1px solid var(--sep);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .picker-cancel {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    background: rgba(28, 32, 39, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+    z-index: 70;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+  }
+
+  /* Splash overlay */
+  .splash-overlay {
+    position: absolute;
+    inset: 0;
+    background: #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .splash-overlay.active {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .splash-overlay img {
+    width: 320px;
+    height: auto;
+    display: block;
+  }
+
+  .aspect-box.small .splash-overlay img {
+    width: 260px;
+  }
+
+  /* Numbering badges */
+  .num-badge {
+    display: none;
+    position: absolute;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #000000;
+    border: 2px solid #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 16px;
+    align-items: center;
+    justify-content: center;
+    z-index: 55;
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  }
+
+  .screen.show-numbers .num-badge {
+    display: flex;
+  }
+
+  /* Dark scrollbars */
+  .phone-list-card::-webkit-scrollbar,
+  .settings-scroll::-webkit-scrollbar,
+  .picker-list::-webkit-scrollbar {
+    width: 5px;
+  }
+  .phone-list-card::-webkit-scrollbar-thumb,
+  .settings-scroll::-webkit-scrollbar-thumb,
+  .picker-list::-webkit-scrollbar-thumb {
+    background: #2E343E;
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Inline SVG Symbols (Material Icons + v1 paths) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic_home" viewBox="0 0 24 24"><path d="M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z"/></symbol>
+  <symbol id="ic_radio" viewBox="0 0 24 24"><path d="M3.24,6.15C2.51,6.43 2,7.17 2,8v12c0,1.1 0.89,2 2,2h16c1.11,0 2,-0.9 2,-2V8c0,-1.11 -0.89,-2 -2,-2H8.3l8.26,-3.34L15.88,1 3.24,6.15zM7,20c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3 3,1.34 3,3 -1.34,3 -3,3zM20,12h-2v-2h-2v2H4V8h16v4z"/></symbol>
+  <symbol id="ic_dsp" viewBox="0 0 24 24"><path d="M3,17v2h6v-2L3,17zM3,5v2h10L13,5L3,5zM13,21v-2h8v-2h-8v-2h-2v6h2zM7,9v2L3,11v2h4v2h2L9,9L7,9zM21,13v-2L11,11v2h10zM15,9h2L17,7h4L21,5h-4L17,3h-2v6z"/></symbol>
+  <symbol id="ic_torque" viewBox="0 0 24 24"><path d="M20.38,8.57l-1.23,1.85a8,8 0 0,1 -0.22,7.58H5.07A8,8 0 0,1 15.58,6.85l1.85,-1.23A10,10 0 0,0 3.35,19a2,2 0 0,0 1.72,1h13.85a2,2 0 0,0 1.74,-1 10,10 0 0,0 -0.27,-10.44zM10.59,15.41a2,2 0 0,0 2.83,0l5.66,-8.49 -8.49,5.66a2,2 0 0,0 0,2.83z"/></symbol>
+  <symbol id="ic_nav" viewBox="0 0 24 24"><path d="M12,2L4.5,20.29l0.71,0.71L12,18l6.79,3 0.71,-0.71z"/></symbol>
+  <symbol id="ic_apps" viewBox="0 0 24 24"><path d="M4,8h4L8,4L4,4v4zM10,20h4v-4h-4v4zM4,20h4v-4L4,16v4zM4,14h4v-4L4,10v4zM10,14h4v-4h-4v4zM16,4v4h4L20,4h-4zM10,8h4L14,4h-4v4zM16,14h4v-4h-4v4zM16,20h4v-4h-4v4z"/></symbol>
+  <symbol id="ic_settings" viewBox="0 0 24 24"><path d="M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94 0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61l-2.01,-1.58zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6 3.6,1.62 3.6,3.6 -1.62,3.6 -3.6,3.6z"/></symbol>
+  <symbol id="ic_phone" viewBox="0 0 24 24"><path d="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z"/></symbol>
+  <symbol id="ic_carplay" viewBox="0 0 24 24"><path d="M4,6h18V4H4c-1.1,0 -2,0.9 -2,2v11H0v3h14v-3H4V6zM23,8h-6c-0.55,0 -1,0.45 -1,1v10c0,0.55 0.45,1 1,1h6c0.55,0 1,-0.45 1,-1V9c0,-0.55 -0.45,-1 -1,-1zM22,17h-4v-7h4v7z"/></symbol>
+
+  <!-- Additional official Material Icons paths -->
+  <symbol id="ic_dashboard" viewBox="0 0 24 24"><path d="M3,13h8L11,3L3,3v10zM3,21h8v-6L3,15v6zM13,21h8L21,11h-8v10zM13,3v6h8L21,3h-8z"/></symbol>
+  <symbol id="ic_skip_previous" viewBox="0 0 24 24"><path d="M6,6h2v12L6,18zM9.5,12l8.5,6L18,6z"/></symbol>
+  <symbol id="ic_skip_next" viewBox="0 0 24 24"><path d="M6,18l8.5,-6L6,6v12zM16,6v12h2V6h-2z"/></symbol>
+  <symbol id="ic_play_arrow" viewBox="0 0 24 24"><path d="M8,5v14l11,-7z"/></symbol>
+  <symbol id="ic_pause" viewBox="0 0 24 24"><path d="M6,19h4L10,5L6,5v14zM14,5v14h4L18,5h-4z"/></symbol>
+  <symbol id="ic_chevron_left" viewBox="0 0 24 24"><path d="M15.41,7.41L14,6l-6,6 6,6 1.41,-1.41L10.83,12z"/></symbol>
+  <symbol id="ic_chevron_right" viewBox="0 0 24 24"><path d="M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z"/></symbol>
+  <symbol id="ic_star" viewBox="0 0 24 24"><path d="M12,17.27L18.18,21l-1.64,-7.03L22,9.24l-7.19,-0.61L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21z"/></symbol>
+  <symbol id="ic_star_border" viewBox="0 0 24 24"><path d="M22,9.24l-7.19,-0.62L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21 12,17.27 18.18,21l-1.63,-7.03L22,9.24zM12,15.4l-3.76,2.27 1,-4.28 -3.32,-2.88 4.38,-0.38L12,6.1l1.71,4.04 4.38,0.38 -3.32,2.88 1,4.28L12,15.4z"/></symbol>
+  <symbol id="ic_search" viewBox="0 0 24 24"><path d="M15.5,14h-0.79l-0.28,-0.27A6.471,6.471 0 0,0 16,9.5 6.5,6.5 0 1,0 9.5,16c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z"/></symbol>
+  <symbol id="ic_backspace" viewBox="0 0 24 24"><path d="M22,3H7c-0.69,0 -1.23,0.35 -1.59,0.88L0,12l5.41,8.11c0.36,0.53 0.9,0.89 1.59,0.89h15c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2zM19,15.59L17.59,17 14,13.41 10.41,17 9,15.59 12.59,12 9,8.41 10.41,7 14,10.59 17.59,7 19,8.41 15.41,12 19,15.59z"/></symbol>
+  <symbol id="ic_call" viewBox="0 0 24 24"><path d="M20.01,15.38c-1.23,0 -2.42,-0.2 -3.53,-0.56 -0.35,-0.12 -0.74,-0.03 -1.01,0.24l-1.57,1.97c-2.83,-1.35 -5.48,-3.9 -6.89,-6.83l1.95,-1.66c0.27,-0.28 0.35,-0.67 0.24,-1.02 -0.37,-1.11 -0.56,-2.3 -0.56,-3.53 0,-0.54 -0.45,-0.99 -0.99,-0.99H4.19C3.65,3 3,3.24 3,3.99 3,13.28 10.73,21 20.01,21c0.71,0 0.99,-0.63 0.99,-1.18v-3.45c0,-0.54 -0.45,-0.99 -0.99,-0.99z"/></symbol>
+  <symbol id="ic_call_end" viewBox="0 0 24 24"><path d="M12,9c-1.6,0 -3.15,0.25 -4.6,0.72v3.1c0,0.39 -0.23,0.74 -0.56,0.9 -0.98,0.49 -1.87,1.12 -2.66,1.85 -0.18,0.18 -0.43,0.28 -0.7,0.28 -0.28,0 -0.53,-0.11 -0.71,-0.29L0.29,13.08c-0.18,-0.17 -0.29,-0.42 -0.29,-0.7 0,-0.28 0.11,-0.53 0.29,-0.71C3.34,8.78 7.46,7 12,7s8.66,1.78 11.71,4.67c0.18,0.18 0.29,0.43 0.29,0.71 0,0.28 -0.11,0.53 -0.29,0.71l-2.48,2.48c-0.18,0.18 -0.43,0.29 -0.71,0.29 -0.27,0 -0.52,-0.11 -0.7,-0.28 -0.79,-0.74 -1.69,-1.36 -2.67,-1.85 -0.33,-0.16 -0.56,-0.5 -0.56,-0.9v-3.1C15.15,9.25 13.6,9 12,9z"/></symbol>
+  <symbol id="ic_call_missed" viewBox="0 0 24 24"><path d="M19.59,7L12,14.59 6.41,9H11V7H3v8h2v-4.59l7,7 9,-9z"/></symbol>
+  <symbol id="ic_mic_off" viewBox="0 0 24 24"><path d="M19,11h-1.7c0,0.74 -0.16,1.43 -0.43,2.05l1.23,1.23c0.56,-0.98 0.9,-2.09 0.9,-3.28zM14.98,11.17c0,-0.06 0.02,-0.11 0.02,-0.17V5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v0.18l5.98,5.99zM4.27,3L3,4.27l6.01,6.01V11c0,1.66 1.33,3 2.99,3 0.22,0 0.44,-0.03 0.65,-0.08l1.66,1.66c-0.71,0.33 -1.5,0.52 -2.31,0.52 -2.76,0 -5.3,-2.1 -5.3,-5.1H5c0,3.41 2.72,6.23 6,6.72V21h2v-3.28c0.91,-0.13 1.77,-0.45 2.54,-0.9L19.73,21 21,19.73 4.27,3z"/></symbol>
+  <symbol id="ic_volume_up" viewBox="0 0 24 24"><path d="M3,9v6h4l5,5V4L7,9H3zM16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05c1.48,-0.73 2.5,-2.25 2.5,-4.02zM14,3.23v2.06c2.89,0.86 5,3.54 5,6.71s-2.11,5.85 -5,6.71v2.06c4.01,-0.91 7,-4.49 7,-8.77s-2.99,-7.86 -7,-8.77z"/></symbol>
+  <symbol id="ic_dialpad" viewBox="0 0 24 24"><path d="M12,19c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM6,1c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM6,7c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM6,13c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM18,5c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,13c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM18,13c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM18,7c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM12,7c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM12,1c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2z"/></symbol>
+  <symbol id="ic_bluetooth" viewBox="0 0 24 24"><path d="M17.71,7.71L12,2h-1v7.59L6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 11,14.41V22h1l5.71,-5.71 -4.3,-4.29 4.3,-4.29zM13,5.83l1.88,1.88L13,9.59V5.83zM14.88,16.29L13,18.17v-3.76l1.88,1.88z"/></symbol>
+  <symbol id="ic_music_note" viewBox="0 0 24 24"><path d="M12,3v10.55c-0.59,-0.34 -1.27,-0.55 -2,-0.55 -2.21,0 -4,1.79 -4,4s1.79,4 4,4 4,-1.79 4,-4V7h4V3h-6z"/></symbol>
+</svg>
+
+<!-- Control Panel -->
+<div class="ctrl-panel">
+  <span class="ctrl-title">Mondeo SYNC – Design Előnézet v2</span>
+
+  <div class="ctrl-group">
+    <label for="selRes">Képernyőméret:</label>
+    <select id="selRes">
+      <option value="1024x600">1024×600 (160 dpi)</option>
+      <option value="1280x720">1280×720 (160 dpi)</option>
+      <option value="853x480">1280×720 @240dpi → 853×480</option>
+      <option value="1333x800">2000×1200 @240dpi → 1333×800</option>
+    </select>
+  </div>
+
+  <div class="ctrl-group">
+    <label>Képernyő:</label>
+    <button type="button" data-screen-btn="home" class="active">Kezdőlap</button>
+    <button type="button" data-screen-btn="apps">Alkalmazások</button>
+    <button type="button" data-screen-btn="radio">Rádió</button>
+    <button type="button" data-screen-btn="phone">Telefon</button>
+    <button type="button" data-screen-btn="settings">Beállítások</button>
+  </div>
+
+  <button type="button" id="btnIncomingDemo">Bejövő hívás demó</button>
+  <button type="button" id="btnReplaySplash">Logó animáció újra</button>
+
+  <label class="ctrl-check">
+    <input type="checkbox" id="chkNumbers">
+    Elemek számozása
+  </label>
+
+  <span class="scale-badge" id="scaleBadge">Méretarány: 100%</span>
+</div>
+
+<!-- Numbering Legend -->
+<div class="legend-bar" id="legendBar">
+  <span class="legend-item"><span class="legend-num">1</span>Oldalsáv</span>
+  <span class="legend-item"><span class="legend-num">2</span>Óra</span>
+  <span class="legend-item"><span class="legend-num">3</span>Ford logó</span>
+  <span class="legend-item"><span class="legend-num">4</span>Gyorsindító ikonok</span>
+  <span class="legend-item"><span class="legend-num">5</span>Kezdőlap/Alkalmazások gomb</span>
+  <span class="legend-item"><span class="legend-num">6</span>CarPlay kártya</span>
+  <span class="legend-item"><span class="legend-num">7</span>Rádió widget</span>
+  <span class="legend-item"><span class="legend-num">8</span>DSP</span>
+  <span class="legend-item"><span class="legend-num">9</span>Torque</span>
+  <span class="legend-item"><span class="legend-num">10</span>Navigáció</span>
+</div>
+
+<!-- Device Frame Stage -->
+<div class="stage" id="stage">
+  <div class="device-scaler" id="deviceScaler">
+    <div class="device-bezel">
+      <div class="screen" id="screen" style="width:1024px;height:600px;">
+        <div class="aspect-box large" id="aspectBox">
+          <div class="app-root" id="appRoot">
+
+            <!-- Left Dock -->
+            <aside class="dock">
+              <span class="num-badge" style="bottom:68px;left:6px;">1</span>
+
+              <div class="dock-clock-block">
+                <span class="num-badge" style="top:-6px;right:-20px;">2</span>
+                <div class="dock-clock" id="dockClock">--:--</div>
+                <svg class="icon dock-bt"><use href="#ic_bluetooth"/></svg>
+              </div>
+
+              <div class="dock-logo-wrap">
+                <span class="num-badge" style="top:-6px;right:-12px;">3</span>
+                <img src="assets/ford_logo.webp" alt="Ford">
+              </div>
+
+              <div class="dock-quick-list">
+                <span class="num-badge" style="top:-8px;right:4px;">4</span>
+
+                <div class="dock-icon-btn" data-dock="carplay" title="CarPlay / Android Auto">
+                  <div class="app-glyph g-carplay"><svg class="icon"><use href="#ic_carplay"/></svg></div>
+                </div>
+                <div class="dock-icon-btn" data-dock="radio" title="Rádió">
+                  <div class="app-glyph g-radio"><svg class="icon"><use href="#ic_radio"/></svg></div>
+                </div>
+                <div class="dock-icon-btn" data-dock="phone" title="Telefon">
+                  <div class="app-glyph g-phone"><svg class="icon"><use href="#ic_phone"/></svg></div>
+                </div>
+                <div class="dock-icon-btn" data-dock="nav" title="Navigáció">
+                  <div class="app-glyph g-nav"><svg class="icon"><use href="#ic_nav"/></svg></div>
+                </div>
+              </div>
+
+              <button type="button" class="dock-home-btn" id="dockHomeBtn" title="Kezdőlap / Alkalmazások">
+                <span class="num-badge" style="top:-10px;right:-10px;">5</span>
+                <svg class="icon" id="dockHomeIcon"><use href="#ic_apps"/></svg>
+              </button>
+            </aside>
+
+            <!-- Main Area -->
+            <main class="main-area">
+
+              <!-- 1. DASHBOARD -->
+              <section class="view active" id="viewHome">
+                <div class="dashboard-grid">
+                  <div class="card carplay-card" data-slot="carplay">
+                    <span class="num-badge" style="top:10px;right:10px;">6</span>
+                    <div class="dash-date" id="dashDate"></div>
+                    <div class="carplay-circle"><svg class="icon"><use href="#ic_carplay"/></svg></div>
+                    <div class="carplay-title">CarPlay / Android Auto</div>
+                    <div class="carplay-sub" id="dashCarplaySub">ZLink • csatlakoztasd a telefonod</div>
+                    <button type="button" class="primary-pill" id="btnCarplayStart">Indítás</button>
+                  </div>
+
+                  <div class="dash-right">
+                    <div class="card radio-widget" id="dashRadioCard">
+                      <span class="num-badge" style="top:10px;right:10px;">7</span>
+                      <div>
+                        <div class="widget-kicker" id="wRadioKicker">RÁDIÓ · FM</div>
+                        <div class="widget-freq-row">
+                          <span class="widget-freq" id="wRadioFreq">94.8</span>
+                          <span class="widget-unit" id="wRadioUnit">MHz</span>
+                        </div>
+                        <div class="widget-station" id="wRadioStation">Petőfi Rádió</div>
+                      </div>
+                      <div class="widget-controls">
+                        <button type="button" class="round-btn sm" id="wRadioPrev" title="Előző">
+                          <svg class="icon"><use href="#ic_skip_previous"/></svg>
+                        </button>
+                        <button type="button" class="round-btn md accent" id="wRadioPlay" title="Lejátszás / Szünet">
+                          <svg class="icon" id="wRadioPlayIcon"><use href="#ic_pause"/></svg>
+                        </button>
+                        <button type="button" class="round-btn sm" id="wRadioNext" title="Következő">
+                          <svg class="icon"><use href="#ic_skip_next"/></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="compact-tiles">
+                      <div class="card compact-tile" data-slot="dsp">
+                        <span class="num-badge" style="top:6px;right:6px;">8</span>
+                        <div class="app-glyph g-dsp"><svg class="icon"><use href="#ic_dsp"/></svg></div>
+                        <span class="compact-tile-label" id="lbl_dsp">DSP</span>
+                      </div>
+                      <div class="card compact-tile" data-slot="torque">
+                        <span class="num-badge" style="top:6px;right:6px;">9</span>
+                        <div class="app-glyph g-torque"><svg class="icon"><use href="#ic_torque"/></svg></div>
+                        <span class="compact-tile-label" id="lbl_torque">Torque</span>
+                      </div>
+                      <div class="card compact-tile" data-slot="nav">
+                        <span class="num-badge" style="top:6px;right:6px;">10</span>
+                        <div class="app-glyph g-nav"><svg class="icon"><use href="#ic_nav"/></svg></div>
+                        <span class="compact-tile-label" id="lbl_nav">Navigáció</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 2. ALKALMAZÁSOK -->
+              <section class="view" id="viewApps">
+                <div class="apps-view-wrap">
+                  <div class="apps-pager" id="appsPager"></div>
+                  <div class="page-dots" id="pageDots"></div>
+                </div>
+              </section>
+
+              <!-- 3. RÁDIÓ (CUSTOM SCREEN) -->
+              <section class="view" id="viewRadio">
+                <div class="card radio-screen-card">
+                  <div class="screen-header">
+                    <div class="screen-title">Rádió</div>
+                    <div class="segmented" id="segBand">
+                      <button type="button" data-band="FM" class="active">FM</button>
+                      <button type="button" data-band="AM">AM</button>
+                    </div>
+                    <button type="button" class="star-btn fav" id="btnRadioFav" title="Kedvenc">
+                      <svg class="icon" id="iconRadioFav"><use href="#ic_star"/></svg>
+                    </button>
+                  </div>
+
+                  <div class="radio-display">
+                    <div class="radio-freq-line">
+                      <span class="radio-freq-big" id="rFreqBig">94.8</span>
+                      <span class="radio-unit-big" id="rUnitBig">MHz</span>
+                    </div>
+                    <div class="radio-station-name" id="rStationName">Petőfi Rádió</div>
+                    <div class="radio-rds-line" id="rRdsText">RDS: Petőfi Rádió – zene</div>
+                    <div class="radio-chips">
+                      <span class="info-chip lit" id="chipStereo">STEREO</span>
+                      <span class="info-chip lit" id="chipRds">RDS</span>
+                      <span class="info-chip" id="chipTa">TA</span>
+                    </div>
+                  </div>
+
+                  <div class="ruler-wrap" id="rulerWrap">
+                    <canvas id="rulerCanvas"></canvas>
+                  </div>
+
+                  <div class="radio-controls">
+                    <button type="button" class="round-btn sm" id="rSeekDown" title="Keresés lefelé">
+                      <svg class="icon"><use href="#ic_skip_previous"/></svg>
+                    </button>
+                    <button type="button" class="round-btn sm" id="rStepDown" title="Lépés lefelé">
+                      <svg class="icon"><use href="#ic_chevron_left"/></svg>
+                    </button>
+                    <button type="button" class="round-btn accent radio-play-circle" id="rPlayBtn" title="Lejátszás / Szünet">
+                      <svg class="icon" id="rPlayIcon"><use href="#ic_pause"/></svg>
+                    </button>
+                    <button type="button" class="round-btn sm" id="rStepUp" title="Lépés felfelé">
+                      <svg class="icon"><use href="#ic_chevron_right"/></svg>
+                    </button>
+                    <button type="button" class="round-btn sm" id="rSeekUp" title="Keresés felfelé">
+                      <svg class="icon"><use href="#ic_skip_next"/></svg>
+                    </button>
+                    <button type="button" class="scan-pill" id="rScanBtn">
+                      <svg class="icon"><use href="#ic_search"/></svg>
+                      Keresés
+                    </button>
+                  </div>
+
+                  <div class="preset-row" id="presetRow"></div>
+                </div>
+              </section>
+
+              <!-- 4. TELEFON (CUSTOM SCREEN) -->
+              <section class="view" id="viewPhone">
+                <div class="phone-wrap">
+                  <div class="screen-header">
+                    <div class="screen-title">Telefon</div>
+                    <div class="bt-chip">
+                      <span class="bt-dot"></span>
+                      <svg class="icon"><use href="#ic_bluetooth"/></svg>
+                      <span>Csatlakoztatva: Telefonom</span>
+                    </div>
+                    <div class="segmented" id="segPhoneTab">
+                      <button type="button" data-ptab="fav">Kedvencek</button>
+                      <button type="button" data-ptab="recent" class="active">Legutóbbiak</button>
+                      <button type="button" data-ptab="contacts">Névjegyek</button>
+                    </div>
+                  </div>
+
+                  <div class="phone-body">
+                    <div class="card phone-list-card" id="phoneList"></div>
+
+                    <div class="card dialer-card">
+                      <div class="dial-display">
+                        <div class="dial-number" id="dialNumber"></div>
+                        <button type="button" class="dial-backspace" id="dialBackspace" title="Törlés">
+                          <svg class="icon"><use href="#ic_backspace"/></svg>
+                        </button>
+                      </div>
+                      <div class="keypad" id="keypad"></div>
+                      <button type="button" class="round-btn green call-fab" id="btnDialCall" title="Hívás">
+                        <svg class="icon"><use href="#ic_call"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 5. BEÁLLÍTÁSOK (SIMPLIFIED, NO BRIGHTNESS) -->
+              <section class="view" id="viewSettings">
+                <div class="settings-scroll">
+                  <div class="settings-inner">
+                    <div class="settings-page-title">Beállítások</div>
+
+                    <div class="settings-group-hdr">Frissítés</div>
+                    <div class="settings-group">
+                      <div class="s-row">
+                        <div class="s-icon" style="background:linear-gradient(145deg,#30D158,#0B7285);"><svg class="icon"><use href="#ic_settings"/></svg></div>
+                        <span class="s-label">Jelenlegi verzió</span>
+                        <span class="s-value">2.0 (build 2)</span>
+                      </div>
+                      <div class="s-row clickable" id="rowPreviewUpdateSrc">
+                        <div class="s-icon g-carplay"><svg class="icon"><use href="#ic_search"/></svg></div>
+                        <div style="flex:1;min-width:0;">
+                          <div class="s-label">Frissítési forrás (URL / GitHub)</div>
+                          <div id="previewUpdateSrcVal" style="font-size:12px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">szepessybalint/androidheadunitlauncherford</div>
+                        </div>
+                        <svg class="icon s-chevron"><use href="#ic_chevron_right"/></svg>
+                      </div>
+                      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
+                        <div id="previewUpdateStatus" style="font-size:13px;color:var(--text-sec);">Add meg a frissítési linket, majd nyomj a Frissítés keresése gombra.</div>
+                        <div id="previewUpdateBarWrap" style="display:none;height:6px;background:#23272E;border-radius:3px;overflow:hidden;">
+                          <div id="previewUpdateBar" style="height:100%;width:0%;background:var(--accent);transition:width 0.12s linear;"></div>
+                        </div>
+                        <div style="display:flex;gap:10px;align-items:center;">
+                          <button type="button" class="primary-pill" style="padding:8px 18px;font-size:13px;" id="btnPreviewCheckUpdate">Frissítés keresése</button>
+                          <button type="button" class="primary-pill" style="display:none;padding:8px 18px;font-size:13px;background:#30D158;" id="btnPreviewDownloadUpdate">Letöltés és telepítés</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="settings-group-hdr">Alkalmazások</div>
+                    <div class="settings-group" id="settingsAppsGroup"></div>
+
+                    <div class="settings-group-hdr">Képernyő</div>
+                    <div class="settings-group">
+                      <div class="s-row">
+                        <div class="s-icon g-carplay"><svg class="icon"><use href="#ic_dashboard"/></svg></div>
+                        <span class="s-label">Képarány</span>
+                        <div class="segmented" id="segAspect">
+                          <button type="button" data-aspect="auto" class="active">Automatikus</button>
+                          <button type="button" data-aspect="16:9">16:9</button>
+                          <button type="button" data-aspect="16:10">16:10</button>
+                          <button type="button" data-aspect="5:3">5:3</button>
+                          <button type="button" data-aspect="4:3">4:3</button>
+                        </div>
+                      </div>
+                      <div class="s-row">
+                        <div class="s-icon g-nav"><svg class="icon"><use href="#ic_apps"/></svg></div>
+                        <span class="s-label">Felület mérete</span>
+                        <div class="segmented" id="segUiScale">
+                          <button type="button" data-ui="kicsi">Kicsi</button>
+                          <button type="button" data-ui="normal" class="active">Normál</button>
+                          <button type="button" data-ui="nagy">Nagy</button>
+                        </div>
+                      </div>
+                      <div class="s-row">
+                        <div class="s-icon g-torque"><svg class="icon"><use href="#ic_dsp"/></svg></div>
+                        <span class="s-label">Szélek igazítása</span>
+                        <div class="s-slider-wrap">
+                          <input type="range" id="rangeEdge" min="0" max="48" value="0">
+                          <span class="s-value" id="valEdge">0 px</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="s-hint">Ha a kép torz vagy a keret kitakarja a széleket, itt igazíthatod.</div>
+
+                    <div class="settings-group-hdr">Megjelenés</div>
+                    <div class="settings-group">
+                      <div class="s-row">
+                        <div class="s-icon g-music"><svg class="icon"><use href="#ic_star"/></svg></div>
+                        <span class="s-label">Indító logó animáció</span>
+                        <label class="toggle-switch">
+                          <input type="checkbox" id="chkSplash" checked>
+                          <span class="toggle-track"></span>
+                        </label>
+                      </div>
+                      <div class="s-row">
+                        <div class="s-icon g-dsp"><svg class="icon"><use href="#ic_dashboard"/></svg></div>
+                        <span class="s-label">Teljes képernyő</span>
+                        <label class="toggle-switch">
+                          <input type="checkbox" id="chkFullscreen" checked>
+                          <span class="toggle-track"></span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="settings-group-hdr">Rendszer</div>
+                    <div class="settings-group">
+                      <div class="s-row clickable" data-toast="Android beállítások (előnézet)">
+                        <div class="s-icon g-settings"><svg class="icon"><use href="#ic_settings"/></svg></div>
+                        <span class="s-label">Android beállítások</span>
+                        <svg class="icon s-chevron"><use href="#ic_chevron_right"/></svg>
+                      </div>
+                      <div class="s-row clickable" data-toast="Alapértelmezett kezdőképernyő (előnézet)">
+                        <div class="s-icon g-carplay"><svg class="icon"><use href="#ic_home"/></svg></div>
+                        <span class="s-label">Alapértelmezett kezdőképernyő</span>
+                        <svg class="icon s-chevron"><use href="#ic_chevron_right"/></svg>
+                      </div>
+                      <div class="s-row">
+                        <div class="s-icon g-settings"><svg class="icon"><use href="#ic_settings"/></svg></div>
+                        <span class="s-label">Verzió</span>
+                        <span class="s-value">2.0</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Call Overlay (covers main area) -->
+              <div class="call-overlay" id="callOverlay">
+                <div class="call-avatar-lg" id="callAvatar">A</div>
+                <div class="call-name" id="callName">Anya</div>
+                <div class="call-status" id="callStatus">Hívás…</div>
+
+                <div class="call-actions-row" id="callActiveControls">
+                  <div class="call-toggle-wrap">
+                    <button type="button" class="call-toggle-btn" id="btnCallMute">
+                      <svg class="icon"><use href="#ic_mic_off"/></svg>
+                    </button>
+                    <span class="call-toggle-label">Némítás</span>
+                  </div>
+                  <div class="call-toggle-wrap">
+                    <button type="button" class="call-toggle-btn" id="btnCallPad">
+                      <svg class="icon"><use href="#ic_dialpad"/></svg>
+                    </button>
+                    <span class="call-toggle-label">Billentyűzet</span>
+                  </div>
+                  <div class="call-toggle-wrap">
+                    <button type="button" class="call-toggle-btn" id="btnCallSpk">
+                      <svg class="icon"><use href="#ic_volume_up"/></svg>
+                    </button>
+                    <span class="call-toggle-label">Hangszóró</span>
+                  </div>
+                </div>
+
+                <div class="call-decision-row" id="callIncomingControls" style="display:none;">
+                  <div class="call-toggle-wrap">
+                    <button type="button" class="round-btn red call-end-btn" id="btnCallDecline">
+                      <svg class="icon"><use href="#ic_call_end"/></svg>
+                    </button>
+                    <span class="call-toggle-label">Elutasítás</span>
+                  </div>
+                  <div class="call-toggle-wrap">
+                    <button type="button" class="round-btn green call-end-btn" id="btnCallAccept">
+                      <svg class="icon"><use href="#ic_call"/></svg>
+                    </button>
+                    <span class="call-toggle-label">Fogadás</span>
+                  </div>
+                </div>
+
+                <button type="button" class="round-btn red call-end-btn" id="btnCallEnd" style="margin-top:8px;">
+                  <svg class="icon"><use href="#ic_call_end"/></svg>
+                </button>
+              </div>
+
+            </main>
+
+            <!-- App Picker Dialog -->
+            <div class="picker-backdrop" id="pickerBackdrop">
+              <div class="picker-dialog">
+                <div class="picker-title" id="pickerTitle">Alkalmazás választása</div>
+                <div class="picker-list" id="pickerList"></div>
+                <div class="picker-footer">
+                  <button type="button" class="picker-cancel" id="pickerCancel">Mégse</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Toast -->
+            <div class="toast" id="toast"></div>
+
+            <!-- Splash Overlay -->
+            <div class="splash-overlay" id="splashOverlay">
+              <img src="assets/ford_logo.webp" alt="Ford">
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---- Data ---- */
+  const SLOT_META = {
+    carplay: { title: "CarPlay / Android Auto", defaultApp: "ZLink" },
+    dsp:     { title: "DSP",                    defaultApp: "DSP" },
+    torque:  { title: "Torque",                 defaultApp: "Torque Pro" },
+    nav:     { title: "Navigáció",              defaultApp: "Google Térkép" }
+  };
+
+  const slotValues = {
+    carplay: "ZLink",
+    dsp: "DSP",
+    torque: "Torque Pro",
+    nav: "Google Térkép"
+  };
+
+  const APP_DRAWER_ITEMS = [
+    { name: "Rádió",           icon: "ic_radio",    cls: "g-radio",    action: "radio" },
+    { name: "Telefon",         icon: "ic_phone",    cls: "g-phone",    action: "phone" },
+    { name: "CarPlay",         icon: "ic_carplay",  cls: "g-carplay",  toast: "Indítás: ZLink" },
+    { name: "Navigáció",       icon: "ic_nav",      cls: "g-nav",      toast: "Indítás: Google Térkép" },
+    { name: "DSP",             icon: "ic_dsp",      cls: "g-dsp",      toast: "Indítás: DSP" },
+    { name: "Torque",          icon: "ic_torque",   cls: "g-torque",   toast: "Indítás: Torque Pro" },
+    { name: "Zene",            icon: "ic_music_note", cls: "g-music",  toast: "Indítás: Zene" },
+    { name: "Beállítások",     icon: "ic_settings", cls: "g-settings", action: "settings" },
+    { name: "Waze",            letter: "W", grad: "linear-gradient(145deg,#339AF0,#1864AB)" },
+    { name: "Spotify",         letter: "S", grad: "linear-gradient(145deg,#2F9E44,#14532D)" },
+    { name: "YouTube Music",   letter: "Y", grad: "linear-gradient(145deg,#F03E3E,#9C1616)" },
+    { name: "Fájlkezelő",      letter: "F", grad: "linear-gradient(145deg,#FCC419,#C07C0A)" },
+    { name: "Chrome",          letter: "C", grad: "linear-gradient(145deg,#1C7ED6,#1971C2)" },
+    { name: "Galéria",         letter: "G", grad: "linear-gradient(145deg,#E64980,#A61E4D)" },
+    { name: "Videó",           letter: "V", grad: "linear-gradient(145deg,#845EF7,#5F3DC4)" },
+    { name: "Időjárás",        letter: "I", grad: "linear-gradient(145deg,#38D9A9,#0CA678)" },
+    { name: "Autó beállítások",letter: "A", grad: "linear-gradient(145deg,#495057,#212529)" }
+  ];
+
+  const PICKER_APPS = [
+    { name: "ZLink", grad: "linear-gradient(145deg,#2D7FF9,#184BA8)", letter: "Z" },
+    { name: "DSP", grad: "linear-gradient(145deg,#7A5AF8,#4229A6)", letter: "D" },
+    { name: "Torque Pro", grad: "linear-gradient(145deg,#22B8CF,#0B7285)", letter: "T" },
+    { name: "Google Térkép", grad: "linear-gradient(145deg,#37B24D,#1C6E2E)", letter: "G" },
+    { name: "Waze", grad: "linear-gradient(145deg,#339AF0,#1864AB)", letter: "W" },
+    { name: "Spotify", grad: "linear-gradient(145deg,#2F9E44,#14532D)", letter: "S" },
+    { name: "YouTube Music", grad: "linear-gradient(145deg,#F03E3E,#9C1616)", letter: "Y" },
+    { name: "Zene", grad: "linear-gradient(145deg,#FF375F,#B0123A)", letter: "Z" }
+  ];
+
+  const radioState = {
+    band: "FM",
+    freqFM: 94.8,
+    freqAM: 540,
+    playing: true,
+    fav: true,
+    scanning: false,
+    scanTimer: null,
+    presets: [
+      { freq: 94.8, name: "Petőfi Rádió", short: "Petőfi" },
+      { freq: 105.3, name: "Bartók Rádió", short: "Bartók" },
+      { freq: 89.5, name: "", short: "" },
+      { freq: 96.4, name: "", short: "" },
+      { freq: 100.3, name: "", short: "" },
+      { freq: 103.3, name: "", short: "" }
+    ]
+  };
+
+  const CONTACTS = [
+    { name: "Anya",          phone: "+36 30 412 8821", sub: "mobil · ma 10:12",     missed: false, fav: true,  color: "#E05297" },
+    { name: "Apa",           phone: "+36 30 551 0943", sub: "mobil · ma 09:40",     missed: false, fav: true,  color: "#3D8BFD" },
+    { name: "Kovács Péter",  phone: "+36 20 338 7102", sub: "nem fogadott · tegnap",missed: true,  fav: true,  color: "#FF9F0A" },
+    { name: "Szabó Anna",    phone: "+36 70 612 4419", sub: "mobil · tegnap",       missed: false, fav: true,  color: "#30D158" },
+    { name: "Munkahely",     phone: "+36 1 445 2010",  sub: "vezetékes · péntek",   missed: false, fav: false, color: "#7A5AF8" },
+    { name: "Autószerviz",   phone: "+36 20 911 5502", sub: "nem fogadott · péntek",missed: true,  fav: false, color: "#22B8CF" },
+    { name: "Nagy Gábor",    phone: "+36 30 789 3311", sub: "mobil · szerda",       missed: false, fav: false, color: "#FF6B6B" },
+    { name: "Tóth Eszter",   phone: "+36 70 220 9814", sub: "mobil · hétfő",        missed: false, fav: false, color: "#5E5CE6" }
+  ];
+
+  const KEYPAD = [
+    ["1", ""],     ["2", "ABC"], ["3", "DEF"],
+    ["4", "GHI"],  ["5", "JKL"], ["6", "MNO"],
+    ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"],
+    ["*", ""],     ["0", "+"],   ["#", ""]
+  ];
+
+  /* ---- DOM Refs ---- */
+  const stageEl = document.getElementById("stage");
+  const deviceScaler = document.getElementById("deviceScaler");
+  const screenEl = document.getElementById("screen");
+  const aspectBox = document.getElementById("aspectBox");
+  const appRoot = document.getElementById("appRoot");
+  const selRes = document.getElementById("selRes");
+  const scaleBadge = document.getElementById("scaleBadge");
+  const chkNumbers = document.getElementById("chkNumbers");
+  const legendBar = document.getElementById("legendBar");
+  const dockClock = document.getElementById("dockClock");
+  const dashDate = document.getElementById("dashDate");
+  const dockHomeBtn = document.getElementById("dockHomeBtn");
+  const dockHomeIcon = document.getElementById("dockHomeIcon");
+  const appsPager = document.getElementById("appsPager");
+  const pageDots = document.getElementById("pageDots");
+  const rulerWrap = document.getElementById("rulerWrap");
+  const rulerCanvas = document.getElementById("rulerCanvas");
+  const presetRow = document.getElementById("presetRow");
+  const phoneList = document.getElementById("phoneList");
+  const dialNumber = document.getElementById("dialNumber");
+  const keypadEl = document.getElementById("keypad");
+  const callOverlay = document.getElementById("callOverlay");
+  const callAvatar = document.getElementById("callAvatar");
+  const callName = document.getElementById("callName");
+  const callStatus = document.getElementById("callStatus");
+  const callActiveControls = document.getElementById("callActiveControls");
+  const callIncomingControls = document.getElementById("callIncomingControls");
+  const btnCallEnd = document.getElementById("btnCallEnd");
+  const settingsAppsGroup = document.getElementById("settingsAppsGroup");
+  const rangeEdge = document.getElementById("rangeEdge");
+  const valEdge = document.getElementById("valEdge");
+  const pickerBackdrop = document.getElementById("pickerBackdrop");
+  const pickerTitle = document.getElementById("pickerTitle");
+  const pickerList = document.getElementById("pickerList");
+  const toastEl = document.getElementById("toast");
+  const splashOverlay = document.getElementById("splashOverlay");
+
+  let curW = 1024, curH = 600;
+  let curAspect = "auto";
+  let curUiScale = "normal"; // kicsi=0.85, normal=1, nagy=1.15
+  let curEdge = 0;
+  let activeScreen = "home";
+  let activePhoneTab = "recent";
+  let toastTimer = null;
+  let splashTimers = [];
+  let callTimer = null;
+  let callSeconds = 0;
+  let longPressFired = false;
+
+  /* ---- Helpers ---- */
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    dockClock.textContent = hh + ":" + mm;
+    dashDate.textContent = now.toLocaleDateString("hu-HU", {
+      weekday: "long", month: "long", day: "numeric"
+    });
+  }
+  updateClock();
+  setInterval(updateClock, 10000);
+
+  function initials(name) {
+    const parts = (name || "?").trim().split(/\s+/);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+
+  /* ---- Screen Proportions & Scaling ---- */
+  function getUiZoom() {
+    if (curUiScale === "kicsi") return 0.85;
+    if (curUiScale === "nagy") return 1.15;
+    return 1.0;
+  }
+
+  function applyLayout() {
+    screenEl.style.width = curW + "px";
+    screenEl.style.height = curH + "px";
+
+    let boxW = curW;
+    let boxH = curH;
+    if (curAspect !== "auto") {
+      const [rw, rh] = curAspect.split(":").map(Number);
+      const targetRatio = rw / rh;
+      if (curW / curH > targetRatio) {
+        boxH = curH;
+        boxW = Math.round(curH * targetRatio);
+      } else {
+        boxW = curW;
+        boxH = Math.round(curW / targetRatio);
+      }
+    }
+    aspectBox.style.width = boxW + "px";
+    aspectBox.style.height = boxH + "px";
+
+    const zoom = getUiZoom();
+    appRoot.style.zoom = String(zoom);
+    appRoot.style.padding = curEdge + "px";
+
+    const effW = (boxW / zoom) - (2 * curEdge);
+    const isSmall = effW < 1000;
+    const prevSmall = aspectBox.classList.contains("small");
+    aspectBox.classList.toggle("small", isSmall);
+    aspectBox.classList.toggle("large", !isSmall);
+    if (prevSmall !== isSmall) {
+      renderAppsPages();
+    }
+
+    // Scale device frame to fit browser viewport width
+    const availW = Math.max(320, stageEl.clientWidth - 40);
+    const bezelW = curW + 32;
+    const frameScale = Math.min(1, availW / bezelW);
+    deviceScaler.style.transform = frameScale < 1 ? "scale(" + frameScale.toFixed(4) + ")" : "none";
+    const scaledH = Math.ceil((curH + 32) * frameScale);
+    deviceScaler.style.height = scaledH + "px";
+    stageEl.style.minHeight = (scaledH + 40) + "px";
+
+    scaleBadge.textContent = "Méretarány: " + Math.round(frameScale * 100) + "% (" + curW + "×" + curH + " dp)";
+
+    if (activeScreen === "radio") {
+      requestAnimationFrame(drawRuler);
+    }
+  }
+
+  selRes.addEventListener("change", () => {
+    const [w, h] = selRes.value.split("x").map(Number);
+    curW = w; curH = h;
+    applyLayout();
+  });
+  window.addEventListener("resize", applyLayout);
+
+  /* ---- Navigation ---- */
+  function switchScreen(name) {
+    activeScreen = name;
+    document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+    const map = {
+      home: "viewHome",
+      apps: "viewApps",
+      radio: "viewRadio",
+      phone: "viewPhone",
+      settings: "viewSettings"
+    };
+    const el = document.getElementById(map[name] || "viewHome");
+    if (el) el.classList.add("active");
+
+    document.querySelectorAll("[data-screen-btn]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.screenBtn === name);
+    });
+    document.querySelectorAll(".dock-icon-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.dock === name);
+    });
+
+    // Bottom dock toggle shows apps icon on dashboard, dashboard icon elsewhere
+    dockHomeIcon.innerHTML = (name === "home")
+      ? '<use href="#ic_apps"/>'
+      : '<use href="#ic_dashboard"/>';
+
+    if (name === "radio") {
+      requestAnimationFrame(drawRuler);
+    }
+  }
+
+  document.querySelectorAll("[data-screen-btn]").forEach((btn) => {
+    btn.addEventListener("click", () => switchScreen(btn.dataset.screenBtn));
+  });
+
+  dockHomeBtn.addEventListener("click", () => {
+    switchScreen(activeScreen === "home" ? "apps" : "home");
+  });
+
+  document.querySelectorAll(".dock-icon-btn").forEach((btn) => {
+    const key = btn.dataset.dock;
+    btn.addEventListener("click", () => {
+      if (key === "radio") switchScreen("radio");
+      else if (key === "phone") switchScreen("phone");
+      else if (key === "carplay") showToast("Indítás: " + slotValues.carplay);
+      else if (key === "nav") showToast("Indítás: " + slotValues.nav);
+    });
+  });
+
+  /* ---- Long press & App Picker ---- */
+  function refreshSlots() {
+    document.getElementById("dashCarplaySub").textContent = slotValues.carplay + " • csatlakoztasd a telefonod";
+    document.getElementById("lbl_dsp").textContent = slotValues.dsp;
+    document.getElementById("lbl_torque").textContent = slotValues.torque;
+    document.getElementById("lbl_nav").textContent = slotValues.nav;
+
+    settingsAppsGroup.innerHTML = "";
+    const iconCls = { carplay: "g-carplay", dsp: "g-dsp", torque: "g-torque", nav: "g-nav" };
+    const iconSym = { carplay: "ic_carplay", dsp: "ic_dsp", torque: "ic_torque", nav: "ic_nav" };
+    Object.keys(SLOT_META).forEach((key) => {
+      const row = document.createElement("div");
+      row.className = "s-row clickable";
+      row.innerHTML =
+        '<div class="s-icon ' + iconCls[key] + '"><svg class="icon"><use href="#' + iconSym[key] + '"/></svg></div>' +
+        '<span class="s-label">' + SLOT_META[key].title + '</span>' +
+        '<span class="s-value">' + slotValues[key] + '</span>' +
+        '<svg class="icon s-chevron"><use href="#ic_chevron_right"/></svg>';
+      row.addEventListener("click", () => openPicker(key));
+      settingsAppsGroup.appendChild(row);
+    });
+  }
+
+  function openPicker(slotKey) {
+    pickerTitle.textContent = "Alkalmazás választása: " + SLOT_META[slotKey].title;
+    pickerList.innerHTML = "";
+
+    const autoRow = document.createElement("div");
+    autoRow.className = "picker-row auto";
+    autoRow.innerHTML =
+      '<div class="picker-row-icon" style="color:var(--accent);"><svg class="icon" style="width:24px;height:24px"><use href="#ic_settings"/></svg></div>' +
+      '<div class="picker-row-label">Automatikus (alapértelmezett)</div>';
+    autoRow.addEventListener("click", () => {
+      slotValues[slotKey] = SLOT_META[slotKey].defaultApp;
+      refreshSlots();
+      pickerBackdrop.classList.remove("open");
+      showToast("Visszaállítva: " + slotValues[slotKey]);
+    });
+    pickerList.appendChild(autoRow);
+
+    PICKER_APPS.forEach((app) => {
+      const row = document.createElement("div");
+      row.className = "picker-row";
+      row.innerHTML =
+        '<div class="picker-row-icon" style="background:' + app.grad + '">' + app.letter + '</div>' +
+        '<div class="picker-row-label">' + app.name + '</div>';
+      row.addEventListener("click", () => {
+        slotValues[slotKey] = app.name;
+        refreshSlots();
+        pickerBackdrop.classList.remove("open");
+        showToast(SLOT_META[slotKey].title + " → " + app.name);
+      });
+      pickerList.appendChild(row);
+    });
+
+    pickerBackdrop.classList.add("open");
+  }
+
+  document.getElementById("pickerCancel").addEventListener("click", () => pickerBackdrop.classList.remove("open"));
+  pickerBackdrop.addEventListener("click", (e) => {
+    if (e.target === pickerBackdrop) pickerBackdrop.classList.remove("open");
+  });
+
+  function attachLongPress(el, slotKey, onTap) {
+    let timer = null;
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      longPressFired = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        longPressFired = true;
+        openPicker(slotKey);
+      }, 500);
+    });
+    const cancel = () => clearTimeout(timer);
+    el.addEventListener("pointerup", cancel);
+    el.addEventListener("pointerleave", cancel);
+    el.addEventListener("pointercancel", cancel);
+    el.addEventListener("contextmenu", (e) => e.preventDefault());
+    el.addEventListener("click", (e) => {
+      if (longPressFired) {
+        longPressFired = false;
+        e.stopPropagation();
+        return;
+      }
+      onTap(e);
+    });
+  }
+
+  document.querySelectorAll("[data-slot]").forEach((el) => {
+    const key = el.dataset.slot;
+    attachLongPress(el, key, () => showToast("Indítás: " + slotValues[key]));
+  });
+
+  document.getElementById("btnCarplayStart").addEventListener("click", (e) => {
+    e.stopPropagation();
+    showToast("Indítás: " + slotValues.carplay);
+  });
+
+  /* ---- Apps Paged Grid ---- */
+  function renderAppsPages() {
+    const isSmall = aspectBox.classList.contains("small");
+    const perPage = isSmall ? 8 : 10; // 4x2 or 5x2
+    const pageCount = Math.ceil(APP_DRAWER_ITEMS.length / perPage);
+
+    appsPager.innerHTML = "";
+    pageDots.innerHTML = "";
+
+    for (let p = 0; p < pageCount; p++) {
+      const page = document.createElement("div");
+      page.className = "apps-page";
+      const slice = APP_DRAWER_ITEMS.slice(p * perPage, (p + 1) * perPage);
+      slice.forEach((app) => {
+        const cell = document.createElement("div");
+        cell.className = "app-cell";
+        const glyph = document.createElement("div");
+        if (app.icon) {
+          glyph.className = "app-glyph " + app.cls;
+          glyph.innerHTML = '<svg class="icon"><use href="#' + app.icon + '"/></svg>';
+        } else {
+          glyph.className = "app-glyph";
+          glyph.style.background = app.grad;
+          glyph.textContent = app.letter;
+        }
+        const lbl = document.createElement("div");
+        lbl.className = "app-cell-label";
+        lbl.textContent = app.name;
+        cell.appendChild(glyph);
+        cell.appendChild(lbl);
+        cell.addEventListener("click", () => {
+          if (app.action) switchScreen(app.action);
+          else showToast(app.toast || ("Indítás: " + app.name));
+        });
+        page.appendChild(cell);
+      });
+      appsPager.appendChild(page);
+
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "page-dot" + (p === 0 ? " active" : "");
+      dot.addEventListener("click", () => {
+        appsPager.scrollTo({ left: p * appsPager.clientWidth, behavior: "smooth" });
+      });
+      pageDots.appendChild(dot);
+    }
+  }
+
+  appsPager.addEventListener("scroll", () => {
+    const w = appsPager.clientWidth || 1;
+    const idx = Math.round(appsPager.scrollLeft / w);
+    pageDots.querySelectorAll(".page-dot").forEach((d, i) => {
+      d.classList.toggle("active", i === idx);
+    });
+  });
+
+  /* ---- Radio State & Tuning Ruler ---- */
+  function getCurFreq() {
+    return radioState.band === "FM" ? radioState.freqFM : radioState.freqAM;
+  }
+
+  function setCurFreq(f) {
+    if (radioState.band === "FM") {
+      radioState.freqFM = Math.round(Math.max(87.5, Math.min(108.0, f)) * 10) / 10;
+    } else {
+      const snapped = 531 + Math.round((Math.max(531, Math.min(1602, f)) - 531) / 9) * 9;
+      radioState.freqAM = Math.max(531, Math.min(1602, snapped));
+    }
+    syncRadioUi();
+  }
+
+  function findStationName(freq) {
+    if (radioState.band === "AM") return "AM " + freq + " kHz";
+    const match = radioState.presets.find((p) => Math.abs(p.freq - freq) < 0.05);
+    return (match && match.name) ? match.name : "FM " + freq.toFixed(1) + " MHz";
+  }
+
+  function syncRadioUi() {
+    const isFM = radioState.band === "FM";
+    const f = getCurFreq();
+    const fStr = isFM ? f.toFixed(1) : String(Math.round(f));
+    const unit = isFM ? "MHz" : "kHz";
+    const stName = findStationName(f);
+
+    // Dashboard widget
+    document.getElementById("wRadioKicker").textContent = "RÁDIÓ · " + radioState.band;
+    document.getElementById("wRadioFreq").textContent = fStr;
+    document.getElementById("wRadioUnit").textContent = unit;
+    document.getElementById("wRadioStation").textContent = stName;
+    document.getElementById("wRadioPlayIcon").innerHTML = radioState.playing
+      ? '<use href="#ic_pause"/>' : '<use href="#ic_play_arrow"/>';
+
+    // Radio screen
+    document.getElementById("rFreqBig").textContent = fStr;
+    document.getElementById("rUnitBig").textContent = unit;
+    document.getElementById("rStationName").textContent = stName;
+    document.getElementById("rRdsText").textContent = isFM
+      ? "RDS: " + stName + " – zene"
+      : "AM sáv – nincs RDS";
+    document.getElementById("chipStereo").classList.toggle("lit", isFM);
+    document.getElementById("chipRds").classList.toggle("lit", isFM);
+    document.getElementById("rPlayIcon").innerHTML = radioState.playing
+      ? '<use href="#ic_pause"/>' : '<use href="#ic_play_arrow"/>';
+
+    document.querySelectorAll("#segBand button").forEach((b) => {
+      b.classList.toggle("active", b.dataset.band === radioState.band);
+    });
+
+    const favBtn = document.getElementById("btnRadioFav");
+    favBtn.classList.toggle("fav", radioState.fav);
+    document.getElementById("iconRadioFav").innerHTML = radioState.fav
+      ? '<use href="#ic_star"/>' : '<use href="#ic_star_border"/>';
+
+    // Presets
+    presetRow.innerHTML = "";
+    radioState.presets.forEach((p, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const active = isFM && Math.abs(p.freq - f) < 0.05;
+      btn.className = "preset-btn" + (active ? " active" : "");
+      btn.innerHTML =
+        '<span class="preset-slot">P' + (idx + 1) + '</span>' +
+        '<span class="preset-freq">' + p.freq.toFixed(1) + '</span>' +
+        '<span class="preset-name">' + (p.short || "—") + '</span>';
+
+      let lpTimer = null;
+      let fired = false;
+      btn.addEventListener("pointerdown", () => {
+        fired = false;
+        clearTimeout(lpTimer);
+        lpTimer = setTimeout(() => {
+          fired = true;
+          if (isFM) {
+            p.freq = radioState.freqFM;
+            p.short = "";
+            p.name = "";
+            syncRadioUi();
+            showToast("Mentve: P" + (idx + 1));
+          }
+        }, 500);
+      });
+      const cancel = () => clearTimeout(lpTimer);
+      btn.addEventListener("pointerup", cancel);
+      btn.addEventListener("pointerleave", cancel);
+      btn.addEventListener("pointercancel", cancel);
+      btn.addEventListener("contextmenu", (e) => e.preventDefault());
+      btn.addEventListener("click", () => {
+        if (fired) { fired = false; return; }
+        stopScan();
+        radioState.band = "FM";
+        setCurFreq(p.freq);
+      });
+      presetRow.appendChild(btn);
+    });
+
+    if (activeScreen === "radio") {
+      drawRuler();
+    }
+  }
+
+  function stepPreset(dir) {
+    stopScan();
+    if (radioState.band === "AM") {
+      setCurFreq(radioState.freqAM + dir * 9);
+      return;
+    }
+    const sorted = radioState.presets.map((p) => p.freq).sort((a, b) => a - b);
+    const cur = radioState.freqFM;
+    if (dir > 0) {
+      const next = sorted.find((f) => f > cur + 0.05);
+      setCurFreq(next !== undefined ? next : Math.min(108.0, cur + 1.0));
+    } else {
+      const prevs = sorted.filter((f) => f < cur - 0.05);
+      setCurFreq(prevs.length ? prevs[prevs.length - 1] : Math.max(87.5, cur - 1.0));
+    }
+  }
+
+  function stopScan() {
+    radioState.scanning = false;
+    clearInterval(radioState.scanTimer);
+    document.getElementById("rScanBtn").classList.remove("scanning");
+  }
+
+  function toggleScan() {
+    if (radioState.scanning) {
+      stopScan();
+      return;
+    }
+    if (radioState.band !== "FM") {
+      showToast("Automatikus keresés csak FM sávon");
+      return;
+    }
+    radioState.scanning = true;
+    document.getElementById("rScanBtn").classList.add("scanning");
+    const sorted = radioState.presets.map((p) => p.freq).sort((a, b) => a - b);
+    const nextPreset = sorted.find((f) => f > radioState.freqFM + 0.05) ?? sorted[0];
+
+    radioState.scanTimer = setInterval(() => {
+      let f = Math.round((radioState.freqFM + 0.1) * 10) / 10;
+      if (f > 108.0) f = 87.5;
+      setCurFreq(f);
+      if (Math.abs(f - nextPreset) < 0.05) {
+        stopScan();
+      }
+    }, 30);
+  }
+
+  function drawRuler() {
+    const rect = rulerWrap.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = rulerWrap.clientWidth;
+    const h = rulerWrap.clientHeight;
+    rulerCanvas.width = Math.round(w * dpr);
+    rulerCanvas.height = Math.round(h * dpr);
+    const ctx = rulerCanvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const isFM = radioState.band === "FM";
+    const min = isFM ? 87.5 : 531;
+    const max = isFM ? 108.0 : 1602;
+    const padX = 18;
+    const usable = w - padX * 2;
+    const toX = (val) => padX + ((val - min) / (max - min)) * usable;
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.font = "500 11px -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+
+    if (isFM) {
+      for (let i = 0; i <= 205; i++) {
+        const f = Math.round((87.5 + i * 0.1) * 10) / 10;
+        const x = toX(f);
+        const tenths = Math.round(f * 10);
+        const isWhole = tenths % 10 === 0;
+        const isHalf = tenths % 5 === 0;
+        const isLabel = isWhole && Math.round(f) % 2 === 0;
+
+        let tickH = 6;
+        let color = "rgba(255,255,255,0.16)";
+        if (isHalf) { tickH = 12; color = "rgba(255,255,255,0.34)"; }
+        if (isWhole) { tickH = 18; color = "rgba(255,255,255,0.58)"; }
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = isWhole ? 1.4 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, h);
+        ctx.lineTo(x, h - tickH);
+        ctx.stroke();
+
+        if (isLabel) {
+          ctx.fillStyle = "#8E8E93";
+          ctx.fillText(String(Math.round(f)), x, h - 22);
+        }
+      }
+    } else {
+      for (let f = 531; f <= 1602; f += 9) {
+        const x = toX(f);
+        const idx = Math.round((f - 531) / 9);
+        const isMajor = idx % 20 === 0;
+        const isMed = idx % 10 === 0;
+        const tickH = isMajor ? 18 : (isMed ? 12 : 6);
+        ctx.strokeStyle = isMajor ? "rgba(255,255,255,0.58)" : "rgba(255,255,255,0.22)";
+        ctx.lineWidth = isMajor ? 1.4 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, h);
+        ctx.lineTo(x, h - tickH);
+        ctx.stroke();
+        if (isMajor) {
+          ctx.fillStyle = "#8E8E93";
+          ctx.fillText(String(f), x, h - 22);
+        }
+      }
+    }
+
+    // Accent needle
+    const curX = toX(getCurFreq());
+    ctx.strokeStyle = "#3D8BFD";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(curX, 0);
+    ctx.lineTo(curX, h);
+    ctx.stroke();
+
+    ctx.fillStyle = "#3D8BFD";
+    ctx.beginPath();
+    ctx.moveTo(curX - 6, 0);
+    ctx.lineTo(curX + 6, 0);
+    ctx.lineTo(curX, 8);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function tuneFromPointer(clientX) {
+    const rect = rulerWrap.getBoundingClientRect();
+    const padX = 18 * (rect.width / (rulerWrap.clientWidth || 1));
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left - padX) / (rect.width - padX * 2)));
+    const isFM = radioState.band === "FM";
+    const min = isFM ? 87.5 : 531;
+    const max = isFM ? 108.0 : 1602;
+    setCurFreq(min + ratio * (max - min));
+  }
+
+  let draggingRuler = false;
+  rulerWrap.addEventListener("pointerdown", (e) => {
+    stopScan();
+    draggingRuler = true;
+    rulerWrap.setPointerCapture(e.pointerId);
+    tuneFromPointer(e.clientX);
+  });
+  rulerWrap.addEventListener("pointermove", (e) => {
+    if (draggingRuler) tuneFromPointer(e.clientX);
+  });
+  rulerWrap.addEventListener("pointerup", () => { draggingRuler = false; });
+  rulerWrap.addEventListener("pointercancel", () => { draggingRuler = false; });
+
+  // Dashboard radio widget controls
+  document.getElementById("dashRadioCard").addEventListener("click", () => switchScreen("radio"));
+  document.getElementById("wRadioPrev").addEventListener("click", (e) => { e.stopPropagation(); stepPreset(-1); });
+  document.getElementById("wRadioNext").addEventListener("click", (e) => { e.stopPropagation(); stepPreset(1); });
+  document.getElementById("wRadioPlay").addEventListener("click", (e) => {
+    e.stopPropagation();
+    radioState.playing = !radioState.playing;
+    syncRadioUi();
+  });
+
+  // Radio screen controls
+  document.querySelectorAll("#segBand button").forEach((b) => {
+    b.addEventListener("click", () => {
+      stopScan();
+      radioState.band = b.dataset.band;
+      syncRadioUi();
+    });
+  });
+  document.getElementById("btnRadioFav").addEventListener("click", () => {
+    radioState.fav = !radioState.fav;
+    syncRadioUi();
+  });
+  document.getElementById("rSeekDown").addEventListener("click", () => stepPreset(-1));
+  document.getElementById("rSeekUp").addEventListener("click", () => stepPreset(1));
+  document.getElementById("rStepDown").addEventListener("click", () => {
+    stopScan();
+    setCurFreq(getCurFreq() - (radioState.band === "FM" ? 0.1 : 9));
+  });
+  document.getElementById("rStepUp").addEventListener("click", () => {
+    stopScan();
+    setCurFreq(getCurFreq() + (radioState.band === "FM" ? 0.1 : 9));
+  });
+  document.getElementById("rPlayBtn").addEventListener("click", () => {
+    radioState.playing = !radioState.playing;
+    syncRadioUi();
+  });
+  document.getElementById("rScanBtn").addEventListener("click", toggleScan);
+
+  /* ---- Phone Screen & Call Overlay ---- */
+  function renderPhoneList() {
+    phoneList.innerHTML = "";
+    if (activePhoneTab === "contacts") {
+      const sorted = [...CONTACTS].sort((a, b) => a.name.localeCompare(b.name, "hu"));
+      let lastLetter = "";
+      sorted.forEach((c) => {
+        const first = c.name[0].toUpperCase();
+        if (first !== lastLetter) {
+          lastLetter = first;
+          const hdr = document.createElement("div");
+          hdr.className = "letter-hdr";
+          hdr.textContent = first;
+          phoneList.appendChild(hdr);
+        }
+        phoneList.appendChild(buildContactRow(c, false));
+      });
+    } else {
+      const items = activePhoneTab === "fav" ? CONTACTS.slice(0, 4) : CONTACTS;
+      items.forEach((c) => phoneList.appendChild(buildContactRow(c, activePhoneTab === "recent")));
+    }
+  }
+
+  function buildContactRow(c, showMissed) {
+    const row = document.createElement("div");
+    row.className = "contact-row";
+    const isMissed = showMissed && c.missed;
+    row.innerHTML =
+      '<div class="avatar" style="background:' + c.color + '">' + initials(c.name) + '</div>' +
+      '<div class="contact-info">' +
+        '<div class="contact-name' + (isMissed ? " missed" : "") + '">' + c.name + '</div>' +
+        '<div class="contact-sub">' +
+          (isMissed ? '<svg class="icon"><use href="#ic_call_missed"/></svg>' : '') +
+          '<span>' + (showMissed ? c.sub : c.phone) + '</span>' +
+        '</div>' +
+      '</div>';
+    row.addEventListener("click", () => startCall(c.name, c.color, false));
+    return row;
+  }
+
+  document.querySelectorAll("#segPhoneTab button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activePhoneTab = btn.dataset.ptab;
+      document.querySelectorAll("#segPhoneTab button").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+      renderPhoneList();
+    });
+  });
+
+  // Keypad
+  KEYPAD.forEach(([digit, letters]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "key-btn";
+    btn.innerHTML =
+      '<span class="key-digit">' + digit + '</span>' +
+      '<span class="key-letters">' + letters + '</span>';
+    btn.addEventListener("click", () => {
+      if (dialNumber.textContent.length < 18) {
+        dialNumber.textContent += digit;
+      }
+    });
+    keypadEl.appendChild(btn);
+  });
+
+  document.getElementById("dialBackspace").addEventListener("click", () => {
+    dialNumber.textContent = dialNumber.textContent.slice(0, -1);
+  });
+
+  document.getElementById("btnDialCall").addEventListener("click", () => {
+    const num = dialNumber.textContent.trim();
+    if (!num) return;
+    startCall(num, "#30D158", false);
+  });
+
+  function formatDuration(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return m + ":" + s;
+  }
+
+  function startCall(name, color, incoming) {
+    clearInterval(callTimer);
+    clearTimeout(callTimer);
+    callSeconds = 0;
+
+    callAvatar.style.background = color || "#3D8BFD";
+    callAvatar.textContent = /^\+?\d/.test(name) ? "#" : initials(name);
+    callName.textContent = name;
+    callOverlay.classList.add("open");
+
+    document.querySelectorAll(".call-toggle-btn").forEach((b) => b.classList.remove("on"));
+
+    if (incoming) {
+      callStatus.textContent = "Bejövő hívás";
+      callActiveControls.style.display = "none";
+      btnCallEnd.style.display = "none";
+      callIncomingControls.style.display = "flex";
+    } else {
+      callIncomingControls.style.display = "none";
+      callActiveControls.style.display = "flex";
+      btnCallEnd.style.display = "inline-flex";
+      callStatus.textContent = "Hívás…";
+      callTimer = setTimeout(() => {
+        callStatus.textContent = "00:00";
+        callTimer = setInterval(() => {
+          callSeconds++;
+          callStatus.textContent = formatDuration(callSeconds);
+        }, 1000);
+      }, 2000);
+    }
+  }
+
+  function endCall() {
+    clearInterval(callTimer);
+    clearTimeout(callTimer);
+    callOverlay.classList.remove("open");
+  }
+
+  document.getElementById("btnCallEnd").addEventListener("click", endCall);
+  document.getElementById("btnCallDecline").addEventListener("click", endCall);
+  document.getElementById("btnCallAccept").addEventListener("click", () => {
+    startCall(callName.textContent, callAvatar.style.background, false);
+    callStatus.textContent = "00:00";
+    clearTimeout(callTimer);
+    clearInterval(callTimer);
+    callSeconds = 0;
+    callTimer = setInterval(() => {
+      callSeconds++;
+      callStatus.textContent = formatDuration(callSeconds);
+    }, 1000);
+  });
+
+  ["btnCallMute", "btnCallPad", "btnCallSpk"].forEach((id) => {
+    const b = document.getElementById(id);
+    b.addEventListener("click", () => b.classList.toggle("on"));
+  });
+
+  document.getElementById("btnIncomingDemo").addEventListener("click", () => {
+    switchScreen("phone");
+    startCall("Kovács Péter", "#FF9F0A", true);
+  });
+
+  /* ---- Settings Controls ---- */
+  document.querySelectorAll("#segAspect button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      curAspect = btn.dataset.aspect;
+      document.querySelectorAll("#segAspect button").forEach((b) => b.classList.toggle("active", b === btn));
+      applyLayout();
+    });
+  });
+
+  document.querySelectorAll("#segUiScale button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      curUiScale = btn.dataset.ui;
+      document.querySelectorAll("#segUiScale button").forEach((b) => b.classList.toggle("active", b === btn));
+      applyLayout();
+    });
+  });
+
+  rangeEdge.addEventListener("input", () => {
+    curEdge = parseInt(rangeEdge.value, 10);
+    valEdge.textContent = curEdge + " px";
+    applyLayout();
+  });
+
+  document.querySelectorAll("[data-toast]").forEach((el) => {
+    el.addEventListener("click", () => showToast(el.dataset.toast));
+  });
+
+  /* ---- OTA Update Preview Demo ---- */
+  const btnPrevCheck = document.getElementById("btnPreviewCheckUpdate");
+  const btnPrevDl = document.getElementById("btnPreviewDownloadUpdate");
+  const prevUpdStatus = document.getElementById("previewUpdateStatus");
+  const prevUpdBarWrap = document.getElementById("previewUpdateBarWrap");
+  const prevUpdBar = document.getElementById("previewUpdateBar");
+  const rowPrevSrc = document.getElementById("rowPreviewUpdateSrc");
+  const prevSrcVal = document.getElementById("previewUpdateSrcVal");
+
+  if (rowPrevSrc) {
+    rowPrevSrc.addEventListener("click", () => {
+      const val = prompt("Frissítési forrás (felhasznalo/repo, version.json URL vagy .apk link):", prevSrcVal.textContent);
+      if (val && val.trim()) {
+        prevSrcVal.textContent = val.trim();
+        showToast("Frissítési forrás elmentve (előnézet)");
+      }
+    });
+  }
+  if (btnPrevCheck) {
+    btnPrevCheck.addEventListener("click", () => {
+      btnPrevDl.style.display = "none";
+      prevUpdBarWrap.style.display = "none";
+      prevUpdStatus.style.color = "var(--accent)";
+      prevUpdStatus.textContent = "Frissítés keresése…";
+      setTimeout(() => {
+        prevUpdStatus.style.color = "var(--green)";
+        prevUpdStatus.textContent = "Új verzió elérhető: v2.1 (demó)";
+        btnPrevDl.style.display = "inline-block";
+      }, 700);
+    });
+  }
+  if (btnPrevDl) {
+    btnPrevDl.addEventListener("click", () => {
+      btnPrevDl.disabled = true;
+      prevUpdBarWrap.style.display = "block";
+      prevUpdBar.style.width = "0%";
+      prevUpdStatus.style.color = "var(--accent)";
+      let pct = 0;
+      const t = setInterval(() => {
+        pct += 20;
+        prevUpdBar.style.width = pct + "%";
+        prevUpdStatus.textContent = "Letöltés: " + pct + "% (demó)";
+        if (pct >= 100) {
+          clearInterval(t);
+          btnPrevDl.disabled = false;
+          prevUpdStatus.style.color = "var(--green)";
+          prevUpdStatus.textContent = "Letöltés kész! A fejegységen itt elindul az Android telepítő.";
+          showToast("APK telepítő elindítva (előnézet)");
+        }
+      }, 180);
+    });
+  }
+
+  /* ---- Numbering ---- */
+  function setNumbers(show) {
+    chkNumbers.checked = show;
+    screenEl.classList.toggle("show-numbers", show);
+    legendBar.classList.toggle("visible", show);
+  }
+  chkNumbers.addEventListener("change", () => setNumbers(chkNumbers.checked));
+
+  /* ---- Splash ---- */
+  function playSplash() {
+    splashTimers.forEach((id) => clearTimeout(id));
+    splashTimers = [];
+    splashOverlay.style.transition = "none";
+    splashOverlay.style.opacity = "0";
+    splashOverlay.classList.add("active");
+    void splashOverlay.offsetWidth;
+    splashOverlay.style.transition = "opacity 600ms ease";
+    splashOverlay.style.opacity = "1";
+    splashTimers.push(setTimeout(() => {
+      splashOverlay.style.transition = "opacity 500ms ease";
+      splashOverlay.style.opacity = "0";
+      splashTimers.push(setTimeout(() => {
+        splashOverlay.classList.remove("active");
+      }, 520));
+    }, 600 + 800));
+  }
+  document.getElementById("btnReplaySplash").addEventListener("click", playSplash);
+
+  /* ---- URL Hash Params ---- */
+  function parseHash() {
+    const raw = (location.hash || "").replace(/^#/, "");
+    const tokens = raw.split(/[&,;]+/).filter(Boolean);
+    let skipSplash = false;
+    let callIncoming = false;
+
+    tokens.forEach((tok) => {
+      if (tok === "nosplash") {
+        skipSplash = true;
+      } else if (tok === "numbers") {
+        setNumbers(true);
+      } else if (tok.startsWith("screen=")) {
+        switchScreen(tok.slice(7));
+      } else if (tok.startsWith("res=")) {
+        const val = tok.slice(4);
+        const [w, h] = val.split("x").map(Number);
+        if (w && h) {
+          curW = w; curH = h;
+          selRes.value = val;
+        }
+      } else if (tok.startsWith("aspect=")) {
+        curAspect = tok.slice(7);
+        document.querySelectorAll("#segAspect button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.aspect === curAspect);
+        });
+      } else if (tok.startsWith("ui=")) {
+        curUiScale = tok.slice(3);
+        document.querySelectorAll("#segUiScale button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.ui === curUiScale);
+        });
+      } else if (tok === "call=incoming") {
+        callIncoming = true;
+      }
+    });
+
+    applyLayout();
+    if (callIncoming) {
+      switchScreen("phone");
+      startCall("Kovács Péter", "#FF9F0A", true);
+    }
+    return skipSplash;
+  }
+
+  /* ---- Init ---- */
+  refreshSlots();
+  renderAppsPages();
+  syncRadioUi();
+  renderPhoneList();
+  applyLayout();
+  const skipSplash = parseHash();
+  if (!skipSplash) {
+    playSplash();
+  }
+})();
+</script>
+</body>
+</html>

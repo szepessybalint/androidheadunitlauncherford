@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="dock_w">84dp</dimen>
+    <dimen name="dock_icon">46dp</dimen>
+    <dimen name="dock_home_btn">42dp</dimen>
+    <dimen name="pad">12dp</dimen>
+    <dimen name="gap">12dp</dimen>
+    <dimen name="title_size">20sp</dimen>
+    <dimen name="freq_size">60sp</dimen>
+    <dimen name="widget_freq_size">38sp</dimen>
+    <dimen name="app_icon">60dp</dimen>
+    <dimen name="hero_circle">90dp</dimen>
+    <dimen name="key_size">48dp</dimen>
+    <dimen name="ruler_h">48dp</dimen>
+    <dimen name="ctrl_circle">56dp</dimen>
+    <dimen name="splash_logo_w">260dp</dimen>
+</resources>

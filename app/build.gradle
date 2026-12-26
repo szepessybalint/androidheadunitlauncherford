@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.mondeo.synclauncher'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.mondeo.synclauncher'
+        minSdk 26
+        targetSdk 33
+        versionCode 2
+        versionName '2.0'
+    }
+
+    def hasKeystore = file('release.jks').exists()
+
+    signingConfigs {
+        if (hasKeystore) {
+            release {
+                storeFile file('release.jks')
+                storePassword 'mondeo123'
+                keyAlias 'mondeo'
+                keyPassword 'mondeo123'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (hasKeystore) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            if (hasKeystore) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+    // Pure Android framework APIs only - no external dependencies.
+}

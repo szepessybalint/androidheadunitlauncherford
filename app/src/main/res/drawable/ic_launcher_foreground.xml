@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="108dp"
+        android:height="108dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    <!-- Uploaded Ford logo (1024x384 = 8:3 aspect ratio) fitting safely inside 66dp adaptive circle -->
+    <item
+        android:width="64dp"
+        android:height="24dp"
+        android:drawable="@drawable/ford_logo"
+        android:gravity="center" />
+</layer-list>

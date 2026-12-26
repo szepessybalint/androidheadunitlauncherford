@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/physical_screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/v2_bg">
+
+    <FrameLayout
+        android:id="@+id/aspect_box"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_v2"
+        android:clipChildren="true">
+
+        <FrameLayout
+            android:id="@+id/edge_box"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:id="@+id/app_root"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="horizontal">
+
+                <!-- Left Dock -->
+                <LinearLayout
+                    android:id="@+id/left_dock"
+                    android:layout_width="@dimen/dock_w"
+                    android:layout_height="match_parent"
+                    android:background="@color/v2_bg"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp">
+
+                    <TextView
+                        android:id="@+id/tv_dock_clock"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:text="--:--"
+                        android:textColor="@color/v2_text"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:id="@+id/iv_dock_bt"
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_marginTop="2dp"
+                        android:src="@drawable/ic_bluetooth"
+                        android:tint="@color/v2_accent" />
+
+                    <ImageView
+                        android:id="@+id/iv_dock_logo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="10dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginRight="10dp"
+                        android:layout_marginBottom="10dp"
+                        android:adjustViewBounds="true"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ford_logo" />
+
+                    <!-- Quick launch 1: CarPlay -->
+                    <FrameLayout
+                        android:id="@+id/dock_btn_carplay"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="9dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <View
+                            android:id="@+id/dock_ind_carplay"
+                            android:layout_width="3dp"
+                            android:layout_height="30dp"
+                            android:layout_gravity="start|center_vertical"
+                            android:background="@color/v2_accent"
+                            android:visibility="invisible" />
+
+                        <FrameLayout
+                            android:layout_width="@dimen/dock_icon"
+                            android:layout_height="@dimen/dock_icon"
+                            android:layout_gravity="center"
+                            android:background="@drawable/glyph_carplay">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_carplay"
+                                android:tint="@color/v2_text" />
+                        </FrameLayout>
+                    </FrameLayout>
+
+                    <!-- Quick launch 2: Rádió -->
+                    <FrameLayout
+                        android:id="@+id/dock_btn_radio"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="9dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <View
+                            android:id="@+id/dock_ind_radio"
+                            android:layout_width="3dp"
+                            android:layout_height="30dp"
+                            android:layout_gravity="start|center_vertical"
+                            android:background="@color/v2_accent"
+                            android:visibility="invisible" />
+
+                        <FrameLayout
+                            android:layout_width="@dimen/dock_icon"
+                            android:layout_height="@dimen/dock_icon"
+                            android:layout_gravity="center"
+                            android:background="@drawable/glyph_radio">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_radio"
+                                android:tint="@color/v2_text" />
+                        </FrameLayout>
+                    </FrameLayout>
+
+                    <!-- Quick launch 3: Telefon -->
+                    <FrameLayout
+                        android:id="@+id/dock_btn_phone"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="9dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <View
+                            android:id="@+id/dock_ind_phone"
+                            android:layout_width="3dp"
+                            android:layout_height="30dp"
+                            android:layout_gravity="start|center_vertical"
+                            android:background="@color/v2_accent"
+                            android:visibility="invisible" />
+
+                        <FrameLayout
+                            android:layout_width="@dimen/dock_icon"
+                            android:layout_height="@dimen/dock_icon"
+                            android:layout_gravity="center"
+                            android:background="@drawable/glyph_phone">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_phone"
+                                android:tint="@color/v2_text" />
+                        </FrameLayout>
+                    </FrameLayout>
+
+                    <!-- Quick launch 4: Navigáció -->
+                    <FrameLayout
+                        android:id="@+id/dock_btn_nav"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <View
+                            android:id="@+id/dock_ind_nav"
+                            android:layout_width="3dp"
+                            android:layout_height="30dp"
+                            android:layout_gravity="start|center_vertical"
+                            android:background="@color/v2_accent"
+                            android:visibility="invisible" />
+
+                        <FrameLayout
+                            android:layout_width="@dimen/dock_icon"
+                            android:layout_height="@dimen/dock_icon"
+                            android:layout_gravity="center"
+                            android:background="@drawable/glyph_nav">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_nav"
+                                android:tint="@color/v2_text" />
+                        </FrameLayout>
+                    </FrameLayout>
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <!-- Bottom toggle: Apps / Dashboard -->
+                    <FrameLayout
+                        android:id="@+id/dock_btn_home"
+                        android:layout_width="@dimen/dock_home_btn"
+                        android:layout_height="@dimen/dock_home_btn"
+                        android:background="@drawable/v2_dock_home_bg"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:id="@+id/iv_dock_home"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_apps"
+                            android:tint="@color/v2_text" />
+                    </FrameLayout>
+
+                </LinearLayout>
+
+                <!-- 1px dock border -->
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="match_parent"
+                    android:background="@color/v2_dock_border" />
+
+                <!-- Main content area -->
+                <FrameLayout
+                    android:id="@+id/main_area"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:padding="@dimen/pad">
+
+                    <include
+                        android:id="@+id/view_home"
+                        layout="@layout/view_home"
+                        android:visibility="visible" />
+
+                    <include
+                        android:id="@+id/view_apps"
+                        layout="@layout/view_apps"
+                        android:visibility="gone" />
+
+                    <include
+                        android:id="@+id/view_radio"
+                        layout="@layout/view_radio"
+                        android:visibility="gone" />
+
+                    <include
+                        android:id="@+id/view_phone"
+                        layout="@layout/view_phone"
+                        android:visibility="gone" />
+
+                    <include
+                        android:id="@+id/view_settings"
+                        layout="@layout/view_settings"
+                        android:visibility="gone" />
+
+                </FrameLayout>
+
+            </LinearLayout>
+        </FrameLayout>
+    </FrameLayout>
+
+    <!-- Splash overlay with uploaded Ford logo -->
+    <FrameLayout
+        android:id="@+id/splash_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/v2_bg"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="@dimen/splash_logo_w"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:adjustViewBounds="true"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ford_logo" />
+    </FrameLayout>
+
+</FrameLayout>

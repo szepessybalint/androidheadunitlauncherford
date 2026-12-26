@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mondeo SYNC</string>
+
+    <string name="tile_carplay_title">CarPlay / Android Auto</string>
+    <string name="tile_radio_title">Rádió</string>
+    <string name="tile_dsp_title">DSP</string>
+    <string name="tile_torque_title">Torque</string>
+    <string name="tile_nav_title">Navigáció</string>
+    <string name="tile_phone_title">Telefon</string>
+    <string name="tile_music_title">Zene</string>
+    <string name="tile_settings_title">Beállítások</string>
+    <string name="tile_unassigned">Nincs hozzárendelve</string>
+
+    <string name="carplay_start">Indítás</string>
+    <string name="carplay_sub_format">%1$s • csatlakoztasd a telefonod</string>
+    <string name="carplay_sub_missing">Nincs hozzárendelve – tartsa nyomva</string>
+
+    <string name="radio_title">Rádió</string>
+    <string name="radio_stock_btn">Gyári rádió</string>
+    <string name="radio_scan">Keresés</string>
+    <string name="radio_scan_stop">Leállítás</string>
+    <string name="radio_saved_format">Mentve: P%1$d (%2$s MHz)</string>
+    <string name="radio_preset_dialog_title">Állomás mentése (P%1$d)</string>
+    <string name="radio_preset_name_hint">Rövid név (opcionális, pl. Petőfi)</string>
+    <string name="radio_fm_only_scan">Automatikus keresés csak FM sávon</string>
+
+    <string name="phone_title">Telefon</string>
+    <string name="phone_tab_fav">Kedvencek</string>
+    <string name="phone_tab_recent">Legutóbbiak</string>
+    <string name="phone_tab_contacts">Névjegyek</string>
+    <string name="phone_bt_connected">Bluetooth aktív</string>
+    <string name="phone_bt_disconnected">Bluetooth kikapcsolva</string>
+    <string name="phone_add_contact">Új névjegy</string>
+    <string name="phone_sync_contacts">Névjegyek szinkronizálása</string>
+    <string name="phone_empty_list">Nincs megjeleníthető elem.</string>
+    <string name="phone_open_bt_hint">Megnyitva a gyári Bluetooth telefon app.</string>
+    <string name="phone_contact_name_hint">Név (pl. Anya)</string>
+    <string name="phone_contact_num_hint">Telefonszám (pl. +36 30 ...)</string>
+    <string name="phone_contact_fav">Kedvenc</string>
+    <string name="phone_edit_contact">Névjegy szerkesztése</string>
+    <string name="phone_delete">Törlés</string>
+    <string name="phone_save">Mentés</string>
+
+    <string name="settings_title">Beállítások</string>
+    <string name="settings_grp_update">FRISSÍTÉS</string>
+    <string name="settings_grp_apps">ALKALMAZÁSOK</string>
+    <string name="settings_grp_screen">KÉPERNYŐ</string>
+    <string name="settings_grp_appearance">MEGJELENÉS</string>
+    <string name="settings_grp_system">RENDSZER</string>
+
+    <string name="settings_cur_version">Jelenlegi verzió</string>
+    <string name="settings_update_source">Frissítési forrás (URL / GitHub)</string>
+    <string name="settings_update_source_unset">Nincs megadva – érintse meg</string>
+    <string name="settings_update_dialog_title">Frissítési forrás megadása</string>
+    <string name="settings_update_dialog_hint">felhasznalo/repo vagy https://.../version.json vagy közvetlen .apk URL</string>
+    <string name="settings_update_check">Frissítés keresése</string>
+    <string name="settings_update_download">Letöltés és telepítés</string>
+    <string name="settings_update_direct">Közvetlen APK letöltés</string>
+    <string name="settings_update_perm">Telepítési engedély megadása</string>
+    <string name="settings_update_perm_ok">Telepítési engedély: Engedélyezve</string>
+    <string name="settings_update_perm_missing">Telepítési engedély szükséges – érintse meg</string>
+    <string name="settings_update_no_url">Előbb add meg a frissítési forrást (GitHub repo, version.json vagy APK link)!</string>
+    <string name="settings_update_checking">Frissítés keresése…</string>
+    <string name="settings_update_downloading">Letöltés folyamatban…</string>
+    <string name="settings_update_up_to_date">Naprakész vagy! (v%1$s)</string>
+    <string name="settings_update_found">Új verzió elérhető: v%1$s</string>
+
+    <string name="settings_aspect">Képarány</string>
+    <string name="settings_ui_scale">Felület mérete</string>
+    <string name="settings_edge">Szélek igazítása</string>
+    <string name="settings_screen_hint">Ha a kép torz vagy a keret kitakarja a széleket, itt igazíthatod.</string>
+    <string name="settings_aspect_auto">Automatikus</string>
+    <string name="settings_scale_small">Kicsi</string>
+    <string name="settings_scale_normal">Normál</string>
+    <string name="settings_scale_large">Nagy</string>
+
+    <string name="settings_show_splash">Indító logó animáció</string>
+    <string name="settings_fullscreen">Teljes képernyő</string>
+    <string name="settings_android_settings">Android beállítások</string>
+    <string name="settings_home_settings">Alapértelmezett kezdőképernyő</string>
+
+    <string name="picker_auto">Automatikus (alapértelmezett)</string>
+    <string name="picker_title_format">Alkalmazás választása: %1$s</string>
+    <string name="app_launch_missing">Nincs alkalmazás hozzárendelve ehhez a csempéhez.</string>
+    <string name="app_launch_error">Nem sikerült elindítani az alkalmazást.</string>
+</resources>

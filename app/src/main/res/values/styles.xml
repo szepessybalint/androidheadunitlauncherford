@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Sync" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/v2_bg</item>
+        <item name="android:statusBarColor">@color/v2_bg</item>
+        <item name="android:navigationBarColor">@color/v2_bg</item>
+        <item name="android:colorAccent">@color/v2_accent</item>
+        <item name="android:textColorPrimary">@color/v2_text</item>
+        <item name="android:textColorSecondary">@color/v2_text_sec</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
+    <style name="SyncButton">
+        <item name="android:background">@drawable/v2_pill_primary</item>
+        <item name="android:textColor">@color/v2_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:paddingLeft">18dp</item>
+        <item name="android:paddingRight">18dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:minHeight">40dp</item>
+    </style>
+</resources>

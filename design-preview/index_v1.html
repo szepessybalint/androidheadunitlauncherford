@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mondeo SYNC Launcher – Design Előnézet</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :root {
+    --sync-bg: #05080C;
+    --sync-bg-center: #13233A;
+    --sync-bottom-bg: #0A0E13;
+    --sync-divider: #22303F;
+    --sync-card-top: #1C2633;
+    --sync-card-bottom: #10161E;
+    --sync-card-stroke: #2A3A4E;
+    --sync-card-top-pressed: #26374B;
+    --sync-card-bottom-pressed: #172330;
+    --sync-accent: #3FA9F5;
+    --sync-ford-blue: #1E5FAF;
+    --sync-text-primary: #FFFFFF;
+    --sync-text-secondary: #9AA8B8;
+    --sync-text-warning: #FFA040;
+    --sync-text-ok: #4CD964;
+    --sync-popup-bg: rgba(17, 25, 35, 0.94);
+    --sync-button-bg: #1E3249;
+    --sync-button-bg-pressed: #2E4C6F;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: #10141A;
+    color: #E6ECF2;
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  }
+
+  /* Control panel outside device frame */
+  .ctrl-panel {
+    background: #18202B;
+    border-bottom: 1px solid #2A3648;
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    font-size: 13px;
+  }
+
+  .ctrl-title {
+    font-weight: 700;
+    color: #3FA9F5;
+    margin-right: 4px;
+    font-size: 14px;
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ctrl-group label {
+    color: #9AA8B8;
+    white-space: nowrap;
+  }
+
+  .ctrl-panel select,
+  .ctrl-panel button {
+    background: #1E3249;
+    color: #FFFFFF;
+    border: 1px solid #2A3A4E;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .ctrl-panel button:hover,
+  .ctrl-panel select:hover {
+    border-color: #3FA9F5;
+  }
+
+  .ctrl-panel button.active {
+    background: #3FA9F5;
+    color: #05080C;
+    border-color: #3FA9F5;
+    font-weight: 600;
+  }
+
+  .ctrl-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    color: #E6ECF2;
+  }
+
+  .ctrl-check input[type="checkbox"] {
+    accent-color: #3FA9F5;
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  .scale-badge {
+    margin-left: auto;
+    color: #9AA8B8;
+    font-size: 12px;
+    background: #10161E;
+    border: 1px solid #2A3A4E;
+    border-radius: 6px;
+    padding: 4px 8px;
+  }
+
+  /* Legend when numbering is on */
+  .legend-bar {
+    display: none;
+    background: #141B24;
+    border-bottom: 1px solid #2A3648;
+    padding: 8px 18px;
+    font-size: 12px;
+    color: #C7D2DF;
+    gap: 6px 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .legend-bar.visible {
+    display: flex;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .legend-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: #3FA9F5;
+    color: #05080C;
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  /* Stage + device bezel */
+  .stage {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+
+  .device-scaler {
+    transform-origin: top center;
+  }
+
+  .device-bezel {
+    background: linear-gradient(180deg, #1E2126 0%, #0E1013 100%);
+    padding: 18px;
+    border-radius: 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    border: 1px solid #2F343D;
+    display: inline-block;
+  }
+
+  /* Screen dimensions (1dp = 1px, 1sp = 1px) */
+  .screen {
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px;
+    background: radial-gradient(ellipse 75% 75% at 50% 45%, var(--sync-bg-center) 0%, var(--sync-bg) 100%);
+    color: var(--sync-text-primary);
+    display: flex;
+    flex-direction: column;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+
+  /* values/dimens.xml (< 1000dp) */
+  .screen.small {
+    --topbar-h: 52px;
+    --bottombar-h: 66px;
+    --logo-w: 80px;
+    --logo-h: 32px;
+    --topbar-title: 18px;
+    --clock-text: 24px;
+    --date-text: 11px;
+    --hero-icon: 72px;
+    --hero-title: 22px;
+    --hero-sub: 14px;
+    --card-icon: 44px;
+    --card-title: 17px;
+    --card-sub: 12px;
+    --grid-gap: 10px;
+    --content-pad: 12px;
+    --bottom-icon: 26px;
+    --bottom-label: 12px;
+  }
+
+  /* values-w1000dp/dimens.xml (>= 1000dp) */
+  .screen.large {
+    --topbar-h: 60px;
+    --bottombar-h: 76px;
+    --logo-w: 96px;
+    --logo-h: 38px;
+    --topbar-title: 22px;
+    --clock-text: 30px;
+    --date-text: 13px;
+    --hero-icon: 110px;
+    --hero-title: 28px;
+    --hero-sub: 17px;
+    --card-icon: 60px;
+    --card-title: 22px;
+    --card-sub: 15px;
+    --grid-gap: 14px;
+    --content-pad: 16px;
+    --bottom-icon: 30px;
+    --bottom-label: 13px;
+  }
+
+  /* Shared SVG icon helper */
+  .icon {
+    display: block;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+
+  /* Top bar (view_topbar.xml) */
+  .topbar {
+    position: relative;
+    height: var(--topbar-h);
+    min-height: var(--topbar-h);
+    background: rgba(7, 11, 17, 0.80);
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    flex-shrink: 0;
+  }
+
+  .topbar-logo-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--logo-w);
+    height: var(--logo-h);
+    flex-shrink: 0;
+  }
+
+  .topbar-logo-wrap svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .topbar-divider {
+    width: 1px;
+    height: 24px;
+    margin: 0 12px;
+    background: var(--sync-divider);
+    flex-shrink: 0;
+  }
+
+  .topbar-title-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .topbar-title {
+    font-size: var(--topbar-title);
+    font-weight: 400;
+    color: var(--sync-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .btn-brightness {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    margin-right: 12px;
+    padding: 9px;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    color: var(--sync-text-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .btn-brightness:active {
+    background: rgba(63, 169, 245, 0.15);
+  }
+
+  .btn-brightness:focus-visible {
+    outline: none;
+    background: rgba(63, 169, 245, 0.10);
+  }
+
+  .btn-brightness svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .clock-block {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .tv-clock {
+    font-size: var(--clock-text);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--sync-text-primary);
+  }
+
+  .tv-date {
+    font-size: var(--date-text);
+    line-height: 1.15;
+    color: var(--sync-text-secondary);
+    white-space: nowrap;
+  }
+
+  /* Screen views */
+  .screen-body {
+    flex: 1;
+    min-height: 0;
+    display: none;
+    flex-direction: column;
+  }
+
+  .screen-body.active {
+    display: flex;
+  }
+
+  /* Home content (activity_main.xml) */
+  .home-content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    padding: var(--content-pad);
+  }
+
+  .sync-card {
+    position: relative;
+    background: linear-gradient(180deg, var(--sync-card-top) 0%, var(--sync-card-bottom) 100%);
+    border: 1px solid var(--sync-card-stroke);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.08s ease;
+  }
+
+  .sync-card:active {
+    background: linear-gradient(180deg, var(--sync-card-top-pressed) 0%, var(--sync-card-bottom-pressed) 100%);
+    border: 2px solid var(--sync-accent);
+  }
+
+  .card-carplay {
+    flex: 1.3;
+    height: 100%;
+    margin-right: var(--grid-gap);
+    padding: 20px;
+  }
+
+  .card-carplay .icon {
+    width: var(--hero-icon);
+    height: var(--hero-icon);
+    color: var(--sync-accent);
+  }
+
+  .hero-title {
+    margin-top: 16px;
+    font-size: var(--hero-title);
+    font-weight: 700;
+    color: var(--sync-text-primary);
+    line-height: 1.15;
+  }
+
+  .hero-sub {
+    margin-top: 6px;
+    font-size: var(--hero-sub);
+    color: var(--sync-text-secondary);
+  }
+
+  .hero-hint {
+    margin-top: 18px;
+    background: var(--sync-button-bg);
+    border: 1px solid var(--sync-card-stroke);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: var(--card-sub);
+    color: var(--sync-accent);
+  }
+
+  .right-grid {
+    flex: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .grid-row {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+  }
+
+  .grid-row.top-row {
+    margin-bottom: var(--grid-gap);
+  }
+
+  .tile-card {
+    flex: 1;
+    height: 100%;
+    min-width: 0;
+    padding: 12px;
+  }
+
+  .tile-card.left-tile {
+    margin-right: var(--grid-gap);
+  }
+
+  .tile-card .icon {
+    width: var(--card-icon);
+    height: var(--card-icon);
+    color: var(--sync-accent);
+  }
+
+  .tile-title {
+    margin-top: 10px;
+    font-size: var(--card-title);
+    font-weight: 700;
+    color: var(--sync-text-primary);
+    line-height: 1.15;
+  }
+
+  .tile-sub {
+    margin-top: 4px;
+    font-size: var(--card-sub);
+    color: var(--sync-text-secondary);
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .tile-sub.warning,
+  .hero-sub.warning {
+    color: var(--sync-text-warning);
+  }
+
+  /* App drawer (activity_app_drawer.xml) */
+  .apps-grid {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    column-gap: 8px;
+    row-gap: 10px;
+    align-content: start;
+  }
+
+  .drawer-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .drawer-item:active {
+    background: rgba(63, 169, 245, 0.15);
+  }
+
+  .mock-app-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 700;
+    color: #FFFFFF;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    flex-shrink: 0;
+  }
+
+  .drawer-label {
+    margin-top: 6px;
+    width: 100%;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.25;
+    min-height: 2.5em;
+    color: var(--sync-text-primary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Settings (activity_settings.xml) */
+  .settings-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .settings-section {
+    background: linear-gradient(180deg, var(--sync-card-top) 0%, var(--sync-card-bottom) 100%);
+    border: 1px solid var(--sync-card-stroke);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .section-heading {
+    color: var(--sync-accent);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .slot-row {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .slot-row:active {
+    background: rgba(63, 169, 245, 0.15);
+  }
+
+  .slot-row-name {
+    flex: 1;
+    font-size: 15px;
+    color: var(--sync-text-primary);
+  }
+
+  .slot-row-val {
+    font-size: 14px;
+    color: var(--sync-accent);
+    max-width: 360px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .slot-row-val.warning {
+    color: var(--sync-text-warning);
+  }
+
+  .settings-sublabel {
+    color: var(--sync-text-secondary);
+    font-size: 13px;
+  }
+
+  .settings-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .settings-radio-group.horizontal {
+    flex-direction: row;
+    gap: 24px;
+  }
+
+  .settings-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    color: var(--sync-text-primary);
+    cursor: pointer;
+  }
+
+  .settings-option input[type="radio"],
+  .settings-option input[type="checkbox"] {
+    accent-color: #3FA9F5;
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+  }
+
+  .settings-divider {
+    height: 1px;
+    background: var(--sync-divider);
+    margin: 12px 0 10px;
+  }
+
+  .settings-btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .settings-btn-row.tight {
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .sync-btn {
+    background: var(--sync-button-bg);
+    color: var(--sync-text-primary);
+    border: 1px solid var(--sync-card-stroke);
+    border-radius: 8px;
+    padding: 10px 14px;
+    min-height: 42px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    flex: 1;
+    line-height: 1.25;
+  }
+
+  .sync-btn:active {
+    background: var(--sync-button-bg-pressed);
+    border-color: var(--sync-accent);
+  }
+
+  .sync-slider-row {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  .sync-slider-row .lbl {
+    flex: 1;
+    color: var(--sync-text-primary);
+  }
+
+  .sync-slider-row .val {
+    color: var(--sync-accent);
+  }
+
+  .sync-range {
+    width: 100%;
+    accent-color: #3FA9F5;
+    margin: 4px 0 8px;
+    cursor: pointer;
+  }
+
+  .usb-status {
+    font-size: 14px;
+    color: var(--sync-text-secondary);
+    margin-top: 4px;
+  }
+
+  .usb-cal-summary {
+    font-size: 13px;
+    color: var(--sync-text-secondary);
+    margin-top: 2px;
+  }
+
+  .coords-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .coord-field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .coord-field label {
+    color: var(--sync-text-secondary);
+    font-size: 12px;
+  }
+
+  .coord-field input {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--sync-card-stroke);
+    color: var(--sync-text-primary);
+    font-size: 15px;
+    padding: 6px 2px;
+    font-family: inherit;
+    outline: none;
+  }
+
+  .coord-field input:focus {
+    border-bottom-color: var(--sync-accent);
+  }
+
+  .version-text {
+    color: var(--sync-text-secondary);
+    font-size: 13px;
+    margin-top: 10px;
+  }
+
+  /* Bottom bar (view_bottombar.xml) */
+  .bottombar {
+    position: relative;
+    height: var(--bottombar-h);
+    min-height: var(--bottombar-h);
+    background: var(--sync-bottom-bg);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .bottombar-divider {
+    height: 1px;
+    background: var(--sync-divider);
+    flex-shrink: 0;
+  }
+
+  .bottombar-items {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+  }
+
+  .nav-item {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .nav-item:active {
+    background: rgba(63, 169, 245, 0.15);
+  }
+
+  .nav-ind {
+    width: 100%;
+    height: 3px;
+    background: var(--sync-accent);
+    visibility: hidden;
+    flex-shrink: 0;
+  }
+
+  .nav-item.active .nav-ind {
+    visibility: visible;
+  }
+
+  .nav-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--sync-text-secondary);
+    max-width: 100%;
+    padding: 0 4px;
+  }
+
+  .nav-item.active .nav-inner {
+    color: var(--sync-accent);
+  }
+
+  .nav-inner .icon {
+    width: var(--bottom-icon);
+    height: var(--bottom-icon);
+  }
+
+  .nav-label {
+    margin-top: 2px;
+    font-size: var(--bottom-label);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* Brightness popup (popup_brightness.xml) */
+  .brightness-popup {
+    display: none;
+    position: absolute;
+    top: calc(var(--topbar-h) + 6px);
+    right: 14px;
+    width: 320px;
+    background: var(--sync-popup-bg);
+    border: 1px solid var(--sync-card-stroke);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    z-index: 40;
+    flex-direction: column;
+  }
+
+  .brightness-popup.open {
+    display: flex;
+  }
+
+  .popup-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--sync-text-primary);
+  }
+
+  .popup-slider-row {
+    display: flex;
+    align-items: center;
+    margin-top: 12px;
+    gap: 8px;
+  }
+
+  .popup-slider-row input {
+    flex: 1;
+    accent-color: #3FA9F5;
+    cursor: pointer;
+  }
+
+  .popup-pct {
+    width: 48px;
+    text-align: right;
+    color: var(--sync-accent);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .popup-btn {
+    margin-top: 12px;
+    width: 100%;
+    flex: none;
+  }
+
+  /* Dimmer overlay for previewing brightness slider */
+  .dim-overlay {
+    position: absolute;
+    inset: 0;
+    background: #000000;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 30;
+    transition: opacity 0.08s linear;
+  }
+
+  /* Mock picker dialog */
+  .picker-backdrop {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.68);
+    z-index: 60;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .picker-backdrop.open {
+    display: flex;
+  }
+
+  .picker-dialog {
+    width: 420px;
+    max-width: 92%;
+    max-height: 86%;
+    background: #1B222C;
+    border: 1px solid #314156;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  }
+
+  .picker-title {
+    padding: 16px 20px 12px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--sync-text-primary);
+    border-bottom: 1px solid var(--sync-divider);
+  }
+
+  .picker-list {
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .picker-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    gap: 14px;
+    cursor: pointer;
+  }
+
+  .picker-row:hover,
+  .picker-row:active {
+    background: rgba(63, 169, 245, 0.14);
+  }
+
+  .picker-row-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+    flex-shrink: 0;
+  }
+
+  .picker-row-label {
+    font-size: 16px;
+    color: var(--sync-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .picker-row.auto .picker-row-label {
+    color: var(--sync-accent);
+  }
+
+  .picker-footer {
+    padding: 8px 14px;
+    border-top: 1px solid var(--sync-divider);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .picker-cancel {
+    background: transparent;
+    border: none;
+    color: var(--sync-accent);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 14px;
+    cursor: pointer;
+    border-radius: 6px;
+    font-family: inherit;
+  }
+
+  .picker-cancel:hover {
+    background: rgba(63, 169, 245, 0.12);
+  }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--bottombar-h) + 18px);
+    transform: translateX(-50%);
+    background: rgba(15, 22, 30, 0.94);
+    border: 1px solid #3A4E66;
+    color: #FFFFFF;
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 14px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+    z-index: 50;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+  }
+
+  /* Splash overlay */
+  .splash-overlay {
+    position: absolute;
+    inset: 0;
+    background: #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .splash-overlay.active {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .splash-logo {
+    width: 280px;
+    height: 112px;
+  }
+
+  /* Element numbering badges */
+  .num-badge {
+    display: none;
+    position: absolute;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: #3FA9F5;
+    color: #05080C;
+    border: 2px solid #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 16px;
+    text-align: center;
+    z-index: 45;
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  }
+
+  .screen.show-numbers .num-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nb-tl { top: 4px; left: 4px; }
+  .nb-top-right { top: -4px; right: -4px; }
+  .nb-logo { top: -6px; left: -6px; }
+  .nb-title { top: -10px; left: -14px; }
+  .nb-bright { top: -4px; left: -4px; }
+  .nb-clock { top: -4px; left: -10px; }
+  .nb-bottombar { top: -11px; left: 50%; transform: translateX(-50%); }
+  .nb-nav { top: 5px; left: 5px; }
+
+  /* Subtle dark scrollbars inside screen */
+  .apps-grid::-webkit-scrollbar,
+  .settings-scroll::-webkit-scrollbar,
+  .picker-list::-webkit-scrollbar {
+    width: 6px;
+  }
+  .apps-grid::-webkit-scrollbar-thumb,
+  .settings-scroll::-webkit-scrollbar-thumb,
+  .picker-list::-webkit-scrollbar-thumb {
+    background: #2A3A4E;
+    border-radius: 3px;
+  }
+  .apps-grid::-webkit-scrollbar-track,
+  .settings-scroll::-webkit-scrollbar-track,
+  .picker-list::-webkit-scrollbar-track {
+    background: transparent;
+  }
+</style>
+</head>
+<body>
+
+<!-- Inline SVG definitions (exact pathData from Android drawables + FordLogoView) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="fordBlueGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2A6BC9"/>
+      <stop offset="100%" stop-color="#0B2E6B"/>
+    </linearGradient>
+    <filter id="fordTextShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <symbol id="ic_home" viewBox="0 0 24 24">
+    <path d="M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z"/>
+  </symbol>
+  <symbol id="ic_radio" viewBox="0 0 24 24">
+    <path d="M3.24,6.15C2.51,6.43 2,7.17 2,8v12c0,1.1 0.89,2 2,2h16c1.11,0 2,-0.9 2,-2V8c0,-1.11 -0.89,-2 -2,-2H8.3l8.26,-3.34L15.88,1 3.24,6.15zM7,20c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3 3,1.34 3,3 -1.34,3 -3,3zM20,12h-2v-2h-2v2H4V8h16v4z"/>
+  </symbol>
+  <symbol id="ic_dsp" viewBox="0 0 24 24">
+    <path d="M3,17v2h6v-2L3,17zM3,5v2h10L13,5L3,5zM13,21v-2h8v-2h-8v-2h-2v6h2zM7,9v2L3,11v2h4v2h2L9,9L7,9zM21,13v-2L11,11v2h10zM15,9h2L17,7h4L21,5h-4L17,3h-2v6z"/>
+  </symbol>
+  <symbol id="ic_torque" viewBox="0 0 24 24">
+    <path d="M20.38,8.57l-1.23,1.85a8,8 0 0,1 -0.22,7.58H5.07A8,8 0 0,1 15.58,6.85l1.85,-1.23A10,10 0 0,0 3.35,19a2,2 0 0,0 1.72,1h13.85a2,2 0 0,0 1.74,-1 10,10 0 0,0 -0.27,-10.44zM10.59,15.41a2,2 0 0,0 2.83,0l5.66,-8.49 -8.49,5.66a2,2 0 0,0 0,2.83z"/>
+  </symbol>
+  <symbol id="ic_nav" viewBox="0 0 24 24">
+    <path d="M12,2L4.5,20.29l0.71,0.71L12,18l6.79,3 0.71,-0.71z"/>
+  </symbol>
+  <symbol id="ic_apps" viewBox="0 0 24 24">
+    <path d="M4,8h4L8,4L4,4v4zM10,20h4v-4h-4v4zM4,20h4v-4L4,16v4zM4,14h4v-4L4,10v4zM10,14h4v-4h-4v4zM16,4v4h4L20,4h-4zM10,8h4L14,4h-4v4zM16,14h4v-4h-4v4zM16,20h4v-4h-4v4z"/>
+  </symbol>
+  <symbol id="ic_settings" viewBox="0 0 24 24">
+    <path d="M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94 0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61l-2.01,-1.58zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6 3.6,1.62 3.6,3.6 -1.62,3.6 -3.6,3.6z"/>
+  </symbol>
+  <symbol id="ic_phone" viewBox="0 0 24 24">
+    <path d="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z"/>
+  </symbol>
+  <symbol id="ic_brightness" viewBox="0 0 24 24">
+    <path d="M20,15.31L23.31,12 20,8.69V4h-4.69L12,0.69 8.69,4H4v4.69L0.69,12 4,15.31V20h4.69L12,23.31 15.31,20H20v-4.69zM12,18V6c3.31,0 6,2.69 6,6s-2.69,6 -6,6z"/>
+  </symbol>
+  <symbol id="ic_carplay" viewBox="0 0 24 24">
+    <path d="M4,6h18V4H4c-1.1,0 -2,0.9 -2,2v11H0v3h14v-3H4V6zM23,8h-6c-0.55,0 -1,0.45 -1,1v10c0,0.55 0.45,1 1,1h6c0.55,0 1,-0.45 1,-1V9c0,-0.55 -0.45,-1 -1,-1zM22,17h-4v-7h4v7z"/>
+  </symbol>
+
+  <!-- FordLogoView SVG reproduction -->
+  <symbol id="ford_logo" viewBox="0 0 100 40">
+    <ellipse cx="50" cy="20" rx="48" ry="18" fill="url(#fordBlueGrad)" stroke="#D8DEE6" stroke-width="2"/>
+    <ellipse cx="50" cy="20" rx="43.6" ry="13.6" fill="none" stroke="rgba(255,255,255,0.84)" stroke-width="1"/>
+    <text x="50" y="20" dy="0.35em" text-anchor="middle" fill="#FFFFFF"
+          font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-style="italic"
+          font-size="22" filter="url(#fordTextShadow)">Ford</text>
+  </symbol>
+</svg>
+
+<!-- Control Panel -->
+<div class="ctrl-panel">
+  <span class="ctrl-title">Mondeo SYNC – Előnézet</span>
+
+  <div class="ctrl-group">
+    <label for="selRes">Képernyőméret:</label>
+    <select id="selRes">
+      <option value="1024x600">1024×600 (160 dpi)</option>
+      <option value="1280x720">1280×720 (160 dpi)</option>
+      <option value="853x480">1280×720 (240 dpi) → 853×480 dp</option>
+      <option value="1333x800">2000×1200 (240 dpi) → 1333×800 dp</option>
+    </select>
+  </div>
+
+  <div class="ctrl-group">
+    <label>Képernyő:</label>
+    <button type="button" data-screen-btn="home" class="active">Kezdőlap</button>
+    <button type="button" data-screen-btn="apps">Alkalmazások</button>
+    <button type="button" data-screen-btn="settings">Beállítások</button>
+  </div>
+
+  <label class="ctrl-check">
+    <input type="checkbox" id="chkNumbers">
+    Elemek számozása
+  </label>
+
+  <label class="ctrl-check">
+    <input type="checkbox" id="chkUnassigned">
+    Hozzárendeletlen állapot mutatása
+  </label>
+
+  <button type="button" id="btnReplaySplash">Logó animáció újra</button>
+
+  <span class="scale-badge" id="scaleBadge">Méretarány: 100%</span>
+</div>
+
+<!-- Numbering Legend -->
+<div class="legend-bar" id="legendBar">
+  <span class="legend-item"><span class="legend-num">1</span>Logó</span>
+  <span class="legend-item"><span class="legend-num">2</span>Cím</span>
+  <span class="legend-item"><span class="legend-num">3</span>Fényerő gomb</span>
+  <span class="legend-item"><span class="legend-num">4</span>Óra / dátum</span>
+  <span class="legend-item"><span class="legend-num">5</span>CarPlay kártya</span>
+  <span class="legend-item"><span class="legend-num">6</span>Rádió</span>
+  <span class="legend-item"><span class="legend-num">7</span>DSP</span>
+  <span class="legend-item"><span class="legend-num">8</span>Torque</span>
+  <span class="legend-item"><span class="legend-num">9</span>Navigáció</span>
+  <span class="legend-item"><span class="legend-num">10</span>Alsó sáv</span>
+  <span class="legend-item"><span class="legend-num">11</span>Kezdőlap</span>
+  <span class="legend-item"><span class="legend-num">12</span>Hangforrás</span>
+  <span class="legend-item"><span class="legend-num">13</span>Telefon</span>
+  <span class="legend-item"><span class="legend-num">14</span>Navigáció (sáv)</span>
+  <span class="legend-item"><span class="legend-num">15</span>Alkalmazások</span>
+  <span class="legend-item"><span class="legend-num">16</span>Beállítások</span>
+</div>
+
+<!-- Device Frame Stage -->
+<div class="stage" id="stage">
+  <div class="device-scaler" id="deviceScaler">
+    <div class="device-bezel" id="deviceBezel">
+      <div class="screen large" id="screen" style="width:1024px;height:600px;">
+
+        <!-- Top Bar -->
+        <header class="topbar">
+          <div class="topbar-logo-wrap">
+            <svg viewBox="0 0 100 40" preserveAspectRatio="xMidYMid meet"><use href="#ford_logo"/></svg>
+            <span class="num-badge nb-logo">1</span>
+          </div>
+          <div class="topbar-divider"></div>
+          <div class="topbar-title-wrap">
+            <span class="topbar-title" id="topbarTitle">Kezdőlap</span>
+            <span class="num-badge nb-title">2</span>
+          </div>
+          <button type="button" class="btn-brightness" id="btnBrightness" title="Kijelző fényerő">
+            <svg class="icon"><use href="#ic_brightness"/></svg>
+            <span class="num-badge nb-bright">3</span>
+          </button>
+          <div class="clock-block">
+            <div class="tv-clock" id="tvClock">--:--</div>
+            <div class="tv-date" id="tvDate"></div>
+            <span class="num-badge nb-clock">4</span>
+          </div>
+        </header>
+
+        <!-- Screen: Home (activity_main.xml) -->
+        <main class="screen-body active" id="screenHome">
+          <div class="home-content">
+            <div class="sync-card card-carplay" data-slot="carplay">
+              <span class="num-badge nb-tl">5</span>
+              <svg class="icon"><use href="#ic_carplay"/></svg>
+              <div class="hero-title">CarPlay / Android Auto</div>
+              <div class="hero-sub" id="sub_carplay">ZLink</div>
+              <div class="hero-hint">Érintse meg az indításhoz</div>
+            </div>
+
+            <div class="right-grid">
+              <div class="grid-row top-row">
+                <div class="sync-card tile-card left-tile" data-slot="radio">
+                  <span class="num-badge nb-tl">6</span>
+                  <svg class="icon"><use href="#ic_radio"/></svg>
+                  <div class="tile-title">Rádió</div>
+                  <div class="tile-sub" id="sub_radio">FM Rádió</div>
+                </div>
+                <div class="sync-card tile-card" data-slot="dsp">
+                  <span class="num-badge nb-tl">7</span>
+                  <svg class="icon"><use href="#ic_dsp"/></svg>
+                  <div class="tile-title">DSP hangzás</div>
+                  <div class="tile-sub" id="sub_dsp">DSP</div>
+                </div>
+              </div>
+              <div class="grid-row">
+                <div class="sync-card tile-card left-tile" data-slot="torque">
+                  <span class="num-badge nb-tl">8</span>
+                  <svg class="icon"><use href="#ic_torque"/></svg>
+                  <div class="tile-title">Torque</div>
+                  <div class="tile-sub" id="sub_torque">Torque Pro</div>
+                </div>
+                <div class="sync-card tile-card" data-slot="nav">
+                  <span class="num-badge nb-tl">9</span>
+                  <svg class="icon"><use href="#ic_nav"/></svg>
+                  <div class="tile-title">Navigáció</div>
+                  <div class="tile-sub" id="sub_nav">Google Térkép</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- Screen: Apps (activity_app_drawer.xml) -->
+        <section class="screen-body" id="screenApps">
+          <div class="apps-grid" id="appsGrid"></div>
+        </section>
+
+        <!-- Screen: Settings (activity_settings.xml) -->
+        <section class="screen-body" id="screenSettings">
+          <div class="settings-scroll">
+            <!-- Section: Csempék -->
+            <div class="settings-section">
+              <div class="section-heading">Csempék</div>
+              <div id="settingsSlots"></div>
+            </div>
+
+            <!-- Section: Fényerő vezérlés -->
+            <div class="settings-section">
+              <div class="section-heading">Fényerő vezérlés</div>
+              <div class="settings-sublabel">Vezérlés módja</div>
+              <div class="settings-radio-group">
+                <label class="settings-option"><input type="radio" name="bmode" checked> Ki</label>
+                <label class="settings-option"><input type="radio" name="bmode"> USB tompító modul (műszerfal tekerő)</label>
+                <label class="settings-option"><input type="radio" name="bmode"> Napszak szerint (napkelte–napnyugta)</label>
+              </div>
+
+              <div class="settings-divider"></div>
+              <div class="settings-sublabel">Fényerő állítási mód</div>
+              <div class="settings-radio-group horizontal">
+                <label class="settings-option"><input type="radio" name="bmethod" checked> Rendszer fényerő</label>
+                <label class="settings-option"><input type="radio" name="bmethod"> Sötétítő réteg</label>
+              </div>
+
+              <div class="settings-btn-row">
+                <button type="button" class="sync-btn" data-toast="Rendszerbeállítás írása engedély (előnézet)">Rendszerbeállítás írása engedély<br>(Engedélyezve)</button>
+                <button type="button" class="sync-btn" data-toast="Megjelenítés más alkalmazások felett (előnézet)">Megjelenítés más alkalmazások felett<br>(Nincs engedélyezve – érintse meg)</button>
+              </div>
+
+              <div class="settings-divider"></div>
+              <div class="sync-slider-row"><span class="lbl">Nappali fényerő</span><span class="val" id="valDay">100%</span></div>
+              <input type="range" class="sync-range" min="1" max="100" value="100" data-val-target="valDay">
+
+              <div class="sync-slider-row"><span class="lbl">Éjszakai minimum fényerő</span><span class="val" id="valNMin">15%</span></div>
+              <input type="range" class="sync-range" min="1" max="100" value="15" data-val-target="valNMin">
+
+              <div class="sync-slider-row"><span class="lbl">Éjszakai maximum fényerő</span><span class="val" id="valNMax">70%</span></div>
+              <input type="range" class="sync-range" min="1" max="100" value="70" data-val-target="valNMax">
+
+              <div class="sync-slider-row"><span class="lbl">Ütemezett éjszakai fényerő</span><span class="val" id="valSched">35%</span></div>
+              <input type="range" class="sync-range" min="1" max="100" value="35" data-val-target="valSched">
+
+              <div class="settings-divider"></div>
+              <div style="font-size:15px;font-weight:700;color:#FFFFFF;">USB tompító kalibrálás</div>
+              <div class="usb-status">USB modul: nincs, nyers érték: -</div>
+              <div class="usb-cal-summary">Min: 300  |  Max: 3000  |  Lámpa ki küszöb: 150</div>
+              <div class="settings-btn-row tight">
+                <button type="button" class="sync-btn" data-toast="Még nincs érvényes jel az USB modulról.">Leghalványabb rögzítése</button>
+                <button type="button" class="sync-btn" data-toast="Még nincs érvényes jel az USB modulról.">Legfényesebb rögzítése</button>
+                <button type="button" class="sync-btn" data-toast="Még nincs érvényes jel az USB modulról.">Lámpa kikapcsolt küszöb rögzítése</button>
+              </div>
+              <label class="settings-option" style="margin-top:10px;"><input type="checkbox"> Fordított jel</label>
+
+              <div class="settings-divider"></div>
+              <div style="font-size:15px;font-weight:700;color:#FFFFFF;">Koordináták (napkelte–napnyugta)</div>
+              <div class="coords-row">
+                <div class="coord-field">
+                  <label>Szélesség (lat)</label>
+                  <input type="text" value="47.50">
+                </div>
+                <div class="coord-field">
+                  <label>Hosszúság (lon)</label>
+                  <input type="text" value="19.04">
+                </div>
+              </div>
+            </div>
+
+            <!-- Section: Megjelenés -->
+            <div class="settings-section">
+              <div class="section-heading">Megjelenés</div>
+              <label class="settings-option" style="margin-bottom:8px;"><input type="checkbox" checked> Indító logó animáció</label>
+              <label class="settings-option"><input type="checkbox" checked> Teljes képernyő</label>
+            </div>
+
+            <!-- Section: Rendszer -->
+            <div class="settings-section">
+              <div class="section-heading">Rendszer</div>
+              <div class="settings-btn-row">
+                <button type="button" class="sync-btn" data-toast="Android beállítások (előnézet)">Android beállítások</button>
+                <button type="button" class="sync-btn" data-toast="Alapértelmezett kezdőképernyő (előnézet)">Alapértelmezett kezdőképernyő</button>
+              </div>
+              <div class="version-text">Mondeo SYNC Launcher v1.0</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Bar (view_bottombar.xml) -->
+        <nav class="bottombar">
+          <span class="num-badge nb-bottombar">10</span>
+          <div class="bottombar-divider"></div>
+          <div class="bottombar-items">
+            <div class="nav-item active" data-nav="home">
+              <div class="nav-ind"></div>
+              <div class="nav-inner">
+                <svg class="icon"><use href="#ic_home"/></svg>
+                <span class="nav-label">Kezdőlap</span>
+              </div>
+              <span class="num-badge nb-nav">11</span>
+            </div>
+            <div class="nav-item" data-nav="source" data-slot="radio">
+              <div class="nav-ind"></div>
+              <div class="nav-inner">
+                <svg class="icon"><use href="#ic_radio"/></svg>
+                <span class="nav-label">Hangforrás</span>
+              </div>
+              <span class="num-badge nb-nav">12</span>
+            </div>
+            <div class="nav-item" data-nav="phone" data-slot="phone">
+              <div class="nav-ind"></div>
+              <div class="nav-inner">
+                <svg class="icon"><use href="#ic_phone"/></svg>
+                <span class="nav-label">Telefon</span>
+              </div>
+              <span class="num-badge nb-nav">13</span>
+            </div>
+            <div class="nav-item" data-nav="nav" data-slot="nav">
+              <div class="nav-ind"></div>
+              <div class="nav-inner">
+                <svg class="icon"><use href="#ic_nav"/></svg>
+                <span class="nav-label">Navigáció</span>
+              </div>
+              <span class="num-badge nb-nav">14</span>
+            </div>
+            <div class="nav-item" data-nav="apps">
+              <div class="nav-ind"></div>
+              <div class="nav-inner">
+                <svg class="icon"><use href="#ic_apps"/></svg>
+                <span class="nav-label">Alkalmazások</span>
+              </div>
+              <span class="num-badge nb-nav">15</span>
+            </div>
+            <div class="nav-item" data-nav="settings">
+              <div class="nav-ind"></div>
+              <div class="nav-inner">
+                <svg class="icon"><use href="#ic_settings"/></svg>
+                <span class="nav-label">Beállítások</span>
+              </div>
+              <span class="num-badge nb-nav">16</span>
+            </div>
+          </div>
+        </nav>
+
+        <!-- Dimmer overlay (preview brightness slider effect) -->
+        <div class="dim-overlay" id="dimOverlay"></div>
+
+        <!-- Brightness Popup (popup_brightness.xml) -->
+        <div class="brightness-popup" id="brightnessPopup">
+          <div class="popup-title">Kijelző fényerő</div>
+          <div class="popup-slider-row">
+            <input type="range" id="popupSlider" min="1" max="100" value="100">
+            <span class="popup-pct" id="popupPct">100%</span>
+          </div>
+          <button type="button" class="sync-btn popup-btn" id="popupSettingsBtn">Fényerő beállítások</button>
+        </div>
+
+        <!-- Mock App Picker Dialog -->
+        <div class="picker-backdrop" id="pickerBackdrop">
+          <div class="picker-dialog">
+            <div class="picker-title" id="pickerTitle">Alkalmazás választása</div>
+            <div class="picker-list" id="pickerList"></div>
+            <div class="picker-footer">
+              <button type="button" class="picker-cancel" id="pickerCancel">Mégse</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toast -->
+        <div class="toast" id="toast"></div>
+
+        <!-- Splash Overlay -->
+        <div class="splash-overlay" id="splashOverlay">
+          <svg class="splash-logo" viewBox="0 0 100 40" preserveAspectRatio="xMidYMid meet">
+            <use href="#ford_logo"/>
+          </svg>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const MOCK_APPS = [
+    { name: "ZLINK", color: "linear-gradient(135deg,#2D7FF9,#184BA8)", letter: "Z" },
+    { name: "Rádió", color: "linear-gradient(135deg,#FF7A45,#C4381A)", letter: "R" },
+    { name: "DSP", color: "linear-gradient(135deg,#7A5AF8,#4229A6)", letter: "D" },
+    { name: "Torque Pro", color: "linear-gradient(135deg,#22B8CF,#0B7285)", letter: "T" },
+    { name: "Google Térkép", color: "linear-gradient(135deg,#37B24D,#1C6E2E)", letter: "G" },
+    { name: "Waze", color: "linear-gradient(135deg,#339AF0,#1864AB)", letter: "W" },
+    { name: "Spotify", color: "linear-gradient(135deg,#2F9E44,#14532D)", letter: "S" },
+    { name: "YouTube Music", color: "linear-gradient(135deg,#F03E3E,#9C1616)", letter: "Y" },
+    { name: "Bluetooth", color: "linear-gradient(135deg,#4263EB,#263996)", letter: "B" },
+    { name: "Telefon", color: "linear-gradient(135deg,#40C057,#1E6B2F)", letter: "T" },
+    { name: "Beállítások", color: "linear-gradient(135deg,#667788,#36424F)", letter: "B" },
+    { name: "Fájlkezelő", color: "linear-gradient(135deg,#FCC419,#C07C0A)", letter: "F" },
+    { name: "Chrome", color: "linear-gradient(135deg,#1C7ED6,#1971C2)", letter: "C" },
+    { name: "Galéria", color: "linear-gradient(135deg,#E64980,#A61E4D)", letter: "G" },
+    { name: "Zene", color: "linear-gradient(135deg,#FF6B6B,#C92A2A)", letter: "Z" },
+    { name: "Videó", color: "linear-gradient(135deg,#845EF7,#5F3DC4)", letter: "V" },
+    { name: "Időjárás", color: "linear-gradient(135deg,#38D9A9,#0CA678)", letter: "I" },
+    { name: "Autó beállítások", color: "linear-gradient(135deg,#495057,#212529)", letter: "A" }
+  ];
+
+  const SLOT_META = {
+    carplay: { title: "CarPlay / Android Auto", defaultApp: "ZLink" },
+    radio:   { title: "Rádió",                  defaultApp: "FM Rádió" },
+    dsp:     { title: "DSP hangzás",            defaultApp: "DSP" },
+    torque:  { title: "Torque",                 defaultApp: "Torque Pro" },
+    nav:     { title: "Navigáció",              defaultApp: "Google Térkép" },
+    phone:   { title: "Telefon",                defaultApp: "Bluetooth" }
+  };
+
+  const slotValues = {
+    carplay: "ZLink",
+    radio: "FM Rádió",
+    dsp: "DSP",
+    torque: "Torque Pro",
+    nav: "Google Térkép",
+    phone: "Bluetooth"
+  };
+
+  const screenEl = document.getElementById("screen");
+  const deviceScaler = document.getElementById("deviceScaler");
+  const deviceBezel = document.getElementById("deviceBezel");
+  const stageEl = document.getElementById("stage");
+  const scaleBadge = document.getElementById("scaleBadge");
+  const selRes = document.getElementById("selRes");
+  const chkNumbers = document.getElementById("chkNumbers");
+  const chkUnassigned = document.getElementById("chkUnassigned");
+  const legendBar = document.getElementById("legendBar");
+  const topbarTitle = document.getElementById("topbarTitle");
+  const tvClock = document.getElementById("tvClock");
+  const tvDate = document.getElementById("tvDate");
+  const btnBrightness = document.getElementById("btnBrightness");
+  const brightnessPopup = document.getElementById("brightnessPopup");
+  const popupSlider = document.getElementById("popupSlider");
+  const popupPct = document.getElementById("popupPct");
+  const popupSettingsBtn = document.getElementById("popupSettingsBtn");
+  const dimOverlay = document.getElementById("dimOverlay");
+  const pickerBackdrop = document.getElementById("pickerBackdrop");
+  const pickerTitle = document.getElementById("pickerTitle");
+  const pickerList = document.getElementById("pickerList");
+  const pickerCancel = document.getElementById("pickerCancel");
+  const toastEl = document.getElementById("toast");
+  const splashOverlay = document.getElementById("splashOverlay");
+  const appsGrid = document.getElementById("appsGrid");
+  const settingsSlots = document.getElementById("settingsSlots");
+
+  let toastTimer = null;
+  let splashTimers = [];
+  let activeScreen = "home";
+  let curW = 1024;
+  let curH = 600;
+  let longPressFired = false;
+
+  /* Clock & Hungarian date */
+  function updateClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    tvClock.textContent = hh + ":" + mm;
+    const raw = now.toLocaleDateString("hu-HU", { month: "long", day: "numeric", weekday: "long" });
+    tvDate.textContent = raw;
+  }
+  updateClock();
+  setInterval(updateClock, 10000);
+
+  /* Toast */
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+  }
+
+  /* Render App Drawer */
+  function renderApps() {
+    appsGrid.innerHTML = "";
+    MOCK_APPS.forEach((app) => {
+      const item = document.createElement("div");
+      item.className = "drawer-item";
+      const icon = document.createElement("div");
+      icon.className = "mock-app-icon";
+      icon.style.background = app.color;
+      icon.textContent = app.letter;
+      const lbl = document.createElement("div");
+      lbl.className = "drawer-label";
+      lbl.textContent = app.name;
+      item.appendChild(icon);
+      item.appendChild(lbl);
+      item.addEventListener("click", () => showToast("Indítás: " + app.name));
+      appsGrid.appendChild(item);
+    });
+  }
+
+  /* Refresh tile subtitles & settings slot rows */
+  function refreshSlots() {
+    const showUnassignedDsp = chkUnassigned.checked;
+    Object.keys(SLOT_META).forEach((key) => {
+      const subEl = document.getElementById("sub_" + key);
+      if (!subEl) return;
+      if (key === "dsp" && showUnassignedDsp) {
+        subEl.textContent = "Nincs hozzárendelve – tartsa nyomva";
+        subEl.classList.add("warning");
+      } else if (!slotValues[key]) {
+        subEl.textContent = "Nincs hozzárendelve – tartsa nyomva";
+        subEl.classList.add("warning");
+      } else {
+        subEl.textContent = slotValues[key];
+        subEl.classList.remove("warning");
+      }
+    });
+
+    settingsSlots.innerHTML = "";
+    Object.keys(SLOT_META).forEach((key) => {
+      const row = document.createElement("div");
+      row.className = "slot-row";
+      const name = document.createElement("span");
+      name.className = "slot-row-name";
+      name.textContent = SLOT_META[key].title;
+      const val = document.createElement("span");
+      val.className = "slot-row-val";
+      if (key === "dsp" && showUnassignedDsp) {
+        val.textContent = "Nincs hozzárendelve – tartsa nyomva";
+        val.classList.add("warning");
+      } else {
+        val.textContent = slotValues[key] || "Nincs hozzárendelve – tartsa nyomva";
+        if (!slotValues[key]) val.classList.add("warning");
+      }
+      row.appendChild(name);
+      row.appendChild(val);
+      row.addEventListener("click", () => openPicker(key));
+      settingsSlots.appendChild(row);
+    });
+  }
+
+  /* App Picker Dialog */
+  function openPicker(slotKey) {
+    brightnessPopup.classList.remove("open");
+    pickerTitle.textContent = "Alkalmazás választása: " + SLOT_META[slotKey].title;
+    pickerList.innerHTML = "";
+
+    const autoRow = document.createElement("div");
+    autoRow.className = "picker-row auto";
+    const autoIcon = document.createElement("div");
+    autoIcon.className = "picker-row-icon";
+    autoIcon.style.background = "transparent";
+    autoIcon.style.color = "#3FA9F5";
+    autoIcon.innerHTML = '<svg class="icon" style="width:28px;height:28px"><use href="#ic_settings"/></svg>';
+    const autoLbl = document.createElement("div");
+    autoLbl.className = "picker-row-label";
+    autoLbl.textContent = "Automatikus (alapértelmezett)";
+    autoRow.appendChild(autoIcon);
+    autoRow.appendChild(autoLbl);
+    autoRow.addEventListener("click", () => {
+      slotValues[slotKey] = SLOT_META[slotKey].defaultApp;
+      if (slotKey === "dsp") chkUnassigned.checked = false;
+      refreshSlots();
+      closePicker();
+      showToast("Visszaállítva: " + slotValues[slotKey]);
+    });
+    pickerList.appendChild(autoRow);
+
+    MOCK_APPS.forEach((app) => {
+      const row = document.createElement("div");
+      row.className = "picker-row";
+      const icon = document.createElement("div");
+      icon.className = "picker-row-icon";
+      icon.style.background = app.color;
+      icon.textContent = app.letter;
+      const lbl = document.createElement("div");
+      lbl.className = "picker-row-label";
+      lbl.textContent = app.name;
+      row.appendChild(icon);
+      row.appendChild(lbl);
+      row.addEventListener("click", () => {
+        slotValues[slotKey] = app.name;
+        if (slotKey === "dsp") chkUnassigned.checked = false;
+        refreshSlots();
+        closePicker();
+        showToast(SLOT_META[slotKey].title + " → " + app.name);
+      });
+      pickerList.appendChild(row);
+    });
+
+    pickerBackdrop.classList.add("open");
+  }
+
+  function closePicker() {
+    pickerBackdrop.classList.remove("open");
+  }
+  pickerCancel.addEventListener("click", closePicker);
+  pickerBackdrop.addEventListener("click", (e) => {
+    if (e.target === pickerBackdrop) closePicker();
+  });
+
+  /* Long press helper (pointer events, >= 500ms) */
+  function attachSlotInteraction(el, slotKey) {
+    let timer = null;
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      longPressFired = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        longPressFired = true;
+        openPicker(slotKey);
+      }, 500);
+    });
+    const cancel = () => clearTimeout(timer);
+    el.addEventListener("pointerup", cancel);
+    el.addEventListener("pointerleave", cancel);
+    el.addEventListener("pointercancel", cancel);
+    el.addEventListener("contextmenu", (e) => e.preventDefault());
+    el.addEventListener("click", () => {
+      if (longPressFired) {
+        longPressFired = false;
+        return;
+      }
+      if (slotKey === "dsp" && chkUnassigned.checked) {
+        showToast("Nincs alkalmazás hozzárendelve ehhez a csempéhez.");
+        openPicker(slotKey);
+        return;
+      }
+      showToast("Indítás: " + (slotValues[slotKey] || SLOT_META[slotKey].defaultApp));
+    });
+  }
+
+  document.querySelectorAll(".home-content .sync-card[data-slot]").forEach((card) => {
+    attachSlotInteraction(card, card.dataset.slot);
+  });
+
+  /* Screen switching */
+  function switchScreen(name) {
+    activeScreen = name;
+    brightnessPopup.classList.remove("open");
+    document.getElementById("screenHome").classList.toggle("active", name === "home");
+    document.getElementById("screenApps").classList.toggle("active", name === "apps");
+    document.getElementById("screenSettings").classList.toggle("active", name === "settings");
+
+    const titles = { home: "Kezdőlap", apps: "Alkalmazások", settings: "Beállítások" };
+    topbarTitle.textContent = titles[name] || "Kezdőlap";
+
+    document.querySelectorAll(".nav-item").forEach((item) => {
+      item.classList.toggle("active", item.dataset.nav === name);
+    });
+    document.querySelectorAll("[data-screen-btn]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.screenBtn === name);
+    });
+  }
+
+  document.querySelectorAll("[data-screen-btn]").forEach((btn) => {
+    btn.addEventListener("click", () => switchScreen(btn.dataset.screenBtn));
+  });
+
+  document.querySelectorAll(".nav-item").forEach((item) => {
+    const nav = item.dataset.nav;
+    if (nav === "home" || nav === "apps" || nav === "settings") {
+      item.addEventListener("click", () => switchScreen(nav));
+    } else if (item.dataset.slot) {
+      attachSlotInteraction(item, item.dataset.slot);
+    }
+  });
+
+  /* Settings sliders & buttons */
+  document.querySelectorAll(".sync-range[data-val-target]").forEach((slider) => {
+    const target = document.getElementById(slider.dataset.valTarget);
+    slider.addEventListener("input", () => {
+      target.textContent = slider.value + "%";
+    });
+  });
+
+  document.querySelectorAll("[data-toast]").forEach((btn) => {
+    btn.addEventListener("click", () => showToast(btn.dataset.toast));
+  });
+
+  /* Brightness popup */
+  btnBrightness.addEventListener("click", (e) => {
+    e.stopPropagation();
+    brightnessPopup.classList.toggle("open");
+  });
+  brightnessPopup.addEventListener("click", (e) => e.stopPropagation());
+  screenEl.addEventListener("click", () => brightnessPopup.classList.remove("open"));
+
+  popupSlider.addEventListener("input", () => {
+    const pct = parseInt(popupSlider.value, 10);
+    popupPct.textContent = pct + "%";
+    const alpha = (1 - pct / 100) * 0.78;
+    dimOverlay.style.opacity = String(alpha.toFixed(3));
+  });
+
+  popupSettingsBtn.addEventListener("click", () => {
+    brightnessPopup.classList.remove("open");
+    switchScreen("settings");
+  });
+
+  /* Resolution switching & responsive scaling */
+  function applyScale() {
+    const availW = Math.max(320, stageEl.clientWidth - 40);
+    const bezelW = curW + 36;
+    const scale = Math.min(1, availW / bezelW);
+    deviceScaler.style.transform = scale < 1 ? "scale(" + scale.toFixed(4) + ")" : "none";
+    const scaledH = Math.ceil((curH + 36) * scale);
+    stageEl.style.minHeight = (scaledH + 40) + "px";
+    deviceScaler.style.height = scaledH + "px";
+    scaleBadge.textContent = "Méretarány: " + Math.round(scale * 100) + "% (" + curW + "×" + curH + " dp)";
+  }
+
+  function setResolution(resStr) {
+    const parts = resStr.split("x");
+    const w = parseInt(parts[0], 10);
+    const h = parseInt(parts[1], 10);
+    if (!w || !h) return;
+    curW = w;
+    curH = h;
+    screenEl.style.width = w + "px";
+    screenEl.style.height = h + "px";
+    screenEl.classList.toggle("large", w >= 1000);
+    screenEl.classList.toggle("small", w < 1000);
+    selRes.value = resStr;
+    applyScale();
+  }
+
+  selRes.addEventListener("change", () => setResolution(selRes.value));
+  window.addEventListener("resize", applyScale);
+
+  /* Numbering & Unassigned toggles */
+  function setNumbersVisible(show) {
+    chkNumbers.checked = show;
+    screenEl.classList.toggle("show-numbers", show);
+    legendBar.classList.toggle("visible", show);
+  }
+  chkNumbers.addEventListener("change", () => setNumbersVisible(chkNumbers.checked));
+  chkUnassigned.addEventListener("change", refreshSlots);
+
+  /* Splash animation: fade in 600ms, hold 800ms, fade out 500ms */
+  function clearSplashTimers() {
+    splashTimers.forEach((id) => clearTimeout(id));
+    splashTimers = [];
+  }
+
+  function playSplash() {
+    clearSplashTimers();
+    splashOverlay.style.transition = "none";
+    splashOverlay.style.opacity = "0";
+    splashOverlay.classList.add("active");
+    void splashOverlay.offsetWidth;
+    splashOverlay.style.transition = "opacity 600ms ease";
+    splashOverlay.style.opacity = "1";
+
+    splashTimers.push(setTimeout(() => {
+      splashOverlay.style.transition = "opacity 500ms ease";
+      splashOverlay.style.opacity = "0";
+      splashTimers.push(setTimeout(() => {
+        splashOverlay.classList.remove("active");
+      }, 520));
+    }, 600 + 800));
+  }
+
+  document.getElementById("btnReplaySplash").addEventListener("click", playSplash);
+
+  /* Parse URL hash params: #nosplash, #screen=apps, #screen=settings, #res=853x480, #numbers */
+  function parseHash() {
+    const raw = (location.hash || "").replace(/^#/, "");
+    const tokens = raw.split(/[&,;]+/).filter(Boolean);
+    let skipSplash = false;
+    tokens.forEach((tok) => {
+      if (tok === "nosplash") {
+        skipSplash = true;
+      } else if (tok === "numbers") {
+        setNumbersVisible(true);
+      } else if (tok.startsWith("screen=")) {
+        const s = tok.slice(7);
+        if (s === "home" || s === "apps" || s === "settings") {
+          switchScreen(s);
+        }
+      } else if (tok.startsWith("res=")) {
+        setResolution(tok.slice(4));
+      }
+    });
+    return skipSplash;
+  }
+
+  renderApps();
+  refreshSlots();
+  setResolution("1024x600");
+  const skipSplash = parseHash();
+  if (!skipSplash) {
+    playSplash();
+  }
+})();
+</script>
+</body>
+</html>
