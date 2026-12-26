@@ -1,60 +1,34 @@
-# Mondeo SYNC Launcher v2.0 (Ossuret S6 / Ford Mondeo MK4)
+# Mondeo SYNC Launcher v2.1 (Ossuret S6 / Ford Mondeo MK4)
 
-CarPlay-ihletésű, letisztult Android kezdőképernyő (launcher) Ossuret S6 (6/64 GB) fejegységre, a saját **Ford logóddal** (alkalmazásikon, oldalsáv és indítóanimáció), beépített **Rádió** és **Telefon** felülettel, **képernyőarány-beállítással**, valamint **beépített internetes frissítővel (OTA)**.
+CarPlay-ihletésű, letisztult Android kezdőképernyő (launcher) **Ossuret S6 (6/64 GB, QF001 / ROCO K706, UIS7862)** fejegységre, a saját **Ford logóddal** (alkalmazásikon, oldalsáv és indítóanimáció), **valódi hardveres Rádió integrációval**, **képernyőarány-beállítással**, valamint **beépített GitHub OTA frissítővel**.
 
-## 1. Fő funkciók (v2.0)
+## 1. Fő funkciók (v2.1)
 
-- **Saját Ford logó** mindenhol: alkalmazásikon (adaptív, torzításmentes), bal oldali dokk és indítóanimáció (`ford_logo.webp`).
-- **Bal oldali dokk**: élő óra, Bluetooth állapotjelző, Ford logó, gyorsindítók (*CarPlay*, *Rádió*, *Telefon*, *Navigáció*) és alul *Kezdőlap / Alkalmazások* váltó.
+- **Saját Ford logó** mindenhol: alkalmazásikon (adaptív, torzításmentes), bal oldali dokk és indítóanimáció.
+- **Bal oldali dokk**: élő óra, Bluetooth állapotjelző, Ford logó, 4 gyorsindító (*CarPlay*, *Rádió*, *Navigáció*, *Beállítások*) és alul *Kezdőlap / Alkalmazások* váltó.
 - **Kezdőlap**: kiemelt **CarPlay / Android Auto** kártya (ZLink / CarLink / AutoKit automatikus felismeréssel), élő **Rádió widget**, valamint **DSP**, **Torque** és **Navigáció** gyorsindítók.
-- **Lapozható Alkalmazások rács**: vízszintesen lapozható oldalak (`5×2`, kisebb nézetben `4×2`), az összes telepített alkalmazással.
-- **Saját Rádió felület**: FM/AM váltás, érintős/húzható frekvenciaskála, RDS/STEREO/TA jelzők, `P1–P6` memóriahelyek (hosszú nyomásra mentés névvel), médiavezérlő gombok (`KEYCODE_MEDIA_*`) és gyors gomb a gyári rádió app elindításához.
-- **Saját Telefon felület**: Bluetooth állapotjelző, *Kedvencek / Legutóbbiak / Névjegyek* fülek, gyors névjegy hozzáadás/szerkesztés (`+` gomb), opcionális rendszer-névjegy/híváslista szinkronizálás és kerekített tárcsázó.
+- **Valódi Ossuret S6 / QF001 Rádió integráció (`com.android.fmradio.ext` + `mcu_service`)**:
+  - Valós frekvenciahangolás (`ailit.set.radio.frequency` + MCU `0xA0` parancs), `FM / AM` váltás, `Seek` keresés és `Auto Scan`.
+  - Élő **RDS állomásnév / szöveg**, `STEREO / TA / RDS` jelzők és **Tuner: Aktív / Készenlét** visszajelzés közvetlenül az MCU Binder-ből (root nélkül!).
+  - `P1–P6` memóriahelyek (hosszú nyomásra mentés — automatikusan felkínálja az aktuális RDS nevet!).
+  - Automatikus háttér-ébresztés: ha a rádió készenlétben van, indításkor bekapcsolja a gyári FM audio csatornát és azonnal visszalép a Mondeo SYNC felületre.
+- **Külön Telefon alkalmazás eltávolítva** (CarPlay-en belül használva sokkal kényelmesebb).
+- **Lapozható Alkalmazások rács**: vízszintes lapozás (`5×2`, kisebb nézetben `4×2`), az összes telepített alkalmazással.
 - **Képernyőarányok**: élőben állítható *Képarány* (`Automatikus / 16:9 / 16:10 / 5:3 / 4:3`), *Felület mérete* (`Kicsi / Normál / Nagy`) és *Szélek igazítása* (`0–48 dp`).
-- **Beépített OTA frissítő (`Beállítások → Frissítés`)**: egyszer kell USB-ről feltenni a `v2.0`-t, utána bármelyik új verzió egy gombnyomással letölthető és telepíthető internetről vagy helyi Wi-Fi-ről.
-- **Fényerő vezérlés eltávolítva**: a fejegység saját fényszóró-érzékelése (ILL) végzi.
+- **Beépített OTA frissítő (`Beállítások → Frissítés`)**: alapértelmezettként a `szepessybalint/androidheadunitlauncherford` GitHub repóra állítva.
 
-## 2. Első telepítés (v1.0 frissítése v2.0-ra)
+## 2. Frissítés v2.1-re
 
-1. Másold a `dist/MondeoSyncLauncher-v2.0.apk` fájlt egy **USB pendrive**-ra.
-2. Nyisd meg a fejegység **Fájlkezelő**jével és telepítsd.
-   - Mivel ugyanazzal az aláírókulccsal (`app/release.jks`) készült, mint a `v1.0`, **simán felülfrissíti** az előző verziót.
-3. Ha a rendszer kéri, válaszd alapértelmezett kezdőképernyőnek: **Mondeo SYNC**.
+- Ha már telepítve van a **v2.0**, egyszerűen nyisd meg a fejegységen (Wi-Fi / hotspot mellett):
+  **Beállítások → Frissítés → Frissítés keresése → Letöltés és telepítés**!
+- Új telepítéshez töltsd le a `MondeoSyncLauncher-v2.1.apk` fájlt a GitHub Releases oldaláról:
+  `https://github.com/szepessybalint/androidheadunitlauncherford/releases/latest`
 
-## 3. Belső frissítés használata (`Beállítások → Frissítés`)
+> **Tipp:** Állítsd be a **Mondeo SYNC**-et alapértelmezett kezdőképernyőnek (**Beállítások → Rendszer → Alapértelmezett kezdőképernyő** — ez a gomb QF001 fejegységen a gyári `com.qf.action.SET_LAUNCHER` üzenetet is elküldi).
+> **Fontos:** Minden későbbi APK-t ugyanazzal a helyi `app/release.jks` kulccsal kell aláírni (ez nincs feltöltve a nyilvános repóra!).
 
-A frissítő háromféle forrást támogat — a **Frissítési forrás** sorra koppintva adhatod meg:
-
-### A) GitHub Releases *(alapértelmezett, ingyenes internetes tárhely)*
-1. A repó már előre be van állítva az alkalmazásban: `szepessybalint/androidheadunitlauncherford`
-2. Minden új verzióhoz készíts egy **Release**-t (tag pl. `v2.1`), és töltsd fel hozzá a `MondeoSyncLauncher-v2.1.apk` fájlt.
-3. A fejegységen a **Frissítési forrás** mezőben már alapértelmezettként szerepel:
-   `szepessybalint/androidheadunitlauncherford`
-4. Innentől elég a **Frissítés keresése → Letöltés és telepítés** gombra koppintani!
-
-### B) Saját webszerver / raw GitHub (`version.json` + `.apk`)
-Tegyél fel egy `version.json` fájlt az APK mellé:
-```json
-{
-  "versionCode": 3,
-  "versionName": "2.1",
-  "apkUrl": "MondeoSyncLauncher-v2.1.apk",
-  "notes": "Rövid leírás a változásokról"
-}
+## 3. Helyi Wi-Fi frissítő tesztelés
+```bash
+python tools/serve_update.py
 ```
-A fejegységen add meg a `version.json` teljes linkjét (pl. `https://sajatdomain.hu/version.json`). Relatív `apkUrl` esetén ugyanabból a mappából tölti le az APK-t.
-
-### C) Helyi Wi-Fi (otthon laptopról, tárhely nélkül)
-1. A laptopon futtasd a projekt mappában:
-   ```bash
-   python tools/serve_update.py
-   ```
-2. A konzol kiírja a címet (pl. `http://192.168.1.25:8000/version.json`).
-3. Ha a fejegység ugyanarra a Wi-Fi-re (vagy telefon hotspotra) csatlakozik, írd be ezt a címet a **Frissítési forrás** mezőbe, és frissíts vezeték nélkül!
-
-> **Fontos:** Minden jövőbeli APK-t **ugyanazzal az `app/release.jks` kulccsal** kell aláírni, különben az Android nem engedi felülfrissíteni a telepített verziót! A `versionCode` értékét minden új kiadásnál növeld eggyel (`app/build.gradle`).
-> Első frissítéskor az Android kérni fogja a **„Telepítés ismeretlen forrásból”** engedélyt a Mondeo SYNC alkalmazás számára — ezután automatikusan elindul a telepítő.
-
-## 4. Csempék átrendelése
-- Bármely csempén (CarPlay, DSP, Torque, Navigáció) vagy a dokk ikonjain **hosszan nyomva** megnyílik az alkalmazásválasztó.
-- A **Beállítások → Alkalmazások** részben szintén módosítható minden hozzárendelés, beleértve a **Háttér Rádió** és **Bluetooth Telefon** appokat is.
+Majd írd be a konzolon megjelenő `http://<IP>:8000/version.json` címet a **Beállítások → Frissítés → Frissítési forrás** mezőbe.

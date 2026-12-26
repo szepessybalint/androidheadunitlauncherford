@@ -12,7 +12,8 @@ import android.view.View;
 
 public class RadioRulerView extends View {
     public interface OnTuneListener {
-        void onTune(float freq);
+        void onTunePreview(float freq);
+        void onTuneCommit(float freq);
     }
 
     private final Paint tickPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -82,8 +83,8 @@ public class RadioRulerView extends View {
             return;
         }
 
-        float min = isFm ? 87.5f : 531f;
-        float max = isFm ? 108.0f : 1602f;
+        float min = isFm ? 87.5f : 522f;
+        float max = isFm ? 108.0f : 1629f;
         float usable = w - padX * 2f;
 
         if (isFm) {
@@ -105,8 +106,8 @@ public class RadioRulerView extends View {
                 }
             }
         } else {
-            for (int f = 531; f <= 1602; f += 9) {
-                int idx = (f - 531) / 9;
+            for (int f = 522; f <= 1629; f += 9) {
+                int idx = (f - 522) / 9;
                 boolean isMajor = idx % 20 == 0;
                 boolean isMed = idx % 10 == 0;
                 float x = padX + ((f - min) / (max - min)) * usable;
@@ -133,6 +134,22 @@ public class RadioRulerView extends View {
         canvas.drawPath(headPath, needleHeadPaint);
     }
 
+    private float calcFreq(float x) {
+        float w = getWidth();
+        float usable = Math.max(1f, w - padX * 2f);
+        float ratio = (x - padX) / usable;
+        if (ratio < 0f) ratio = 0f;
+        if (ratio > 1f) ratio = 1f;
+
+        float min = isFm ? 87.5f : 522f;
+        float max = isFm ? 108.0f : 1629f;
+        float val = min + ratio * (max - min);
+        if (isFm) {
+            return Math.round(val * 10f) / 10f;
+        }
+        return 522 + Math.round((val - 522f) / 9f) * 9;
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         int action = event.getActionMasked();
@@ -140,24 +157,19 @@ public class RadioRulerView extends View {
             if (getParent() != null) {
                 getParent().requestDisallowInterceptTouchEvent(true);
             }
-            float w = getWidth();
-            float usable = Math.max(1f, w - padX * 2f);
-            float ratio = (event.getX() - padX) / usable;
-            if (ratio < 0f) ratio = 0f;
-            if (ratio > 1f) ratio = 1f;
-
-            float min = isFm ? 87.5f : 531f;
-            float max = isFm ? 108.0f : 1602f;
-            float val = min + ratio * (max - min);
-            if (isFm) {
-                val = Math.round(val * 10f) / 10f;
-            } else {
-                val = 531 + Math.round((val - 531f) / 9f) * 9;
-            }
+            float val = calcFreq(event.getX());
             currentFreq = val;
             invalidate();
             if (listener != null) {
-                listener.onTune(val);
+                listener.onTunePreview(val);
+            }
+            return true;
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            float val = calcFreq(event.getX());
+            currentFreq = val;
+            invalidate();
+            if (listener != null) {
+                listener.onTuneCommit(val);
             }
             return true;
         }

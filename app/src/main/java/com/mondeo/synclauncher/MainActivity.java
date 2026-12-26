@@ -2,12 +2,12 @@ package com.mondeo.synclauncher;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.bluetooth.BluetoothAdapter;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.pm.PackageManager;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
@@ -43,8 +43,7 @@ public class MainActivity extends Activity {
     public static final int SCREEN_HOME = 0;
     public static final int SCREEN_APPS = 1;
     public static final int SCREEN_RADIO = 2;
-    public static final int SCREEN_PHONE = 3;
-    public static final int SCREEN_SETTINGS = 4;
+    public static final int SCREEN_SETTINGS = 3;
 
     private static final long CLOCK_TICK_MS = 10_000L;
     private static boolean splashShownThisProcess = false;
@@ -62,7 +61,6 @@ public class MainActivity extends Activity {
     private View viewHome;
     private View viewApps;
     private View viewRadio;
-    private View viewPhone;
     private View viewSettings;
     private View splashOverlay;
 
@@ -70,7 +68,7 @@ public class MainActivity extends Activity {
     private ImageView ivDockBt;
     private ImageView ivDockHome;
     private View dockIndRadio;
-    private View dockIndPhone;
+    private View dockIndSettings;
 
     private TextView tvDashDate;
     private TextView tvDashCarplaySub;
@@ -102,7 +100,6 @@ public class MainActivity extends Activity {
     private Button btnUpdateInstall;
 
     private RadioController radioController;
-    private PhoneController phoneController;
     private UpdateManager updateManager;
     private UpdateManager.UpdateInfo pendingUpdateInfo;
 
@@ -136,11 +133,9 @@ public class MainActivity extends Activity {
 
         updateManager = new UpdateManager(this);
         radioController = new RadioController(this);
-        phoneController = new PhoneController(this);
 
         bindViews();
         radioController.bindViews(findViewById(android.R.id.content));
-        phoneController.bindViews(findViewById(android.R.id.content));
         setupDock();
         setupDashboard();
         setupSettings();
@@ -169,7 +164,6 @@ public class MainActivity extends Activity {
         viewHome = findViewById(R.id.view_home);
         viewApps = findViewById(R.id.view_apps);
         viewRadio = findViewById(R.id.view_radio);
-        viewPhone = findViewById(R.id.view_phone);
         viewSettings = findViewById(R.id.view_settings);
         splashOverlay = findViewById(R.id.splash_overlay);
 
@@ -177,7 +171,7 @@ public class MainActivity extends Activity {
         ivDockBt = findViewById(R.id.iv_dock_bt);
         ivDockHome = findViewById(R.id.iv_dock_home);
         dockIndRadio = findViewById(R.id.dock_ind_radio);
-        dockIndPhone = findViewById(R.id.dock_ind_phone);
+        dockIndSettings = findViewById(R.id.dock_ind_settings);
 
         tvDashDate = findViewById(R.id.tv_dash_date);
         tvDashCarplaySub = findViewById(R.id.tv_dash_carplay_sub);
@@ -223,19 +217,14 @@ public class MainActivity extends Activity {
             return true;
         });
 
-        View btnPhone = findViewById(R.id.dock_btn_phone);
-        btnPhone.setOnClickListener(v -> showScreen(SCREEN_PHONE));
-        btnPhone.setOnLongClickListener(v -> {
-            AppPickerDialog.show(this, Slots.PHONE, this::refreshDynamicLabels);
-            return true;
-        });
-
         View btnNav = findViewById(R.id.dock_btn_nav);
         btnNav.setOnClickListener(v -> AppResolver.launchSlotOrPick(this, Slots.NAV, this::refreshDynamicLabels));
         btnNav.setOnLongClickListener(v -> {
             AppPickerDialog.show(this, Slots.NAV, this::refreshDynamicLabels);
             return true;
         });
+
+        findViewById(R.id.dock_btn_settings).setOnClickListener(v -> showScreen(SCREEN_SETTINGS));
 
         findViewById(R.id.dock_btn_home).setOnClickListener(v -> {
             if (activeScreen == SCREEN_HOME) {
@@ -277,19 +266,16 @@ public class MainActivity extends Activity {
         viewHome.setVisibility(screen == SCREEN_HOME ? View.VISIBLE : View.GONE);
         viewApps.setVisibility(screen == SCREEN_APPS ? View.VISIBLE : View.GONE);
         viewRadio.setVisibility(screen == SCREEN_RADIO ? View.VISIBLE : View.GONE);
-        viewPhone.setVisibility(screen == SCREEN_PHONE ? View.VISIBLE : View.GONE);
         viewSettings.setVisibility(screen == SCREEN_SETTINGS ? View.VISIBLE : View.GONE);
 
         dockIndRadio.setVisibility(screen == SCREEN_RADIO ? View.VISIBLE : View.INVISIBLE);
-        dockIndPhone.setVisibility(screen == SCREEN_PHONE ? View.VISIBLE : View.INVISIBLE);
+        dockIndSettings.setVisibility(screen == SCREEN_SETTINGS ? View.VISIBLE : View.INVISIBLE);
         ivDockHome.setImageResource(screen == SCREEN_HOME ? R.drawable.ic_apps : R.drawable.ic_dashboard);
 
         if (screen == SCREEN_APPS) {
             mainArea.post(this::buildAppsPages);
         } else if (screen == SCREEN_RADIO) {
             radioController.refresh();
-        } else if (screen == SCREEN_PHONE) {
-            phoneController.refresh();
         } else if (screen == SCREEN_SETTINGS) {
             refreshSettingsUi();
         }
@@ -394,7 +380,6 @@ public class MainActivity extends Activity {
 
         List<DrawerItem> items = new ArrayList<>();
         items.add(new DrawerItem(getString(R.string.tile_radio_title), R.drawable.glyph_radio, R.drawable.ic_radio, null, Slots.RADIO, SCREEN_RADIO));
-        items.add(new DrawerItem(getString(R.string.tile_phone_title), R.drawable.glyph_phone, R.drawable.ic_phone, null, Slots.PHONE, SCREEN_PHONE));
         items.add(new DrawerItem("CarPlay", R.drawable.glyph_carplay, R.drawable.ic_carplay, null, Slots.CARPLAY, -1));
         items.add(new DrawerItem(getString(R.string.tile_nav_title), R.drawable.glyph_nav, R.drawable.ic_nav, null, Slots.NAV, -1));
         items.add(new DrawerItem(getString(R.string.tile_dsp_title), R.drawable.glyph_dsp, R.drawable.ic_dsp, null, Slots.DSP, -1));
@@ -607,6 +592,12 @@ public class MainActivity extends Activity {
                 safeStart(new Intent(Settings.ACTION_SETTINGS)));
 
         findViewById(R.id.row_home_settings).setOnClickListener(v -> {
+            // Native QF001 / Ossuret S6 default launcher registration (no root required)
+            try {
+                sendBroadcast(new Intent(QfMcuBridge.CMD_SET_LAUNCHER)
+                        .putExtra("packageName", getPackageName()));
+            } catch (RuntimeException ignored) {
+            }
             try {
                 startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
             } catch (ActivityNotFoundException e) {
@@ -658,11 +649,11 @@ public class MainActivity extends Activity {
         settingsAppsGroup.removeAllViews();
         int[] glyphRes = {
                 R.drawable.glyph_carplay, R.drawable.glyph_dsp, R.drawable.glyph_torque,
-                R.drawable.glyph_nav, R.drawable.glyph_radio, R.drawable.glyph_phone
+                R.drawable.glyph_nav, R.drawable.glyph_radio
         };
         int[] iconRes = {
                 R.drawable.ic_carplay, R.drawable.ic_dsp, R.drawable.ic_torque,
-                R.drawable.ic_nav, R.drawable.ic_radio, R.drawable.ic_phone
+                R.drawable.ic_nav, R.drawable.ic_radio
         };
 
         for (int i = 0; i < Slots.ALL.length; i++) {
@@ -743,7 +734,7 @@ public class MainActivity extends Activity {
                 .setTitle(R.string.settings_update_dialog_title)
                 .setMessage("Támogatott formátumok:\n• GitHub: felhasznalo/repo\n• version.json URL (https:// vagy http://)\n• Közvetlen .apk link")
                 .setView(input)
-                .setPositiveButton(R.string.phone_save, (d, w) -> {
+                .setPositiveButton(R.string.btn_save, (d, w) -> {
                     Prefs.setUpdateUrl(this, input.getText().toString().trim());
                     pendingUpdateInfo = null;
                     btnUpdateDownload.setVisibility(View.GONE);
@@ -876,7 +867,12 @@ public class MainActivity extends Activity {
         Date now = new Date();
         tvDockClock.setText(timeFmt.format(now));
         tvDashDate.setText(dateFmt.format(now));
-        boolean btOn = phoneController != null && phoneController.isBluetoothEnabled();
+        boolean btOn = false;
+        try {
+            BluetoothAdapter ba = BluetoothAdapter.getDefaultAdapter();
+            btOn = (ba != null && ba.isEnabled());
+        } catch (SecurityException ignored) {
+        }
         ivDockBt.setColorFilter(getColor(btOn ? R.color.v2_accent : R.color.v2_text_sec));
     }
 
@@ -917,23 +913,6 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == PhoneController.REQ_CONTACTS_PERM) {
-            boolean anyGranted = false;
-            for (int r : grantResults) {
-                if (r == PackageManager.PERMISSION_GRANTED) {
-                    anyGranted = true;
-                    break;
-                }
-            }
-            if (anyGranted) {
-                phoneController.refresh();
-            }
-        }
-    }
-
-    @Override
     protected void onResume() {
         super.onResume();
         FullscreenHelper.apply(this);
@@ -944,13 +923,10 @@ public class MainActivity extends Activity {
         handler.removeCallbacks(clockTick);
         handler.postDelayed(clockTick, CLOCK_TICK_MS);
         applyScreenProportions();
+        radioController.onResume();
 
         if (activeScreen == SCREEN_SETTINGS) {
             refreshSettingsUi();
-        } else if (activeScreen == SCREEN_PHONE) {
-            phoneController.refresh();
-        } else if (activeScreen == SCREEN_RADIO) {
-            radioController.refresh();
         }
 
         // Auto-resume OTA installation after user grants Unknown App Sources permission
@@ -964,6 +940,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         handler.removeCallbacks(clockTick);
+        radioController.onPause();
         unregisterPackageReceiver();
     }
 

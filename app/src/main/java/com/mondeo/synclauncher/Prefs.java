@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 
 public final class Prefs {
     public static final String PREF_NAME = "mondeo_sync_prefs";
+    public static final String DEFAULT_UPDATE_URL = "szepessybalint/androidheadunitlauncherford";
 
     public static final String ASPECT_AUTO = "auto";
     public static final String SCALE_SMALL = "small";
@@ -21,11 +22,6 @@ public final class Prefs {
     private static final String KEY_RADIO_FREQ_FM = "radio_freq_fm";
     private static final String KEY_RADIO_FREQ_AM = "radio_freq_am";
     private static final String KEY_RADIO_FAV = "radio_fav";
-
-    private static final String KEY_PHONE_CONTACTS = "phone_custom_contacts";
-    private static final String KEY_PHONE_RECENTS = "phone_recents";
-
-    public static final String DEFAULT_UPDATE_URL = "szepessybalint/androidheadunitlauncherford";
 
     private static final String KEY_UPDATE_URL = "update_url";
 
@@ -151,22 +147,6 @@ public final class Prefs {
                 .putFloat("radio_p" + (index + 1) + "_freq", freq)
                 .putString("radio_p" + (index + 1) + "_name", name != null ? name : "")
                 .apply();
-    }
-
-    public static String getCustomContactsJson(Context context) {
-        return get(context).getString(KEY_PHONE_CONTACTS, "[]");
-    }
-
-    public static void setCustomContactsJson(Context context, String json) {
-        get(context).edit().putString(KEY_PHONE_CONTACTS, json != null ? json : "[]").apply();
-    }
-
-    public static String getRecentsJson(Context context) {
-        return get(context).getString(KEY_PHONE_RECENTS, "[]");
-    }
-
-    public static void setRecentsJson(Context context, String json) {
-        get(context).edit().putString(KEY_PHONE_RECENTS, json != null ? json : "[]").apply();
     }
 
     public static String getUpdateUrl(Context context) {

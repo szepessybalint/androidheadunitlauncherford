@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "2.0",
-  "apkUrl": "https://github.com/szepessybalint/androidheadunitlauncherford/releases/download/v2.0/MondeoSyncLauncher-v2.0.apk",
-  "notes": "CarPlay ihletésű v2.0 felület, Ford logó alkalmazásikon, Rádió és Telefon nézet, képernyőarány-beállítás és beépített GitHub OTA frissítő."
+  "versionCode": 3,
+  "versionName": "2.1",
+  "apkUrl": "https://github.com/szepessybalint/androidheadunitlauncherford/releases/download/v2.1/MondeoSyncLauncher-v2.1.apk",
+  "notes": "Valódi Ossuret S6 / QF001 hardveres rádió integráció (com.android.fmradio.ext + mcu_service, élő RDS/STEREO/TA és tuner állapot), Telefon képernyő eltávolítva, Beállítások gyorsgomb a dokkban."
 }

@@ -1813,11 +1813,9 @@
     <button type="button" data-screen-btn="home" class="active">Kezdőlap</button>
     <button type="button" data-screen-btn="apps">Alkalmazások</button>
     <button type="button" data-screen-btn="radio">Rádió</button>
-    <button type="button" data-screen-btn="phone">Telefon</button>
     <button type="button" data-screen-btn="settings">Beállítások</button>
   </div>
 
-  <button type="button" id="btnIncomingDemo">Bejövő hívás demó</button>
   <button type="button" id="btnReplaySplash">Logó animáció újra</button>
 
   <label class="ctrl-check">
@@ -1874,11 +1872,11 @@
                 <div class="dock-icon-btn" data-dock="radio" title="Rádió">
                   <div class="app-glyph g-radio"><svg class="icon"><use href="#ic_radio"/></svg></div>
                 </div>
-                <div class="dock-icon-btn" data-dock="phone" title="Telefon">
-                  <div class="app-glyph g-phone"><svg class="icon"><use href="#ic_phone"/></svg></div>
-                </div>
                 <div class="dock-icon-btn" data-dock="nav" title="Navigáció">
                   <div class="app-glyph g-nav"><svg class="icon"><use href="#ic_nav"/></svg></div>
+                </div>
+                <div class="dock-icon-btn" data-dock="settings" title="Beállítások">
+                  <div class="app-glyph g-settings"><svg class="icon"><use href="#ic_settings"/></svg></div>
                 </div>
               </div>
 
@@ -2061,7 +2059,7 @@
                       <div class="s-row">
                         <div class="s-icon" style="background:linear-gradient(145deg,#30D158,#0B7285);"><svg class="icon"><use href="#ic_settings"/></svg></div>
                         <span class="s-label">Jelenlegi verzió</span>
-                        <span class="s-value">2.0 (build 2)</span>
+                        <span class="s-value">2.1 (build 3)</span>
                       </div>
                       <div class="s-row clickable" id="rowPreviewUpdateSrc">
                         <div class="s-icon g-carplay"><svg class="icon"><use href="#ic_search"/></svg></div>
@@ -2154,7 +2152,7 @@
                       <div class="s-row">
                         <div class="s-icon g-settings"><svg class="icon"><use href="#ic_settings"/></svg></div>
                         <span class="s-label">Verzió</span>
-                        <span class="s-value">2.0</span>
+                        <span class="s-value">2.1</span>
                       </div>
                     </div>
                   </div>
@@ -2257,7 +2255,6 @@
 
   const APP_DRAWER_ITEMS = [
     { name: "Rádió",           icon: "ic_radio",    cls: "g-radio",    action: "radio" },
-    { name: "Telefon",         icon: "ic_phone",    cls: "g-phone",    action: "phone" },
     { name: "CarPlay",         icon: "ic_carplay",  cls: "g-carplay",  toast: "Indítás: ZLink" },
     { name: "Navigáció",       icon: "ic_nav",      cls: "g-nav",      toast: "Indítás: Google Térkép" },
     { name: "DSP",             icon: "ic_dsp",      cls: "g-dsp",      toast: "Indítás: DSP" },
@@ -2504,7 +2501,7 @@
     const key = btn.dataset.dock;
     btn.addEventListener("click", () => {
       if (key === "radio") switchScreen("radio");
-      else if (key === "phone") switchScreen("phone");
+      else if (key === "settings") switchScreen("settings");
       else if (key === "carplay") showToast("Indítás: " + slotValues.carplay);
       else if (key === "nav") showToast("Indítás: " + slotValues.nav);
     });
@@ -3103,10 +3100,13 @@
     b.addEventListener("click", () => b.classList.toggle("on"));
   });
 
-  document.getElementById("btnIncomingDemo").addEventListener("click", () => {
-    switchScreen("phone");
-    startCall("Kovács Péter", "#FF9F0A", true);
-  });
+  const btnInc = document.getElementById("btnIncomingDemo");
+  if (btnInc) {
+    btnInc.addEventListener("click", () => {
+      switchScreen("phone");
+      startCall("Kovács Péter", "#FF9F0A", true);
+    });
+  }
 
   /* ---- Settings Controls ---- */
   document.querySelectorAll("#segAspect button").forEach((btn) => {

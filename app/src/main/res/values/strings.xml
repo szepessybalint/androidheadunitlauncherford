@@ -7,8 +7,6 @@
     <string name="tile_dsp_title">DSP</string>
     <string name="tile_torque_title">Torque</string>
     <string name="tile_nav_title">Navigáció</string>
-    <string name="tile_phone_title">Telefon</string>
-    <string name="tile_music_title">Zene</string>
     <string name="tile_settings_title">Beállítások</string>
     <string name="tile_unassigned">Nincs hozzárendelve</string>
 
@@ -18,6 +16,8 @@
 
     <string name="radio_title">Rádió</string>
     <string name="radio_stock_btn">Gyári rádió</string>
+    <string name="radio_tuner_active">Tuner: Aktív</string>
+    <string name="radio_tuner_standby">Tuner: Készenlét</string>
     <string name="radio_scan">Keresés</string>
     <string name="radio_scan_stop">Leállítás</string>
     <string name="radio_saved_format">Mentve: P%1$d (%2$s MHz)</string>
@@ -25,22 +25,7 @@
     <string name="radio_preset_name_hint">Rövid név (opcionális, pl. Petőfi)</string>
     <string name="radio_fm_only_scan">Automatikus keresés csak FM sávon</string>
 
-    <string name="phone_title">Telefon</string>
-    <string name="phone_tab_fav">Kedvencek</string>
-    <string name="phone_tab_recent">Legutóbbiak</string>
-    <string name="phone_tab_contacts">Névjegyek</string>
-    <string name="phone_bt_connected">Bluetooth aktív</string>
-    <string name="phone_bt_disconnected">Bluetooth kikapcsolva</string>
-    <string name="phone_add_contact">Új névjegy</string>
-    <string name="phone_sync_contacts">Névjegyek szinkronizálása</string>
-    <string name="phone_empty_list">Nincs megjeleníthető elem.</string>
-    <string name="phone_open_bt_hint">Megnyitva a gyári Bluetooth telefon app.</string>
-    <string name="phone_contact_name_hint">Név (pl. Anya)</string>
-    <string name="phone_contact_num_hint">Telefonszám (pl. +36 30 ...)</string>
-    <string name="phone_contact_fav">Kedvenc</string>
-    <string name="phone_edit_contact">Névjegy szerkesztése</string>
-    <string name="phone_delete">Törlés</string>
-    <string name="phone_save">Mentés</string>
+    <string name="btn_save">Mentés</string>
 
     <string name="settings_title">Beállítások</string>
     <string name="settings_grp_update">FRISSÍTÉS</string>

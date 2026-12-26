@@ -129,43 +129,12 @@
                         </FrameLayout>
                     </FrameLayout>
 
-                    <!-- Quick launch 3: Telefon -->
-                    <FrameLayout
-                        android:id="@+id/dock_btn_phone"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="9dp"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <View
-                            android:id="@+id/dock_ind_phone"
-                            android:layout_width="3dp"
-                            android:layout_height="30dp"
-                            android:layout_gravity="start|center_vertical"
-                            android:background="@color/v2_accent"
-                            android:visibility="invisible" />
-
-                        <FrameLayout
-                            android:layout_width="@dimen/dock_icon"
-                            android:layout_height="@dimen/dock_icon"
-                            android:layout_gravity="center"
-                            android:background="@drawable/glyph_phone">
-
-                            <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:layout_gravity="center"
-                                android:src="@drawable/ic_phone"
-                                android:tint="@color/v2_text" />
-                        </FrameLayout>
-                    </FrameLayout>
-
-                    <!-- Quick launch 4: Navigáció -->
+                    <!-- Quick launch 3: Navigáció -->
                     <FrameLayout
                         android:id="@+id/dock_btn_nav"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="9dp"
                         android:clickable="true"
                         android:focusable="true">
 
@@ -188,6 +157,37 @@
                                 android:layout_height="26dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_nav"
+                                android:tint="@color/v2_text" />
+                        </FrameLayout>
+                    </FrameLayout>
+
+                    <!-- Quick launch 4: Beállítások -->
+                    <FrameLayout
+                        android:id="@+id/dock_btn_settings"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <View
+                            android:id="@+id/dock_ind_settings"
+                            android:layout_width="3dp"
+                            android:layout_height="30dp"
+                            android:layout_gravity="start|center_vertical"
+                            android:background="@color/v2_accent"
+                            android:visibility="invisible" />
+
+                        <FrameLayout
+                            android:layout_width="@dimen/dock_icon"
+                            android:layout_height="@dimen/dock_icon"
+                            android:layout_gravity="center"
+                            android:background="@drawable/glyph_settings">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_settings"
                                 android:tint="@color/v2_text" />
                         </FrameLayout>
                     </FrameLayout>
@@ -244,11 +244,6 @@
                     <include
                         android:id="@+id/view_radio"
                         layout="@layout/view_radio"
-                        android:visibility="gone" />
-
-                    <include
-                        android:id="@+id/view_phone"
-                        layout="@layout/view_phone"
                         android:visibility="gone" />
 
                     <include

@@ -6,7 +6,6 @@ public final class Slots {
     public static final String DSP = "dsp";
     public static final String TORQUE = "torque";
     public static final String NAV = "nav";
-    public static final String PHONE = "phone";
 
     public static final class SlotDef {
         public final String key;
@@ -72,6 +71,10 @@ public final class Slots {
                     RADIO,
                     R.string.tile_radio_title,
                     new String[]{
+                            "com.android.fmradio.ext",
+                            "com.kostyamat.fmradio",
+                            "com.navimods.radio",
+                            "com.navimods.radio_free",
                             "com.syu.radio",
                             "com.android.fmradio",
                             "com.microntek.radio",
@@ -80,16 +83,6 @@ public final class Slots {
                     },
                     new String[]{"radio", "fm"},
                     new String[]{}
-            ),
-            new SlotDef(
-                    PHONE,
-                    R.string.tile_phone_title,
-                    new String[]{
-                            "com.syu.bt",
-                            "com.android.dialer"
-                    },
-                    new String[]{"bluetooth", "telefon", "phone"},
-                    new String[]{"bt"}
             )
     };
 
