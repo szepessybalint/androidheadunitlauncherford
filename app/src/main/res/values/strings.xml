@@ -6,6 +6,8 @@
     <string name="tile_radio_title">Rádió</string>
     <string name="tile_dsp_title">DSP</string>
     <string name="tile_torque_title">Torque</string>
+    <string name="tile_vehicle_title">Jármű</string>
+    <string name="tile_vehicle_full_title">Jármű adatok</string>
     <string name="tile_nav_title">Navigáció</string>
     <string name="tile_settings_title">Beállítások</string>
     <string name="tile_unassigned">Nincs hozzárendelve</string>
@@ -24,6 +26,20 @@
     <string name="radio_preset_dialog_title">Állomás mentése (P%1$d)</string>
     <string name="radio_preset_name_hint">Rövid név (opcionális, pl. Petőfi)</string>
     <string name="radio_fm_only_scan">Automatikus keresés csak FM sávon</string>
+
+    <string name="vehicle_title">Jármű adatok</string>
+    <string name="veh_status_waiting">OBD várakozás…</string>
+    <string name="veh_status_demo">Demó mód (szimuláció)</string>
+    <string name="veh_btn_source">Forrás / OBD</string>
+    <string name="veh_btn_torque">Torque</string>
+    <string name="veh_lbl_coolant">HŰTŐVÍZ</string>
+    <string name="veh_lbl_speed">SEBESSÉG</string>
+    <string name="veh_lbl_volts">AKKUFESZÜLTSÉG</string>
+    <string name="veh_lbl_load">MOTORTERHELÉS</string>
+    <string name="veh_lbl_iat">SZÍVÓLEVEGŐ</string>
+    <string name="veh_lbl_throttle">FOJTÓSZELEP</string>
+    <string name="veh_lbl_fuel">ÜZEMANYAG</string>
+    <string name="veh_lbl_state">JÁRMŰ ÁLLAPOT</string>
 
     <string name="btn_save">Mentés</string>
 

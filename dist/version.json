@@ -1,6 +1,6 @@
 {
-  "versionCode": 3,
-  "versionName": "2.1",
-  "apkUrl": "https://github.com/szepessybalint/androidheadunitlauncherford/releases/download/v2.1/MondeoSyncLauncher-v2.1.apk",
-  "notes": "Valódi Ossuret S6 / QF001 hardveres rádió integráció (com.android.fmradio.ext + mcu_service, élő RDS/STEREO/TA és tuner állapot), Telefon képernyő eltávolítva, Beállítások gyorsgomb a dokkban."
+  "versionCode": 4,
+  "versionName": "2.2",
+  "apkUrl": "https://github.com/szepessybalint/androidheadunitlauncherford/releases/download/v2.2/MondeoSyncLauncher-v2.2.apk",
+  "notes": "Új Jármű adatok képernyő (Fordulatszám, Turbónyomás csúcsértékkel, Olajhőmérséklet, Hűtővíz, Sebesség, Akkufeszültség, Motorterhelés, IAT, Fojtószelep, Üzemanyag/Hatótáv, Kézifék/Ajtók). Torque Pro AIDL + közvetlen Bluetooth ELM327 + QF001 MCU/CAN + Demó mód."
 }

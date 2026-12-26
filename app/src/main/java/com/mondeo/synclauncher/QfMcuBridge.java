@@ -47,6 +47,8 @@ public final class QfMcuBridge {
     private static final int TX_REGISTER = 2;
     private static final int TX_SEND = 29;
 
+    private static final int CMD_HANDBRAKE = 35;
+    private static final int CMD_BATTERY = 41;
     private static final int CMD_TUNER_INFO = 176;
     private static final int CMD_PRESET_LIST = 177;
     private static final int CMD_RDS_INFO = 179;
@@ -57,12 +59,14 @@ public final class QfMcuBridge {
     private static final byte CMD_SET_TUNER = (byte) 0xA0;
 
     public interface Listener {
-        void onTunerFlags(boolean searching, boolean stereo, boolean loc);
-        void onTunerPresetState(int band, int presetIdx, int freqInt, int[] presets);
-        void onRdsFlags(boolean af, boolean ta);
-        void onRdsActive(boolean active);
-        void onRdsPs(String ps);
-        void onRdsText(String rt);
+        default void onTunerFlags(boolean searching, boolean stereo, boolean loc) {}
+        default void onTunerPresetState(int band, int presetIdx, int freqInt, int[] presets) {}
+        default void onRdsFlags(boolean af, boolean ta) {}
+        default void onRdsActive(boolean active) {}
+        default void onRdsPs(String ps) {}
+        default void onRdsText(String rt) {}
+        default void onBatteryVoltage(float volts) {}
+        default void onHandbrake(boolean engaged) {}
     }
 
     private static QfMcuBridge instance;
@@ -71,6 +75,8 @@ public final class QfMcuBridge {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final CopyOnWriteArraySet<Listener> listeners = new CopyOnWriteArraySet<>();
     private volatile IBinder mcuBinder = null;
+    private volatile float lastBatteryVolts = Float.NaN;
+    private volatile Boolean lastHandbrake = null;
     private boolean started = false;
     private long retryDelayMs = 2000L;
 
@@ -119,6 +125,14 @@ public final class QfMcuBridge {
 
     private QfMcuBridge(Context appContext) {
         this.appContext = appContext;
+    }
+
+    public float getLastBatteryVolts() {
+        return lastBatteryVolts;
+    }
+
+    public Boolean getLastHandbrake() {
+        return lastHandbrake;
     }
 
     public void addListener(Listener l) {
@@ -220,6 +234,26 @@ public final class QfMcuBridge {
         int cmd = m[0] & 0xFF;
         try {
             switch (cmd) {
+                case CMD_HANDBRAKE:
+                    if (m.length > 1) {
+                        boolean hb = (m[1] & 0xFF) == 1;
+                        lastHandbrake = hb;
+                        for (Listener l : listeners) {
+                            l.onHandbrake(hb);
+                        }
+                    }
+                    break;
+                case CMD_BATTERY:
+                    if (m.length > 1) {
+                        float v = (m[1] & 0xFF) / 10.0f;
+                        if (v >= 5.0f && v <= 20.0f) {
+                            lastBatteryVolts = v;
+                            for (Listener l : listeners) {
+                                l.onBatteryVoltage(v);
+                            }
+                        }
+                    }
+                    break;
                 case CMD_TUNER_INFO:
                     if (m.length > 1) {
                         int b = m[1] & 0xFF;

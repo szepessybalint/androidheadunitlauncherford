@@ -25,6 +25,14 @@ public final class Prefs {
 
     private static final String KEY_UPDATE_URL = "update_url";
 
+    public static final String VEH_SOURCE_AUTO = "auto";
+    public static final String VEH_SOURCE_TORQUE = "torque";
+    public static final String VEH_SOURCE_ELM = "elm";
+    public static final String VEH_SOURCE_DEMO = "demo";
+    private static final String KEY_VEH_SOURCE = "veh_source";
+    private static final String KEY_OBD_BT_ADDR = "obd_bt_addr";
+    private static final String KEY_OBD_BT_NAME = "obd_bt_name";
+
     private Prefs() {
     }
 
@@ -157,5 +165,29 @@ public final class Prefs {
     public static void setUpdateUrl(Context context, String url) {
         String cleaned = url != null ? url.trim() : "";
         get(context).edit().putString(KEY_UPDATE_URL, cleaned.isEmpty() ? DEFAULT_UPDATE_URL : cleaned).apply();
+    }
+
+    public static String getVehicleSource(Context context) {
+        return get(context).getString(KEY_VEH_SOURCE, VEH_SOURCE_AUTO);
+    }
+
+    public static void setVehicleSource(Context context, String source) {
+        get(context).edit().putString(KEY_VEH_SOURCE, source != null ? source : VEH_SOURCE_AUTO).apply();
+    }
+
+    public static String getObdBtAddress(Context context) {
+        return get(context).getString(KEY_OBD_BT_ADDR, "");
+    }
+
+    public static void setObdBtAddress(Context context, String address) {
+        get(context).edit().putString(KEY_OBD_BT_ADDR, address != null ? address.trim() : "").apply();
+    }
+
+    public static String getObdBtName(Context context) {
+        return get(context).getString(KEY_OBD_BT_NAME, "");
+    }
+
+    public static void setObdBtName(Context context, String name) {
+        get(context).edit().putString(KEY_OBD_BT_NAME, name != null ? name.trim() : "").apply();
     }
 }

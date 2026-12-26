@@ -10,8 +10,12 @@ android {
         applicationId 'com.mondeo.synclauncher'
         minSdk 26
         targetSdk 33
-        versionCode 3
-        versionName '2.1'
+        versionCode 4
+        versionName '2.2'
+    }
+
+    buildFeatures {
+        aidl true
     }
 
     def hasKeystore = file('release.jks').exists()

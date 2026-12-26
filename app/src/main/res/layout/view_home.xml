@@ -259,7 +259,7 @@
                         android:layout_width="26dp"
                         android:layout_height="26dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_torque"
+                        android:src="@drawable/ic_gauge"
                         android:tint="@color/v2_text" />
                 </FrameLayout>
 
@@ -271,7 +271,7 @@
                     android:ellipsize="end"
                     android:gravity="center"
                     android:maxLines="2"
-                    android:text="@string/tile_torque_title"
+                    android:text="@string/tile_vehicle_title"
                     android:textColor="@color/v2_text"
                     android:textSize="13sp" />
             </LinearLayout>

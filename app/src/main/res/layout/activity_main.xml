@@ -32,8 +32,8 @@
                     android:background="@color/v2_bg"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp">
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
 
                     <TextView
                         android:id="@+id/tv_dock_clock"
@@ -58,9 +58,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginLeft="10dp"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="6dp"
                         android:layout_marginRight="10dp"
-                        android:layout_marginBottom="10dp"
+                        android:layout_marginBottom="8dp"
                         android:adjustViewBounds="true"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ford_logo" />
@@ -70,7 +70,7 @@
                         android:id="@+id/dock_btn_carplay"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="9dp"
+                        android:layout_marginBottom="7dp"
                         android:clickable="true"
                         android:focusable="true">
 
@@ -102,7 +102,7 @@
                         android:id="@+id/dock_btn_radio"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="9dp"
+                        android:layout_marginBottom="7dp"
                         android:clickable="true"
                         android:focusable="true">
 
@@ -129,12 +129,44 @@
                         </FrameLayout>
                     </FrameLayout>
 
-                    <!-- Quick launch 3: Navigáció -->
+                    <!-- Quick launch 3: Jármű adatok -->
+                    <FrameLayout
+                        android:id="@+id/dock_btn_vehicle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="7dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <View
+                            android:id="@+id/dock_ind_vehicle"
+                            android:layout_width="3dp"
+                            android:layout_height="30dp"
+                            android:layout_gravity="start|center_vertical"
+                            android:background="@color/v2_accent"
+                            android:visibility="invisible" />
+
+                        <FrameLayout
+                            android:layout_width="@dimen/dock_icon"
+                            android:layout_height="@dimen/dock_icon"
+                            android:layout_gravity="center"
+                            android:background="@drawable/glyph_torque">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_gauge"
+                                android:tint="@color/v2_text" />
+                        </FrameLayout>
+                    </FrameLayout>
+
+                    <!-- Quick launch 4: Navigáció -->
                     <FrameLayout
                         android:id="@+id/dock_btn_nav"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="9dp"
+                        android:layout_marginBottom="7dp"
                         android:clickable="true"
                         android:focusable="true">
 
@@ -244,6 +276,11 @@
                     <include
                         android:id="@+id/view_radio"
                         layout="@layout/view_radio"
+                        android:visibility="gone" />
+
+                    <include
+                        android:id="@+id/view_vehicle"
+                        layout="@layout/view_vehicle"
                         android:visibility="gone" />
 
                     <include

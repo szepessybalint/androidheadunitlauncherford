@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
@@ -44,6 +45,7 @@ public class MainActivity extends Activity {
     public static final int SCREEN_APPS = 1;
     public static final int SCREEN_RADIO = 2;
     public static final int SCREEN_SETTINGS = 3;
+    public static final int SCREEN_VEHICLE = 4;
 
     private static final long CLOCK_TICK_MS = 10_000L;
     private static boolean splashShownThisProcess = false;
@@ -61,13 +63,16 @@ public class MainActivity extends Activity {
     private View viewHome;
     private View viewApps;
     private View viewRadio;
+    private View viewVehicle;
     private View viewSettings;
     private View splashOverlay;
 
     private TextView tvDockClock;
     private ImageView ivDockBt;
     private ImageView ivDockHome;
+    private ImageView ivDockLogo;
     private View dockIndRadio;
+    private View dockIndVehicle;
     private View dockIndSettings;
 
     private TextView tvDashDate;
@@ -100,6 +105,7 @@ public class MainActivity extends Activity {
     private Button btnUpdateInstall;
 
     private RadioController radioController;
+    private VehicleDataController vehicleController;
     private UpdateManager updateManager;
     private UpdateManager.UpdateInfo pendingUpdateInfo;
 
@@ -133,9 +139,11 @@ public class MainActivity extends Activity {
 
         updateManager = new UpdateManager(this);
         radioController = new RadioController(this);
+        vehicleController = new VehicleDataController(this);
 
         bindViews();
         radioController.bindViews(findViewById(android.R.id.content));
+        vehicleController.bindViews(viewVehicle);
         setupDock();
         setupDashboard();
         setupSettings();
@@ -164,13 +172,16 @@ public class MainActivity extends Activity {
         viewHome = findViewById(R.id.view_home);
         viewApps = findViewById(R.id.view_apps);
         viewRadio = findViewById(R.id.view_radio);
+        viewVehicle = findViewById(R.id.view_vehicle);
         viewSettings = findViewById(R.id.view_settings);
         splashOverlay = findViewById(R.id.splash_overlay);
 
         tvDockClock = findViewById(R.id.tv_dock_clock);
         ivDockBt = findViewById(R.id.iv_dock_bt);
         ivDockHome = findViewById(R.id.iv_dock_home);
+        ivDockLogo = findViewById(R.id.iv_dock_logo);
         dockIndRadio = findViewById(R.id.dock_ind_radio);
+        dockIndVehicle = findViewById(R.id.dock_ind_vehicle);
         dockIndSettings = findViewById(R.id.dock_ind_settings);
 
         tvDashDate = findViewById(R.id.tv_dash_date);
@@ -217,6 +228,13 @@ public class MainActivity extends Activity {
             return true;
         });
 
+        View btnVehicle = findViewById(R.id.dock_btn_vehicle);
+        btnVehicle.setOnClickListener(v -> showScreen(SCREEN_VEHICLE));
+        btnVehicle.setOnLongClickListener(v -> {
+            AppPickerDialog.show(this, Slots.TORQUE, this::refreshDynamicLabels);
+            return true;
+        });
+
         View btnNav = findViewById(R.id.dock_btn_nav);
         btnNav.setOnClickListener(v -> AppResolver.launchSlotOrPick(this, Slots.NAV, this::refreshDynamicLabels));
         btnNav.setOnLongClickListener(v -> {
@@ -248,7 +266,12 @@ public class MainActivity extends Activity {
         });
 
         bindSlotTile(R.id.tile_dsp, Slots.DSP);
-        bindSlotTile(R.id.tile_torque, Slots.TORQUE);
+        View tileVehicle = findViewById(R.id.tile_torque);
+        tileVehicle.setOnClickListener(v -> showScreen(SCREEN_VEHICLE));
+        tileVehicle.setOnLongClickListener(v -> {
+            AppPickerDialog.show(this, Slots.TORQUE, this::refreshDynamicLabels);
+            return true;
+        });
         bindSlotTile(R.id.tile_nav, Slots.NAV);
     }
 
@@ -266,11 +289,15 @@ public class MainActivity extends Activity {
         viewHome.setVisibility(screen == SCREEN_HOME ? View.VISIBLE : View.GONE);
         viewApps.setVisibility(screen == SCREEN_APPS ? View.VISIBLE : View.GONE);
         viewRadio.setVisibility(screen == SCREEN_RADIO ? View.VISIBLE : View.GONE);
+        viewVehicle.setVisibility(screen == SCREEN_VEHICLE ? View.VISIBLE : View.GONE);
         viewSettings.setVisibility(screen == SCREEN_SETTINGS ? View.VISIBLE : View.GONE);
 
         dockIndRadio.setVisibility(screen == SCREEN_RADIO ? View.VISIBLE : View.INVISIBLE);
+        dockIndVehicle.setVisibility(screen == SCREEN_VEHICLE ? View.VISIBLE : View.INVISIBLE);
         dockIndSettings.setVisibility(screen == SCREEN_SETTINGS ? View.VISIBLE : View.INVISIBLE);
         ivDockHome.setImageResource(screen == SCREEN_HOME ? R.drawable.ic_apps : R.drawable.ic_dashboard);
+
+        vehicleController.setScreenActive(screen == SCREEN_VEHICLE);
 
         if (screen == SCREEN_APPS) {
             mainArea.post(this::buildAppsPages);
@@ -336,9 +363,32 @@ public class MainActivity extends Activity {
 
         float density = getResources().getDisplayMetrics().density;
         lastEffectiveWidthDp = Math.round((availW / scale) / Math.max(0.5f, density));
+        int effHeightDp = Math.round((availH / scale) / Math.max(0.5f, density));
+        adjustDockSpacing(effHeightDp);
 
         if (activeScreen == SCREEN_APPS) {
             appsPagerScroll.post(this::buildAppsPages);
+        }
+    }
+
+    private void adjustDockSpacing(int effHeightDp) {
+        boolean compact = effHeightDp < 445;
+        int gapPx = dp(compact ? 4 : 7);
+        int logoMargin = dp(compact ? 4 : 6);
+        if (ivDockLogo != null && ivDockLogo.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+            LinearLayout.LayoutParams llp = (LinearLayout.LayoutParams) ivDockLogo.getLayoutParams();
+            llp.topMargin = logoMargin;
+            llp.bottomMargin = logoMargin;
+            ivDockLogo.setLayoutParams(llp);
+        }
+        int[] btnIds = {R.id.dock_btn_carplay, R.id.dock_btn_radio, R.id.dock_btn_vehicle, R.id.dock_btn_nav};
+        for (int id : btnIds) {
+            View v = findViewById(id);
+            if (v != null && v.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+                LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) v.getLayoutParams();
+                lp.bottomMargin = gapPx;
+                v.setLayoutParams(lp);
+            }
         }
     }
 
@@ -380,6 +430,7 @@ public class MainActivity extends Activity {
 
         List<DrawerItem> items = new ArrayList<>();
         items.add(new DrawerItem(getString(R.string.tile_radio_title), R.drawable.glyph_radio, R.drawable.ic_radio, null, Slots.RADIO, SCREEN_RADIO));
+        items.add(new DrawerItem(getString(R.string.tile_vehicle_full_title), R.drawable.glyph_torque, R.drawable.ic_gauge, null, null, SCREEN_VEHICLE));
         items.add(new DrawerItem("CarPlay", R.drawable.glyph_carplay, R.drawable.ic_carplay, null, Slots.CARPLAY, -1));
         items.add(new DrawerItem(getString(R.string.tile_nav_title), R.drawable.glyph_nav, R.drawable.ic_nav, null, Slots.NAV, -1));
         items.add(new DrawerItem(getString(R.string.tile_dsp_title), R.drawable.glyph_dsp, R.drawable.ic_dsp, null, Slots.DSP, -1));
@@ -856,8 +907,7 @@ public class MainActivity extends Activity {
         AppResolver.AppEntry dsp = AppResolver.resolve(this, Slots.DSP);
         tvTileDsp.setText(dsp != null ? dsp.label : getString(R.string.tile_dsp_title));
 
-        AppResolver.AppEntry torque = AppResolver.resolve(this, Slots.TORQUE);
-        tvTileTorque.setText(torque != null ? torque.label : getString(R.string.tile_torque_title));
+        tvTileTorque.setText(R.string.tile_vehicle_title);
 
         AppResolver.AppEntry nav = AppResolver.resolve(this, Slots.NAV);
         tvTileNav.setText(nav != null ? nav.label : getString(R.string.tile_nav_title));
@@ -924,6 +974,7 @@ public class MainActivity extends Activity {
         handler.postDelayed(clockTick, CLOCK_TICK_MS);
         applyScreenProportions();
         radioController.onResume();
+        vehicleController.onResume();
 
         if (activeScreen == SCREEN_SETTINGS) {
             refreshSettingsUi();
@@ -941,6 +992,7 @@ public class MainActivity extends Activity {
         super.onPause();
         handler.removeCallbacks(clockTick);
         radioController.onPause();
+        vehicleController.onPause();
         unregisterPackageReceiver();
     }
 
@@ -950,6 +1002,20 @@ public class MainActivity extends Activity {
         handler.removeCallbacksAndMessages(null);
         if (radioController != null) {
             radioController.onDestroy();
+        }
+        if (vehicleController != null) {
+            vehicleController.onDestroy();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == VehicleDataController.REQ_BT_CONNECT
+                && grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED
+                && vehicleController != null) {
+            vehicleController.onBluetoothPermissionGranted();
         }
     }
 

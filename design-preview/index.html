@@ -1756,6 +1756,111 @@
     background: #2E343E;
     border-radius: 3px;
   }
+
+  /* Vehicle Info Screen */
+  .veh-card {
+    height: 100%;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .veh-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .veh-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin-right: auto;
+  }
+  .veh-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 17px;
+    padding: 6px 12px;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .veh-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3D8BFD;
+  }
+  .veh-gauges-row {
+    flex: 1.38;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .veh-subcard {
+    background: #0E1116;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .veh-gauge-card {
+    padding: 4px;
+    align-items: center;
+  }
+  .veh-gauge-card canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .veh-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .veh-m-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #8E8E93;
+  }
+  .veh-m-val-row {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-top: 2px;
+  }
+  .veh-m-val {
+    font-size: 24px;
+    font-weight: 300;
+    color: #fff;
+    line-height: 1.05;
+  }
+  .veh-m-unit {
+    font-size: 12px;
+    font-weight: 700;
+    color: #8E8E93;
+  }
+  .veh-m-sub {
+    font-size: 10px;
+    color: #8E8E93;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dock-quick-list { gap: 7px !important; }
 </style>
 </head>
 <body>
@@ -1766,6 +1871,7 @@
   <symbol id="ic_radio" viewBox="0 0 24 24"><path d="M3.24,6.15C2.51,6.43 2,7.17 2,8v12c0,1.1 0.89,2 2,2h16c1.11,0 2,-0.9 2,-2V8c0,-1.11 -0.89,-2 -2,-2H8.3l8.26,-3.34L15.88,1 3.24,6.15zM7,20c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3 3,1.34 3,3 -1.34,3 -3,3zM20,12h-2v-2h-2v2H4V8h16v4z"/></symbol>
   <symbol id="ic_dsp" viewBox="0 0 24 24"><path d="M3,17v2h6v-2L3,17zM3,5v2h10L13,5L3,5zM13,21v-2h8v-2h-8v-2h-2v6h2zM7,9v2L3,11v2h4v2h2L9,9L7,9zM21,13v-2L11,11v2h10zM15,9h2L17,7h4L21,5h-4L17,3h-2v6z"/></symbol>
   <symbol id="ic_torque" viewBox="0 0 24 24"><path d="M20.38,8.57l-1.23,1.85a8,8 0 0,1 -0.22,7.58H5.07A8,8 0 0,1 15.58,6.85l1.85,-1.23A10,10 0 0,0 3.35,19a2,2 0 0,0 1.72,1h13.85a2,2 0 0,0 1.74,-1 10,10 0 0,0 -0.27,-10.44zM10.59,15.41a2,2 0 0,0 2.83,0l5.66,-8.49 -8.49,5.66a2,2 0 0,0 0,2.83z"/></symbol>
+  <symbol id="ic_gauge" viewBox="0 0 24 24"><path d="M12,3C6.48,3 2,7.48 2,13c0,2.76 1.12,5.26 2.93,7.07l1.41,-1.41C4.89,17.21 4,15.21 4,13c0,-4.42 3.58,-8 8,-8s8,3.58 8,8c0,2.21 -0.89,4.21 -2.34,5.66l1.41,1.41C20.88,18.26 22,15.76 22,13C22,7.48 17.52,3 12,3zM12,11c-1.1,0 -2,0.9 -2,2s0.9,2 2,2s2,-0.9 2,-2c0,-0.22 -0.04,-0.43 -0.1,-0.63l3.17,-3.17l-1.41,-1.41l-3.17,3.17C12.43,11.04 12.22,11 12,11z"/></symbol>
   <symbol id="ic_nav" viewBox="0 0 24 24"><path d="M12,2L4.5,20.29l0.71,0.71L12,18l6.79,3 0.71,-0.71z"/></symbol>
   <symbol id="ic_apps" viewBox="0 0 24 24"><path d="M4,8h4L8,4L4,4v4zM10,20h4v-4h-4v4zM4,20h4v-4L4,16v4zM4,14h4v-4L4,10v4zM10,14h4v-4h-4v4zM16,4v4h4L20,4h-4zM10,8h4L14,4h-4v4zM16,14h4v-4h-4v4zM16,20h4v-4h-4v4z"/></symbol>
   <symbol id="ic_settings" viewBox="0 0 24 24"><path d="M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94 0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61l-2.01,-1.58zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6 3.6,1.62 3.6,3.6 -1.62,3.6 -3.6,3.6z"/></symbol>
@@ -1813,6 +1919,7 @@
     <button type="button" data-screen-btn="home" class="active">Kezdőlap</button>
     <button type="button" data-screen-btn="apps">Alkalmazások</button>
     <button type="button" data-screen-btn="radio">Rádió</button>
+    <button type="button" data-screen-btn="vehicle">Jármű adatok</button>
     <button type="button" data-screen-btn="settings">Beállítások</button>
   </div>
 
@@ -1871,6 +1978,9 @@
                 </div>
                 <div class="dock-icon-btn" data-dock="radio" title="Rádió">
                   <div class="app-glyph g-radio"><svg class="icon"><use href="#ic_radio"/></svg></div>
+                </div>
+                <div class="dock-icon-btn" data-dock="vehicle" title="Jármű adatok">
+                  <div class="app-glyph g-torque"><svg class="icon"><use href="#ic_gauge"/></svg></div>
                 </div>
                 <div class="dock-icon-btn" data-dock="nav" title="Navigáció">
                   <div class="app-glyph g-nav"><svg class="icon"><use href="#ic_nav"/></svg></div>
@@ -1931,10 +2041,10 @@
                         <div class="app-glyph g-dsp"><svg class="icon"><use href="#ic_dsp"/></svg></div>
                         <span class="compact-tile-label" id="lbl_dsp">DSP</span>
                       </div>
-                      <div class="card compact-tile" data-slot="torque">
+                      <div class="card compact-tile" data-slot="torque" id="dashVehicleTile">
                         <span class="num-badge" style="top:6px;right:6px;">9</span>
-                        <div class="app-glyph g-torque"><svg class="icon"><use href="#ic_torque"/></svg></div>
-                        <span class="compact-tile-label" id="lbl_torque">Torque</span>
+                        <div class="app-glyph g-torque"><svg class="icon"><use href="#ic_gauge"/></svg></div>
+                        <span class="compact-tile-label" id="lbl_torque">Jármű</span>
                       </div>
                       <div class="card compact-tile" data-slot="nav">
                         <span class="num-badge" style="top:6px;right:6px;">10</span>
@@ -2152,8 +2262,67 @@
                       <div class="s-row">
                         <div class="s-icon g-settings"><svg class="icon"><use href="#ic_settings"/></svg></div>
                         <span class="s-label">Verzió</span>
-                        <span class="s-value">2.1</span>
+                        <span class="s-value">2.2</span>
                       </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 4. JÁRMŰ ADATOK (CUSTOM TELEMETRY SCREEN) -->
+              <section class="view" id="viewVehicle">
+                <div class="card veh-card">
+                  <div class="veh-header">
+                    <span class="veh-title">Jármű adatok</span>
+                    <span class="veh-pill"><span class="veh-dot"></span>Demó mód (szimuláció)</span>
+                    <span class="veh-pill" data-toast="Forrás / OBD választó (Torque / Bluetooth ELM327 / Demó)">Forrás / OBD</span>
+                    <span class="veh-pill" data-toast="Indítás: Torque Pro">Torque ↗</span>
+                  </div>
+                  <div class="veh-gauges-row">
+                    <div class="veh-subcard veh-gauge-card"><canvas id="pvGaugeRpm"></canvas></div>
+                    <div class="veh-subcard veh-gauge-card"><canvas id="pvGaugeBoost"></canvas></div>
+                    <div class="veh-subcard veh-gauge-card"><canvas id="pvGaugeOil"></canvas></div>
+                  </div>
+                  <div class="veh-grid">
+                    <div class="veh-subcard">
+                      <span class="veh-m-lbl">HŰTŐVÍZ</span>
+                      <div class="veh-m-val-row"><span class="veh-m-val" id="pvCoolant" style="color:#30D158">89</span><span class="veh-m-unit">°C</span></div>
+                      <span class="veh-m-sub">Optimális</span>
+                    </div>
+                    <div class="veh-subcard">
+                      <span class="veh-m-lbl">SEBESSÉG</span>
+                      <div class="veh-m-val-row"><span class="veh-m-val" id="pvSpeed">86</span><span class="veh-m-unit">km/h</span></div>
+                      <span class="veh-m-sub">max: 116 km/h</span>
+                    </div>
+                    <div class="veh-subcard">
+                      <span class="veh-m-lbl">AKKUFESZÜLTSÉG</span>
+                      <div class="veh-m-val-row"><span class="veh-m-val" id="pvVolts" style="color:#30D158">14.3</span><span class="veh-m-unit">V</span></div>
+                      <span class="veh-m-sub">Töltés aktív (MCU)</span>
+                    </div>
+                    <div class="veh-subcard">
+                      <span class="veh-m-lbl">MOTORTERHELÉS</span>
+                      <div class="veh-m-val-row"><span class="veh-m-val" id="pvLoad">62</span><span class="veh-m-unit">%</span></div>
+                      <span class="veh-m-sub" id="pvMapSub">MAP: 215 kPa</span>
+                    </div>
+                    <div class="veh-subcard">
+                      <span class="veh-m-lbl">SZÍVÓLEVEGŐ</span>
+                      <div class="veh-m-val-row"><span class="veh-m-val" id="pvIat">36</span><span class="veh-m-unit">°C</span></div>
+                      <span class="veh-m-sub">Szívócső (IAT)</span>
+                    </div>
+                    <div class="veh-subcard">
+                      <span class="veh-m-lbl">FOJTÓSZELEP</span>
+                      <div class="veh-m-val-row"><span class="veh-m-val" id="pvThr">54</span><span class="veh-m-unit">%</span></div>
+                      <span class="veh-m-sub">Fojtószelep / Gáz</span>
+                    </div>
+                    <div class="veh-subcard">
+                      <span class="veh-m-lbl">ÜZEMANYAG</span>
+                      <div class="veh-m-val-row"><span class="veh-m-val">64</span><span class="veh-m-unit">%</span></div>
+                      <span class="veh-m-sub">Hatótáv: 540 km</span>
+                    </div>
+                    <div class="veh-subcard">
+                      <span class="veh-m-lbl">JÁRMŰ ÁLLAPOT</span>
+                      <div class="veh-m-val-row"><span class="veh-m-val" style="font-size:16px;font-weight:700;color:#30D158">Kapcsolódva</span></div>
+                      <span class="veh-m-sub">Kézifék: KI • Ajtók: Zárva</span>
                     </div>
                   </div>
                 </div>
@@ -2466,6 +2635,7 @@
       home: "viewHome",
       apps: "viewApps",
       radio: "viewRadio",
+      vehicle: "viewVehicle",
       phone: "viewPhone",
       settings: "viewSettings"
     };
@@ -2486,6 +2656,8 @@
 
     if (name === "radio") {
       requestAnimationFrame(drawRuler);
+    } else if (name === "vehicle") {
+      requestAnimationFrame(drawPreviewGauges);
     }
   }
 
@@ -2501,6 +2673,7 @@
     const key = btn.dataset.dock;
     btn.addEventListener("click", () => {
       if (key === "radio") switchScreen("radio");
+      else if (key === "vehicle") switchScreen("vehicle");
       else if (key === "settings") switchScreen("settings");
       else if (key === "carplay") showToast("Indítás: " + slotValues.carplay);
       else if (key === "nav") showToast("Indítás: " + slotValues.nav);
@@ -2511,7 +2684,7 @@
   function refreshSlots() {
     document.getElementById("dashCarplaySub").textContent = slotValues.carplay + " • csatlakoztasd a telefonod";
     document.getElementById("lbl_dsp").textContent = slotValues.dsp;
-    document.getElementById("lbl_torque").textContent = slotValues.torque;
+    document.getElementById("lbl_torque").textContent = "Jármű";
     document.getElementById("lbl_nav").textContent = slotValues.nav;
 
     settingsAppsGroup.innerHTML = "";
@@ -2925,6 +3098,97 @@
 
   // Dashboard radio widget controls
   document.getElementById("dashRadioCard").addEventListener("click", () => switchScreen("radio"));
+  const dvTile = document.getElementById("dashVehicleTile");
+  if (dvTile) {
+    dvTile.addEventListener("click", (e) => { e.stopPropagation(); switchScreen("vehicle"); });
+  }
+
+  /* ---- Vehicle Info Preview Gauges ---- */
+  function drawArcGauge(canvasId, title, val, unit, minV, maxV, bipolar, color, sub, decimals, plus, zoneType) {
+    const c = document.getElementById(canvasId);
+    if (!c) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = c.clientWidth, h = c.clientHeight;
+    if (w <= 0 || h <= 0) return;
+    c.width = w * dpr; c.height = h * dpr;
+    const ctx = c.getContext("2d");
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+
+    const startA = 150 * Math.PI / 180;
+    const sweepA = 240 * Math.PI / 180;
+    const titleSp = Math.max(18, h * 0.14);
+    const botSp = Math.max(18, h * 0.13);
+    const availH = h - titleSp - botSp;
+    const size = Math.max(60, Math.min(w - 16, availH / 0.88));
+    const stroke = Math.max(8, size * 0.09);
+    const r = (size - stroke) * 0.5;
+    const cx = w * 0.5, cy = titleSp + availH * 0.53;
+
+    ctx.lineCap = "round";
+    ctx.lineWidth = stroke;
+    ctx.strokeStyle = "#232831";
+    ctx.beginPath(); ctx.arc(cx, cy, r, startA, startA + sweepA); ctx.stroke();
+
+    if (zoneType === "rpm") {
+      ctx.lineCap = "butt"; ctx.lineWidth = stroke * 0.4; ctx.strokeStyle = "rgba(255,69,58,0.6)";
+      ctx.beginPath(); ctx.arc(cx, cy, r - stroke * 0.72, startA + sweepA * 0.75, startA + sweepA); ctx.stroke();
+    } else if (zoneType === "oil") {
+      ctx.lineCap = "butt"; ctx.lineWidth = stroke * 0.4;
+      ctx.strokeStyle = "rgba(90,200,250,0.45)";
+      ctx.beginPath(); ctx.arc(cx, cy, r - stroke * 0.72, startA, startA + sweepA * (30/110)); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,69,58,0.6)";
+      ctx.beginPath(); ctx.arc(cx, cy, r - stroke * 0.72, startA + sweepA * (80/110), startA + sweepA); ctx.stroke();
+    }
+
+    const zeroFrac = bipolar ? (0 - minV) / (maxV - minV) : 0;
+    const frac = Math.max(0, Math.min(1, (val - minV) / (maxV - minV)));
+    ctx.lineCap = "round"; ctx.lineWidth = stroke; ctx.strokeStyle = color;
+    ctx.beginPath();
+    if (bipolar) {
+      const a0 = startA + sweepA * zeroFrac;
+      const a1 = startA + sweepA * frac;
+      ctx.arc(cx, cy, r, Math.min(a0, a1), Math.max(a0, a1));
+    } else {
+      ctx.arc(cx, cy, r, startA, startA + Math.max(0.02, sweepA * frac));
+    }
+    ctx.stroke();
+
+    if (bipolar) {
+      const za = startA + sweepA * zeroFrac;
+      ctx.lineWidth = 2.5; ctx.strokeStyle = "rgba(255,255,255,0.9)";
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(za) * (r - stroke * 0.8), cy + Math.sin(za) * (r - stroke * 0.8));
+      ctx.lineTo(cx + Math.cos(za) * (r + stroke * 0.56), cy + Math.sin(za) * (r + stroke * 0.56));
+      ctx.stroke();
+    }
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#8E8E93";
+    ctx.font = "700 " + Math.max(10, Math.round(h * 0.068)) + "px -apple-system,Segoe UI,sans-serif";
+    ctx.fillText(title, cx, titleSp * 0.75);
+
+    const numTxt = decimals > 0 ? ((plus && val > 0 ? "+" : "") + val.toFixed(decimals)) : String(Math.round(val));
+    const vs = Math.max(22, size * (numTxt.length >= 5 ? 0.23 : 0.27));
+    ctx.fillStyle = "#fff";
+    ctx.font = "300 " + vs + "px -apple-system,Segoe UI,sans-serif";
+    const vy = cy + vs * 0.28;
+    ctx.fillText(numTxt, cx, vy);
+
+    ctx.fillStyle = color;
+    ctx.font = "700 " + Math.max(10, size * 0.095) + "px -apple-system,Segoe UI,sans-serif";
+    ctx.fillText(unit, cx, vy + Math.max(14, size * 0.14));
+
+    ctx.fillStyle = "#8E8E93";
+    ctx.font = "400 " + Math.max(10, Math.round(h * 0.064)) + "px -apple-system,Segoe UI,sans-serif";
+    ctx.fillText(sub, cx, h - Math.max(4, botSp * 0.28));
+  }
+
+  function drawPreviewGauges() {
+    drawArcGauge("pvGaugeRpm", "FORDULATSZÁM", 3180, "RPM", 0, 6000, false, "#3D8BFD", "csúcs: 4120 rpm", 0, false, "rpm");
+    drawArcGauge("pvGaugeBoost", "TURBÓNYOMÁS", 1.14, "bar", -0.8, 2.0, true, "#30D158", "csúcs: +1.35 bar", 2, true, "boost");
+    drawArcGauge("pvGaugeOil", "OLAJHŐFOK", 93, "°C", 40, 150, false, "#30D158", "Üzemi hőfok • Torque", 0, false, "oil");
+  }
   document.getElementById("wRadioPrev").addEventListener("click", (e) => { e.stopPropagation(); stepPreset(-1); });
   document.getElementById("wRadioNext").addEventListener("click", (e) => { e.stopPropagation(); stepPreset(1); });
   document.getElementById("wRadioPlay").addEventListener("click", (e) => {
