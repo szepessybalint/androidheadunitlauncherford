@@ -91,7 +91,9 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
     private float peakRpm = Float.NaN;
     private float peakSpeedKmh = Float.NaN;
 
-    // Demo mode state
+    private boolean permPromptShownOnce = false;
+    private volatile boolean ecuAwake = false;
+    private volatile String transportLabel = "";
     private long demoStartMs = 0L;
 
     // Bound UI views
@@ -200,6 +202,8 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                 if (!Float.isNaN(r.throttlePct)) obdThrottle = r.throttlePct;
                 if (!Float.isNaN(r.fuelPct)) obdFuel = r.fuelPct;
                 if (r.adapterName != null && !r.adapterName.isEmpty()) adapterName = r.adapterName;
+                if (r.transportLabel != null) transportLabel = r.transportLabel;
+                ecuAwake = r.ecuAwake;
                 sampleHz = r.sampleHz;
                 oilSourceLabel = r.oilSourceLabel != null ? r.oilSourceLabel : "";
                 hasPhysicalOil = r.hasPhysicalOilSensor;
@@ -251,6 +255,27 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
         if (gaugeOil != null) {
             gaugeOil.configure("OLAJHŐFOK", "°C", 40f, 150f, false, 0,
                     ArcGaugeView.STYLE_OIL, 120f, false);
+        }
+
+        View pillStatus = root.findViewById(R.id.pill_vehicle_status);
+        if (pillStatus != null) {
+            pillStatus.setOnClickListener(v -> {
+                if (!Prefs.VEH_SOURCE_OBD.equals(Prefs.getVehicleSource(activity))) {
+                    showSourceDialog();
+                    return;
+                }
+                String[] missing = ObdDiscovery.getMissingPermissions(activity);
+                if (missing.length > 0) {
+                    activity.requestPermissions(missing, REQ_BT_CONNECT);
+                    return;
+                }
+                if (!elmConnected) {
+                    elmClient.triggerReconnect(true);
+                    Toast.makeText(activity, "OBD|| / YMOBD aktív keresés indítva…", Toast.LENGTH_SHORT).show();
+                } else {
+                    showDiagnosticsDialog();
+                }
+            });
         }
 
         View btnSource = root.findViewById(R.id.btn_vehicle_source);
@@ -316,6 +341,13 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
             demoStartMs = SystemClock.elapsedRealtime();
             lastUiTickMs = SystemClock.uptimeMillis();
             startTicker();
+            if (!permPromptShownOnce && Prefs.VEH_SOURCE_OBD.equals(Prefs.getVehicleSource(activity))) {
+                String[] missing = ObdDiscovery.getMissingPermissions(activity);
+                if (missing.length > 0) {
+                    permPromptShownOnce = true;
+                    activity.requestPermissions(missing, REQ_BT_CONNECT);
+                }
+            }
             ensureClientRunningIfNeeded();
             renderUi(false);
         } else {
@@ -360,7 +392,8 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
     public void onBluetoothPermissionGranted() {
         if (isResumed) {
             ensureClientRunningIfNeeded();
-            showBtDevicePicker();
+            elmClient.triggerReconnect(true);
+            renderUi(false);
         }
     }
 
@@ -478,12 +511,17 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
             dotRes = R.drawable.v2_dot_blue;
             statusText = activity.getString(R.string.veh_status_demo);
         } else if (elmConnected) {
-            dotRes = R.drawable.v2_dot_green;
             String name = adapterName.isEmpty() ? "OBD2" : adapterName;
-            if (sampleHz >= 1.0f) {
-                statusText = String.format(Locale.US, "%s • %.0f Hz", name, sampleHz);
+            if (!ecuAwake) {
+                dotRes = R.drawable.v2_dot_amber;
+                statusText = name + " • Gyújtásra vár";
             } else {
-                statusText = name + " • aktív";
+                dotRes = R.drawable.v2_dot_green;
+                if (sampleHz >= 1.0f) {
+                    statusText = String.format(Locale.US, "%s • %.0f Hz", name, sampleHz);
+                } else {
+                    statusText = name + (transportLabel.isEmpty() ? " • aktív" : " • " + transportLabel);
+                }
             }
         } else if (!Float.isNaN(mcuVolts) || canFresh) {
             dotRes = R.drawable.v2_dot_amber;
@@ -597,17 +635,17 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
         String cur = Prefs.getVehicleSource(activity);
         String oilMode = Prefs.getOilMode(activity);
         String btName = Prefs.getObdBtName(activity);
-        String btLabel = btName.isEmpty() ? "Automatikus (YMOBD/OBD)" : btName;
+        String btLabel = btName.isEmpty() ? "Automatikus (OBD|| / YMOBD)" : btName;
 
         String[] items = {
-                (Prefs.VEH_SOURCE_OBD.equals(cur) ? "✓ " : "   ") + "Közvetlen Bluetooth OBD2 (YMOBD B02-V)",
+                (Prefs.VEH_SOURCE_OBD.equals(cur) ? "✓ " : "   ") + "Közvetlen OBD2 (Classic + BLE)",
                 (Prefs.VEH_SOURCE_DEMO.equals(cur) ? "✓ " : "   ") + "Demó mód (élő szimuláció)",
-                "Bluetooth adapter: " + btLabel,
+                "OBD2 adapter keresése / választása: " + btLabel,
                 "Olajhőfok mód: " + (Prefs.OIL_MODE_AUTO.equals(oilMode)
                         ? "Auto (Szenzor / CHT / Modell)" : "Csak fizikai szenzor"),
                 "Egyedi Ford Mode 22 olaj PID…",
                 "PID Diagnosztika & Sebesség",
-                "Külső diagnosztikai app megnyitása ↗",
+                "Fejegység Bluetooth beállítások",
                 "Csúcsértékek nullázása"
         };
 
@@ -618,8 +656,9 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                         case 0:
                             Prefs.setVehicleSource(activity, Prefs.VEH_SOURCE_OBD);
                             clearObdValues();
-                            if (!Elm327Client.hasBtConnectPermission(activity) && Build.VERSION.SDK_INT >= 31) {
-                                activity.requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, REQ_BT_CONNECT);
+                            String[] missing = ObdDiscovery.getMissingPermissions(activity);
+                            if (missing.length > 0) {
+                                activity.requestPermissions(missing, REQ_BT_CONNECT);
                             } else {
                                 elmClient.stop();
                                 elmClient.start();
@@ -637,7 +676,7 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                             renderUi(false);
                             break;
                         case 2:
-                            showBtDevicePicker();
+                            showBtDevicePicker(false);
                             break;
                         case 3:
                             String nextMode = Prefs.OIL_MODE_AUTO.equals(oilMode)
@@ -658,9 +697,7 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                             showDiagnosticsDialog();
                             break;
                         case 6:
-                            elmClient.stop();
-                            elmConnected = false;
-                            AppResolver.launchSlotOrPick(activity, Slots.TORQUE, null);
+                            openHeadUnitBtSettings();
                             break;
                         case 7:
                             peakBoostBar = Float.NaN;
@@ -712,61 +749,128 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                 .show();
     }
 
-    private void showBtDevicePicker() {
-        if (!Elm327Client.hasBtConnectPermission(activity) && Build.VERSION.SDK_INT >= 31) {
-            activity.requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, REQ_BT_CONNECT);
+    private void showBtDevicePicker(boolean doActiveScan) {
+        String[] missing = ObdDiscovery.getMissingPermissions(activity);
+        if (missing.length > 0) {
+            activity.requestPermissions(missing, REQ_BT_CONNECT);
             return;
         }
-        BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+        BluetoothAdapter adapter = ObdDiscovery.getAdapter(activity);
         if (adapter == null || !adapter.isEnabled()) {
-            Toast.makeText(activity, "Kapcsold be a Bluetooth-t a fejegységen!", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        Set<BluetoothDevice> bonded;
-        try {
-            bonded = adapter.getBondedDevices();
-        } catch (SecurityException e) {
-            Toast.makeText(activity, "Bluetooth jogosultság szükséges.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, "Bluetooth bekapcsolása…", Toast.LENGTH_SHORT).show();
+            new Thread(() -> {
+                ObdDiscovery.ensureBluetoothEnabled(activity, 5000L);
+                mainHandler.post(() -> showBtDevicePicker(doActiveScan));
+            }, "bt-enable").start();
             return;
         }
 
+        if (doActiveScan) {
+            Toast.makeText(activity, "OBD|| / YMOBD keresése (Classic + BLE)…", Toast.LENGTH_LONG).show();
+            new Thread(() -> {
+                List<ObdDiscovery.Candidate> found = ObdDiscovery.collectCandidates(activity, true);
+                mainHandler.post(() -> presentCandidateDialog(found));
+            }, "obd-live-scan").start();
+            return;
+        }
+
+        List<ObdDiscovery.Candidate> paired = ObdDiscovery.collectCandidates(activity, false);
+        presentCandidateDialog(paired);
+    }
+
+    private void presentCandidateDialog(List<ObdDiscovery.Candidate> candidates) {
         List<String> labels = new ArrayList<>();
         List<String> addrs = new ArrayList<>();
         List<String> names = new ArrayList<>();
-        labels.add("Automatikus (YMOBD / B02 / OBD)");
+
+        labels.add("Automatikus (OBD|| / YMOBD / QF-BT / BLE)");
         addrs.add("");
         names.add("");
 
-        if (bonded != null) {
-            for (BluetoothDevice dev : bonded) {
-                String n;
-                try {
-                    n = dev.getName();
-                } catch (SecurityException e) {
-                    n = null;
-                }
-                if (n == null || n.trim().isEmpty()) n = dev.getAddress();
-                labels.add(n + " (" + dev.getAddress() + ")");
-                addrs.add(dev.getAddress());
-                names.add(n);
-            }
+        for (ObdDiscovery.Candidate c : candidates) {
+            labels.add(c.name + " [" + c.sourceTag + "]  •  " + c.address);
+            addrs.add(c.address);
+            names.add(c.name);
         }
 
+        labels.add("🔍 Élő keresés indítása (Classic + BLE)");
+        addrs.add("__SCAN__");
+        names.add("");
+
+        labels.add("⌨️ MAC cím kézi megadása…");
+        addrs.add("__MANUAL__");
+        names.add("");
+
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Bluetooth OBD2 adapter választása")
+                .setTitle("OBD2 adapter (Párosítva ≠ Connected!)")
                 .setItems(labels.toArray(new String[0]), (d, which) -> {
-                    Prefs.setObdBtAddress(activity, addrs.get(which));
-                    Prefs.setObdBtName(activity, names.get(which));
-                    elmClient.stop();
-                    elmConnected = false;
-                    if (Prefs.VEH_SOURCE_OBD.equals(Prefs.getVehicleSource(activity))) {
-                        elmClient.start();
+                    String addr = addrs.get(which);
+                    if ("__SCAN__".equals(addr)) {
+                        showBtDevicePicker(true);
+                        return;
                     }
-                    Toast.makeText(activity, "Mentve: " + (names.get(which).isEmpty() ? "Automatikus" : names.get(which)),
+                    if ("__MANUAL__".equals(addr)) {
+                        showManualMacDialog();
+                        return;
+                    }
+                    Prefs.setObdBtAddress(activity, addr);
+                    Prefs.setObdBtName(activity, names.get(which));
+                    Prefs.setObdTransportChannel(activity, -1);
+                    Prefs.setVehicleSource(activity, Prefs.VEH_SOURCE_OBD);
+                    elmClient.triggerReconnect(addr.isEmpty());
+                    Toast.makeText(activity, "Kapcsolódás: "
+                            + (names.get(which).isEmpty() ? "Automatikus" : names.get(which)),
                             Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    private void showManualMacDialog() {
+        EditText input = new EditText(activity);
+        input.setText(Prefs.getObdBtAddress(activity));
+        input.setHint("AA:BB:CC:DD:EE:FF");
+        input.setTextColor(activity.getColor(R.color.v2_text));
+        input.setHintTextColor(activity.getColor(R.color.v2_text_sec));
+        input.setSingleLine(true);
+        int pad = Math.round(activity.getResources().getDisplayMetrics().density * 16);
+        input.setPadding(pad, pad, pad, pad);
+
+        new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("OBD2 adapter MAC cím")
+                .setMessage("Add meg az OBD|| adapter Bluetooth MAC címét (pl. 00:1D:A5:68:98:8B). Ezt a fejegység BT menüjében láthatod.")
+                .setView(input)
+                .setPositiveButton(R.string.btn_save, (d, w) -> {
+                    String norm = ObdDiscovery.normalizeMac(input.getText().toString());
+                    if (norm == null) {
+                        Toast.makeText(activity, "Érvénytelen MAC cím!", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    Prefs.setObdBtAddress(activity, norm);
+                    Prefs.setObdBtName(activity, "OBD||");
+                    Prefs.setObdTransportChannel(activity, -1);
+                    Prefs.setVehicleSource(activity, Prefs.VEH_SOURCE_OBD);
+                    elmClient.triggerReconnect(false);
+                    Toast.makeText(activity, "Mentve: " + norm, Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void openHeadUnitBtSettings() {
+        Toast.makeText(activity, "Tipp: OBD adaptereknél normális, hogy nincs 'Connected' – elég párosítani!", Toast.LENGTH_LONG).show();
+        try {
+            Intent qfBt = activity.getPackageManager().getLaunchIntentForPackage("com.qf.bluetooth");
+            if (qfBt != null) {
+                activity.startActivity(qfBt);
+                return;
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            activity.startActivity(new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
+        } catch (Throwable ignored) {
+        }
     }
 
     private void clearObdValues() {

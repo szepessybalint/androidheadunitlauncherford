@@ -33,6 +33,7 @@ public final class Prefs {
     private static final String KEY_VEH_SOURCE = "veh_source";
     private static final String KEY_OBD_BT_ADDR = "obd_bt_addr";
     private static final String KEY_OBD_BT_NAME = "obd_bt_name";
+    private static final String KEY_OBD_CHANNEL = "obd_bt_channel";
     private static final String KEY_OIL_MODE = "oil_mode";
     private static final String KEY_CUSTOM_OIL_PID = "custom_oil_pid";
 
@@ -208,7 +209,13 @@ public final class Prefs {
     }
 
     public static void setObdBtAddress(Context context, String address) {
-        get(context).edit().putString(KEY_OBD_BT_ADDR, address != null ? address.trim() : "").apply();
+        String prev = getObdBtAddress(context);
+        String next = address != null ? address.trim() : "";
+        SharedPreferences.Editor ed = get(context).edit().putString(KEY_OBD_BT_ADDR, next);
+        if (!prev.equalsIgnoreCase(next)) {
+            ed.putInt(KEY_OBD_CHANNEL, -1);
+        }
+        ed.apply();
     }
 
     public static String getObdBtName(Context context) {
@@ -217,5 +224,13 @@ public final class Prefs {
 
     public static void setObdBtName(Context context, String name) {
         get(context).edit().putString(KEY_OBD_BT_NAME, name != null ? name.trim() : "").apply();
+    }
+
+    public static int getObdTransportChannel(Context context) {
+        return get(context).getInt(KEY_OBD_CHANNEL, -1);
+    }
+
+    public static void setObdTransportChannel(Context context, int channel) {
+        get(context).edit().putInt(KEY_OBD_CHANNEL, channel).apply();
     }
 }

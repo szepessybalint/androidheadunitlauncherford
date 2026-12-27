@@ -1011,11 +1011,17 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == VehicleDataController.REQ_BT_CONNECT
-                && grantResults.length > 0
-                && grantResults[0] == PackageManager.PERMISSION_GRANTED
-                && vehicleController != null) {
-            vehicleController.onBluetoothPermissionGranted();
+        if (requestCode == VehicleDataController.REQ_BT_CONNECT && vehicleController != null) {
+            boolean anyGranted = false;
+            for (int r : grantResults) {
+                if (r == PackageManager.PERMISSION_GRANTED) {
+                    anyGranted = true;
+                    break;
+                }
+            }
+            if (anyGranted) {
+                vehicleController.onBluetoothPermissionGranted();
+            }
         }
     }
 

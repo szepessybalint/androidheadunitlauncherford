@@ -148,6 +148,18 @@ public final class QfMcuBridge {
     }
 
     public void start() {
+        if (Float.isNaN(lastBatteryVolts)) {
+            String rawV = getProp("sys.qf.update_battery_power", "");
+            if (rawV != null && !rawV.trim().isEmpty()) {
+                try {
+                    float v = Integer.parseInt(rawV.trim()) / 10.0f;
+                    if (v >= 5.0f && v <= 20.0f) {
+                        lastBatteryVolts = v;
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
         if (started) {
             return;
         }

@@ -1,29 +1,27 @@
-# Mondeo SYNC Launcher v2.3 (Ossuret S6 / Ford Mondeo MK4)
+# Mondeo SYNC Launcher v2.4 (Ossuret S6 / Ford Mondeo MK4)
 
-CarPlay-ihletésű, letisztult Android kezdőképernyő (launcher) **Ossuret S6 (6/64 GB, QF001 / ROCO K706, UIS7862)** fejegységre, a saját **Ford logóddal**, **valódi hardveres Rádió integrációval**, **nagysebességű YMOBD B02-V közvetlen OBD2 műszerfallal (60 FPS gyári műszercsoport-hatás)**, **képernyőarány-beállítással**, valamint **beépített GitHub OTA frissítővel**.
+CarPlay-ihletésű, letisztult Android kezdőképernyő (launcher) **Ossuret S6 (6/64 GB, QF001 / ROCO K706, UIS7862)** fejegységre, a saját **Ford logóddal**, **valódi hardveres Rádió integrációval**, **több-protokollos `OBD||` / `YMOBD B02-V` nagysebességű OBD2 műszerfallal (Classic RFCOMM + BLE GATT)**, **képernyőarány-beállítással**, valamint **beépített GitHub OTA frissítővel**.
 
-## 1. Újdonságok a v2.3-ban
+## 1. Újdonságok a v2.4-ben (`OBD||` / `OBDII` kapcsolódási javítás)
 
-- **Dedicated YMOBD B02-V nagysebességű közvetlen OBD2 motor** (Torque AIDL nélkül!):
-  - **0 ms alvás / blokkoló Bluetooth RFCOMM olvasás** watchdog időzítéssel.
-  - **Automatikus CAN 11/500 zárolás (`ATSP6`)**, közvetlen **Ford PCM `7E0 → 7E8` címzés** (`ATSH7E0` + `ATCRA7E8`).
-  - **Automatikus gyorsítás-kalibrálás:** `ATAT2`, legkisebb stabil `ATST` (`0C / 12 / 19`), `1`-es válaszdarab-szuffix (`010C1`) és **single-CAN-frame multi-PID batching** (`010C0B` = RPM+Boost egyetlen CAN keretben, `010D04<pedál>` = Sebesség+Terhelés+Gázpedál egyetlen keretben!).
-  - **Háttérben élő kapcsolat (keepalive):** más képernyőkre váltva is életben tartja az adaptert (1.2 s), így visszatérve **0 ms** alatt újra teljes sebességgel streamel!
-- **Ford Mondeo MK4 mély olajhőmérséklet / CHT szkenner + dinamikus motorhő modell:**
-  - Automatikusan végigpróbálja a valódi Ford `7E0` Mode 22 PID-eket: **`2203F3`**, **`221310`**, **`221313`**, **`22F45C`**, **`015C`**, **`220050`**, **`221154`**, hengerfej-hőmérséklet **`220334`** / **`22051D`**, plusz támogat egyedi 6 karakteres Mode 22 PID-et is.
-  - Ha a Mondeo MK4 motorvezérlődön (`SID206` / `DCM3.5` TDCi) fizikailag nincs olajhőfok-szenzor, automatikusan átvált egy **dinamikus motorhő modellre** (vízhő + fordulat + terhelés + turbónyomás alapú tehetetlenségi számítás), vagy kikapcsolható a *Csak fizikai szenzor* opcióval!
-- **60 FPS gyári műszercsoport hatás (`ArcGaugeView`):**
-  - Kritikusan csillapított **rugó-csillapító (spring-damper)** animáció a köríveken, apró osztásjelekkel és fehér vezetőpöttyel.
-  - **Stabilizált táblázatos számjegyek (`tnum`)** ~14 Hz-es emberi szemnek kellemes frissítéssel és `RPM` kerekítéssel, hogy alapjáraton se ugráljanak a számok.
-  - Élő **`Hz` és adapter kijelzés** a fejlécben (pl. `YMOBD B02-V • 26 Hz`).
-- **Beépített `PID Diagnosztika & Sebesség` ablak:** kiírja az adapter firmware-ét (`ATI`), protokollt, aktív gyorsításokat, valós `Hz` / `ms` értéket és az összes olajhő PID nyers HEX válaszát!
+- **Miért nem írja ki az adapter, hogy „Connected”?**
+  Az OBD2 adaptereknél (`OBD||`, `OBDII`, `YMOBD B02-V`) teljesen normális, hogy a rendszer Bluetooth menüjében csak **„Párosítva”** (nem pedig *„Csatlakozva”*) jelenik meg — nincs hang/telefon profiljuk, az adatkapcsolatot magának az alkalmazásnak kell megnyitnia.
+- **4-forrásos automatikus `OBD||` / `YMOBD B02-V` felismerés (`ObdDiscovery`):**
+  1. Mentett MAC cím (`adapter.getRemoteDevice`).
+  2. **Ossuret S6 / QF001 gyári Bluetooth prop** (`persist.sys.qf.bt.obd.devices` / `sys.qf.bt.obd.devices`) — megtalálja a gyári `com.qf.bluetooth` alkalmazásban párosított adaptert is!
+  3. Android párosított lista (helyesen felismeri a **`OBD||`**, **`OBDII`**, **`OBD-II`**, **`YMOBD`**, **`B02`** neveket és a névtelen/nem-hang eszközöket is).
+  4. **Élő Classic + BLE keresés** (`OBD beállítás → OBD2 adapter keresése → Élő keresés indítása`) + kézi MAC cím megadás.
+- **5-csatornás szállítás (`ObdTransport`):**
+  Automatikusan végigpróbálja és megjegyzi a működő csatornát: **Secure SPP → Insecure SPP → Raw RFCOMM 1 → Raw RFCOMM 2 → BLE GATT UART (`18F0` / `FFE0` / `FFF0`)**.
+- **Automatikus Bluetooth jogosultságkérés** a *Jármű adatok* képernyő megnyitásakor (Android 12/13 `BLUETOOTH_CONNECT` + `BLUETOOTH_SCAN`).
+- **Gyújtás-nélküli / ACC tűrés:** ha az adapter már áram alatt van, de a motorvezérlő még alszik, nem bontja le a kapcsolatot, hanem *„Gyújtásra vár”* állapotban mutatja a feszültséget (`ATRV`), és gyújtásra azonnal indul a nagysebességű mérés.
+- **60 FPS gyári műszercsoport + Ford Mondeo MK4 Mode 22 olajhő/CHT szkenner + motorhő modell** (minden v2.3 sebességoptimalizálással).
 
-## 2. Frissítés v2.3-re
+## 2. Frissítés v2.4-re
 
-- Ha már telepítve van a **v2.0 / v2.1 / v2.2**, nyisd meg a fejegységen (Wi-Fi / hotspot mellett):
+- **Belső frissítővel (ajánlott):** a fejegységen (Wi-Fi / hotspot mellett):
   **Beállítások → Frissítés → Frissítés keresése → Letöltés és telepítés**!
-- Új telepítéshez töltsd le a `MondeoSyncLauncher-v2.3.apk` fájlt a GitHub Releases oldaláról:
-  `https://github.com/szepessybalint/androidheadunitlauncherford/releases/latest`
+- Új telepítéshez: `https://github.com/szepessybalint/androidheadunitlauncherford/releases/latest`
 
-> **Tipp:** Ha meg szeretnéd nézni, hogy a te Mondeo MK4 motorod melyik Mode 22 olajhő PID-re válaszol, nyomd meg a **Jármű adatok → Diagnosztika** gombot csatlakozás után!
+> **Tipp (Ossuret S6 / QF001):** ha a `Diagnosztika` ablakban azt látod, hogy a Bluetooth csatorna kinyílt, de az adapter *néma*, kapcsold ki ideiglenesen a telefonodon a vezeték nélküli Android Auto-t/CarPlay-t (a QF001 külső BT modulja megosztozik a telefon és az OBD között), vagy húzd ki és dugd vissza az `OBD||` adaptert.
 > **Fontos:** Minden későbbi APK-t ugyanazzal a helyi `app/release.jks` kulccsal kell aláírni (ez nincs feltöltve a nyilvános repóra!).

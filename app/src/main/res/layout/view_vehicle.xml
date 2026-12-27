@@ -28,10 +28,13 @@
 
         <!-- Status pill -->
         <LinearLayout
+            android:id="@+id/pill_vehicle_status"
             android:layout_width="wrap_content"
             android:layout_height="32dp"
             android:layout_marginRight="8dp"
             android:background="@drawable/v2_segmented_bg"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingLeft="10dp"
