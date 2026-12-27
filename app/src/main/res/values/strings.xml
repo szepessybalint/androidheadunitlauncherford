@@ -30,8 +30,8 @@
     <string name="vehicle_title">Jármű adatok</string>
     <string name="veh_status_waiting">OBD várakozás…</string>
     <string name="veh_status_demo">Demó mód (szimuláció)</string>
-    <string name="veh_btn_source">Forrás / OBD</string>
-    <string name="veh_btn_torque">Torque</string>
+    <string name="veh_btn_source">OBD beállítás</string>
+    <string name="veh_btn_torque">Diagnosztika</string>
     <string name="veh_lbl_coolant">HŰTŐVÍZ</string>
     <string name="veh_lbl_speed">SEBESSÉG</string>
     <string name="veh_lbl_volts">AKKUFESZÜLTSÉG</string>

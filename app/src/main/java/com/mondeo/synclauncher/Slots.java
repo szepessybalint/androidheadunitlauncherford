@@ -51,10 +51,13 @@ public final class Slots {
                     TORQUE,
                     R.string.tile_torque_title,
                     new String[]{
+                            "com.ovz.carscanner",
+                            "com.forscan.lite",
+                            "com.ymiot.obd",
                             "org.prowl.torque",
                             "org.prowl.torquefree"
                     },
-                    new String[]{"torque", "car scanner", "obd"},
+                    new String[]{"ymobd", "forscan", "car scanner", "torque", "obd"},
                     new String[]{}
             ),
             new SlotDef(

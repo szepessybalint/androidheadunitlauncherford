@@ -1845,6 +1845,7 @@
   .veh-m-val {
     font-size: 24px;
     font-weight: 300;
+    font-variant-numeric: tabular-nums;
     color: #fff;
     line-height: 1.05;
   }
@@ -2262,7 +2263,7 @@
                       <div class="s-row">
                         <div class="s-icon g-settings"><svg class="icon"><use href="#ic_settings"/></svg></div>
                         <span class="s-label">Verzió</span>
-                        <span class="s-value">2.2</span>
+                        <span class="s-value">2.3</span>
                       </div>
                     </div>
                   </div>
@@ -2274,9 +2275,9 @@
                 <div class="card veh-card">
                   <div class="veh-header">
                     <span class="veh-title">Jármű adatok</span>
-                    <span class="veh-pill"><span class="veh-dot"></span>Demó mód (szimuláció)</span>
-                    <span class="veh-pill" data-toast="Forrás / OBD választó (Torque / Bluetooth ELM327 / Demó)">Forrás / OBD</span>
-                    <span class="veh-pill" data-toast="Indítás: Torque Pro">Torque ↗</span>
+                    <span class="veh-pill"><span class="veh-dot" style="background:#30D158"></span>YMOBD B02-V • 26 Hz</span>
+                    <span class="veh-pill" data-toast="OBD beállítás (YMOBD B02-V / Olajhő mód / Demó)">OBD beállítás</span>
+                    <span class="veh-pill" data-toast="PID Diagnosztika &amp; Sebesség">Diagnosztika</span>
                   </div>
                   <div class="veh-gauges-row">
                     <div class="veh-subcard veh-gauge-card"><canvas id="pvGaugeRpm"></canvas></div>
@@ -3187,7 +3188,7 @@
   function drawPreviewGauges() {
     drawArcGauge("pvGaugeRpm", "FORDULATSZÁM", 3180, "RPM", 0, 6000, false, "#3D8BFD", "csúcs: 4120 rpm", 0, false, "rpm");
     drawArcGauge("pvGaugeBoost", "TURBÓNYOMÁS", 1.14, "bar", -0.8, 2.0, true, "#30D158", "csúcs: +1.35 bar", 2, true, "boost");
-    drawArcGauge("pvGaugeOil", "OLAJHŐFOK", 93, "°C", 40, 150, false, "#30D158", "Üzemi hőfok • Torque", 0, false, "oil");
+    drawArcGauge("pvGaugeOil", "OLAJHŐFOK", 93, "°C", 40, 150, false, "#30D158", "Üzemi • OBD (2203F3)", 0, false, "oil");
   }
   document.getElementById("wRadioPrev").addEventListener("click", (e) => { e.stopPropagation(); stepPreset(-1); });
   document.getElementById("wRadioNext").addEventListener("click", (e) => { e.stopPropagation(); stepPreset(1); });

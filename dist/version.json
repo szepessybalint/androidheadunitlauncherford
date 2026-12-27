@@ -1,6 +1,6 @@
 {
-  "versionCode": 4,
-  "versionName": "2.2",
-  "apkUrl": "https://github.com/szepessybalint/androidheadunitlauncherford/releases/download/v2.2/MondeoSyncLauncher-v2.2.apk",
-  "notes": "Új Jármű adatok képernyő (Fordulatszám, Turbónyomás csúcsértékkel, Olajhőmérséklet, Hűtővíz, Sebesség, Akkufeszültség, Motorterhelés, IAT, Fojtószelep, Üzemanyag/Hatótáv, Kézifék/Ajtók). Torque Pro AIDL + közvetlen Bluetooth ELM327 + QF001 MCU/CAN + Demó mód."
+  "versionCode": 5,
+  "versionName": "2.3",
+  "apkUrl": "https://github.com/szepessybalint/androidheadunitlauncherford/releases/download/v2.3/MondeoSyncLauncher-v2.3.apk",
+  "notes": "Nagysebességű YMOBD B02-V közvetlen Bluetooth OBD2 motor (Torque AIDL nélkül, ATSP6/ATSH7E0/ATAT2/ATST + multi-PID batching), Ford Mondeo MK4 Mode 22 olajhő/CHT auto-szkenner + motorhő modell, PID diagnosztika ablak és 60 FPS gyári műszercsoport-hatás."
 }

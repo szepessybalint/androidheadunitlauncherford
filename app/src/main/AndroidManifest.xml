@@ -17,12 +17,7 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
-        <package android:name="org.prowl.torque" />
-        <package android:name="org.prowl.torquefree" />
         <package android:name="com.qf.vehicle" />
-        <intent>
-            <action android:name="org.prowl.torque.remote.ITorqueService" />
-        </intent>
     </queries>
 
     <application

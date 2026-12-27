@@ -25,13 +25,16 @@ public final class Prefs {
 
     private static final String KEY_UPDATE_URL = "update_url";
 
-    public static final String VEH_SOURCE_AUTO = "auto";
-    public static final String VEH_SOURCE_TORQUE = "torque";
-    public static final String VEH_SOURCE_ELM = "elm";
+    public static final String VEH_SOURCE_OBD = "obd";
     public static final String VEH_SOURCE_DEMO = "demo";
+    public static final String OIL_MODE_AUTO = "auto";
+    public static final String OIL_MODE_SENSOR_ONLY = "sensor";
+
     private static final String KEY_VEH_SOURCE = "veh_source";
     private static final String KEY_OBD_BT_ADDR = "obd_bt_addr";
     private static final String KEY_OBD_BT_NAME = "obd_bt_name";
+    private static final String KEY_OIL_MODE = "oil_mode";
+    private static final String KEY_CUSTOM_OIL_PID = "custom_oil_pid";
 
     private Prefs() {
     }
@@ -168,11 +171,36 @@ public final class Prefs {
     }
 
     public static String getVehicleSource(Context context) {
-        return get(context).getString(KEY_VEH_SOURCE, VEH_SOURCE_AUTO);
+        String s = get(context).getString(KEY_VEH_SOURCE, VEH_SOURCE_OBD);
+        if (VEH_SOURCE_DEMO.equals(s)) {
+            return VEH_SOURCE_DEMO;
+        }
+        // Migrate legacy "auto", "torque", "elm" values to fast direct "obd"
+        return VEH_SOURCE_OBD;
     }
 
     public static void setVehicleSource(Context context, String source) {
-        get(context).edit().putString(KEY_VEH_SOURCE, source != null ? source : VEH_SOURCE_AUTO).apply();
+        String val = VEH_SOURCE_DEMO.equals(source) ? VEH_SOURCE_DEMO : VEH_SOURCE_OBD;
+        get(context).edit().putString(KEY_VEH_SOURCE, val).apply();
+    }
+
+    public static String getOilMode(Context context) {
+        String m = get(context).getString(KEY_OIL_MODE, OIL_MODE_AUTO);
+        return OIL_MODE_SENSOR_ONLY.equals(m) ? OIL_MODE_SENSOR_ONLY : OIL_MODE_AUTO;
+    }
+
+    public static void setOilMode(Context context, String mode) {
+        String val = OIL_MODE_SENSOR_ONLY.equals(mode) ? OIL_MODE_SENSOR_ONLY : OIL_MODE_AUTO;
+        get(context).edit().putString(KEY_OIL_MODE, val).apply();
+    }
+
+    public static String getCustomOilPid(Context context) {
+        return get(context).getString(KEY_CUSTOM_OIL_PID, "").trim().toUpperCase();
+    }
+
+    public static void setCustomOilPid(Context context, String pid) {
+        String cleaned = pid == null ? "" : pid.replaceAll("[^0-9A-Fa-f]", "").toUpperCase();
+        get(context).edit().putString(KEY_CUSTOM_OIL_PID, cleaned).apply();
     }
 
     public static String getObdBtAddress(Context context) {
