@@ -42,6 +42,7 @@ public final class ObdTransport {
     private static final UUID CCCD_UUID = UUID.fromString("00002902-0000-1000-8000-00805F9B34FB");
 
     private static final long CONNECT_TIMEOUT_MS = 7000L;
+    private static final long FAST_SINGLE_CONNECT_TIMEOUT_MS = 4500L;
     private static final long CHANNEL_SETTLE_MS = 400L;
 
     public interface Link {
@@ -501,17 +502,28 @@ public final class ObdTransport {
 
     @SuppressLint("MissingPermission")
     public static OpenResult openVerified(Context context, ObdDiscovery.Candidate candidate, int preferredChannel) {
+        return openVerified(context, candidate, preferredChannel, false);
+    }
+
+    @SuppressLint("MissingPermission")
+    public static OpenResult openVerified(Context context, ObdDiscovery.Candidate candidate,
+                                          int preferredChannel, boolean fastSingleChannelOnly) {
         BluetoothDevice device = candidate.device;
         BluetoothAdapter adapter = ObdDiscovery.getAdapter(context);
 
         List<Integer> order = new ArrayList<>();
-        if (preferredChannel >= 0 && preferredChannel <= 4) {
+        if (fastSingleChannelOnly && preferredChannel >= 0 && preferredChannel <= 4) {
             order.add(preferredChannel);
+        } else {
+            if (preferredChannel >= 0 && preferredChannel <= 4) {
+                order.add(preferredChannel);
+            }
+            int[] defaults = candidate.isBleHint ? new int[]{4, 0, 1, 2, 3} : new int[]{0, 1, 2, 3, 4};
+            for (int ch : defaults) {
+                if (!order.contains(ch)) order.add(ch);
+            }
         }
-        int[] defaults = candidate.isBleHint ? new int[]{4, 0, 1, 2, 3} : new int[]{0, 1, 2, 3, 4};
-        for (int ch : defaults) {
-            if (!order.contains(ch)) order.add(ch);
-        }
+        long connectTimeout = fastSingleChannelOnly ? FAST_SINGLE_CONNECT_TIMEOUT_MS : CONNECT_TIMEOUT_MS;
 
         boolean anyAccepted = false;
         StringBuilder log = new StringBuilder();
@@ -531,10 +543,10 @@ public final class ObdTransport {
             String chName = channelName(ch);
             try {
                 if (ch == 4) {
-                    link = BleGattLink.connect(context, device, CONNECT_TIMEOUT_MS);
+                    link = BleGattLink.connect(context, device, connectTimeout);
                 } else {
                     BluetoothSocket sock = createClassicSocket(device, ch);
-                    if (sock != null && connectSocketWithTimeout(sock, CONNECT_TIMEOUT_MS)) {
+                    if (sock != null && connectSocketWithTimeout(sock, connectTimeout)) {
                         link = new ClassicLink(sock, chName, ch);
                     }
                 }

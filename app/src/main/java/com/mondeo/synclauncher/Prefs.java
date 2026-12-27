@@ -34,6 +34,7 @@ public final class Prefs {
     private static final String KEY_OBD_BT_ADDR = "obd_bt_addr";
     private static final String KEY_OBD_BT_NAME = "obd_bt_name";
     private static final String KEY_OBD_CHANNEL = "obd_bt_channel";
+    private static final String KEY_OBD_MAC_LOCKED = "obd_mac_locked";
     private static final String KEY_OIL_MODE = "oil_mode";
     private static final String KEY_CUSTOM_OIL_PID = "custom_oil_pid";
 
@@ -232,5 +233,13 @@ public final class Prefs {
 
     public static void setObdTransportChannel(Context context, int channel) {
         get(context).edit().putInt(KEY_OBD_CHANNEL, channel).apply();
+    }
+
+    public static boolean isObdMacLocked(Context context) {
+        return get(context).getBoolean(KEY_OBD_MAC_LOCKED, false);
+    }
+
+    public static void setObdMacLocked(Context context, boolean locked) {
+        get(context).edit().putBoolean(KEY_OBD_MAC_LOCKED, locked).apply();
     }
 }

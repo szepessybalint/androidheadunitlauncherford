@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
  */
 public final class Elm327Client {
     private static final long RECONNECT_DELAY_MS = 3000L;
+    private static final long LOCKED_RECONNECT_DELAY_MS = 1500L;
     private static final long KEEPALIVE_INTERVAL_MS = 1200L;
     private static final long IGNITION_WAIT_MS = 1500L;
     private static final int MAX_SILENT_COMMANDS = 8;
@@ -166,6 +167,9 @@ public final class Elm327Client {
         sb.append("Adapter: ").append(adapterName.isEmpty() ? "—" : adapterName);
         if (!adapterMac.isEmpty()) sb.append(" (").append(adapterMac).append(')');
         sb.append('\n');
+        String savedMac = ObdDiscovery.normalizeMac(Prefs.getObdBtAddress(appContext));
+        boolean locked = Prefs.isObdMacLocked(appContext) && savedMac != null;
+        sb.append("Fix MAC zárolás: ").append(locked ? ("AKTÍV (" + savedMac + ")") : "KI (automatikus)").append('\n');
         sb.append("Kapcsolat: ").append(transportLabel.isEmpty() ? "Nincs" : transportLabel).append('\n');
         sb.append("Firmware (ATI): ").append(adapterFirmware.isEmpty() ? "—" : adapterFirmware).append('\n');
         sb.append("Protokoll: ").append(protocolName.isEmpty() ? "—" : protocolName).append('\n');
@@ -254,11 +258,14 @@ public final class Elm327Client {
                 continue;
             }
 
-            boolean allowLiveScan = forceActiveScanNext || failedRounds >= 1;
+            String lockedMac = ObdDiscovery.normalizeMac(Prefs.getObdBtAddress(appContext));
+            boolean macLocked = Prefs.isObdMacLocked(appContext) && lockedMac != null;
+
+            boolean allowLiveScan = !macLocked && (forceActiveScanNext || failedRounds >= 1);
             forceActiveScanNext = false;
 
             if (allowLiveScan) {
-                callback.onStateChanged(false, "OBD|| / YMOBD keresése…");
+                callback.onStateChanged(false, "OBD2 adapter keresése…");
             }
             List<ObdDiscovery.Candidate> candidates = ObdDiscovery.collectCandidates(appContext, allowLiveScan);
             lastCandidateCount = candidates.size();
@@ -266,8 +273,10 @@ public final class Elm327Client {
             if (candidates.isEmpty()) {
                 failedRounds++;
                 transportLabel = "";
-                callback.onStateChanged(false, "Nincs OBD|| adapter — érintsd meg");
-                sleepInterruptible(RECONNECT_DELAY_MS);
+                callback.onStateChanged(false, macLocked
+                        ? "Fix MAC nem elérhető (" + lockedMac + ")"
+                        : "Nincs OBD2 adapter — érintsd meg");
+                sleepInterruptible(macLocked ? LOCKED_RECONNECT_DELAY_MS : RECONNECT_DELAY_MS);
                 continue;
             }
 
@@ -280,12 +289,15 @@ public final class Elm327Client {
                 if (!running) break;
                 adapterName = cand.name;
                 adapterMac = cand.address;
-                callback.onStateChanged(false, "Kapcsolódás: " + cand.name + " [" + cand.sourceTag + "]");
+                callback.onStateChanged(false, macLocked
+                        ? "Fix MAC kapcsolódás: " + cand.name
+                        : "Kapcsolódás: " + cand.name + " [" + cand.sourceTag + "]");
 
                 int prefCh = cand.address.equalsIgnoreCase(Prefs.getObdBtAddress(appContext))
                         ? Prefs.getObdTransportChannel(appContext)
                         : -1;
-                ObdTransport.OpenResult res = ObdTransport.openVerified(appContext, cand, prefCh);
+                boolean fastSingleOnly = macLocked && prefCh >= 0 && (failedRounds % 3 != 2);
+                ObdTransport.OpenResult res = ObdTransport.openVerified(appContext, cand, prefCh, fastSingleOnly);
                 if (res.anySocketAccepted) anyAccepted = true;
                 if (aggLog.length() > 0) aggLog.append(" | ");
                 aggLog.append(cand.name).append("{").append(res.lastAttemptLog).append("}");
@@ -305,23 +317,29 @@ public final class Elm327Client {
                 transportLabel = "";
                 currentHz = 0f;
                 if (anyAccepted) {
-                    callback.onStateChanged(false, "OBD|| néma — érintsd meg (Diagnosztika)");
+                    callback.onStateChanged(false, macLocked
+                            ? "Fix MAC néma (" + adapterName + ")"
+                            : "OBD adapter néma — Diagnosztika");
                 } else {
-                    callback.onStateChanged(false, "OBD|| nem érhető el — érintsd meg");
+                    callback.onStateChanged(false, macLocked
+                            ? "Fix MAC várakozás: " + adapterName
+                            : "OBD adapter nem érhető el");
                 }
-                sleepInterruptible(RECONNECT_DELAY_MS);
+                sleepInterruptible(macLocked ? LOCKED_RECONNECT_DELAY_MS : RECONNECT_DELAY_MS);
                 continue;
             }
 
-            // Verified live ELM327 adapter! Save MAC & name so next boot connects instantly
+            // Verified live ELM327 adapter! Save MAC & name if not strictly locked
             failedRounds = 0;
             activeLink = opened;
             adapterName = chosen.name;
             adapterMac = chosen.address;
             transportLabel = opened.getLabel();
             ecuAwake = false;
-            Prefs.setObdBtAddress(appContext, chosen.address);
-            Prefs.setObdBtName(appContext, chosen.name);
+            if (!macLocked) {
+                Prefs.setObdBtAddress(appContext, chosen.address);
+                Prefs.setObdBtName(appContext, chosen.name);
+            }
 
             try {
                 runSession(opened, chosen.name);

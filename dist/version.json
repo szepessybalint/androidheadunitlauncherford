@@ -1,6 +1,6 @@
 {
-  "versionCode": 6,
-  "versionName": "2.4",
-  "apkUrl": "https://github.com/szepessybalint/androidheadunitlauncherford/releases/download/v2.4/MondeoSyncLauncher-v2.4.apk",
-  "notes": "OBD|| / YMOBD B02-V kapcsolódási javítás: automatikus BT jogosultságkérés, Ossuret S6 QF001 külső BT (persist.sys.qf.bt.obd.devices) felismerés, élő Classic+BLE kereső, 5-csatornás RFCOMM+BLE GATT szállítás, kézi MAC megadás és gyújtás-várakozás."
+  "versionCode": 7,
+  "versionName": "2.5",
+  "apkUrl": "https://github.com/szepessybalint/androidheadunitlauncherford/releases/download/v2.5/MondeoSyncLauncher-v2.5.apk",
+  "notes": "Új Fix MAC zárolás mód (Vgate OBDScan B22 / fixre kikábelezett OBD2 adapterhez): keresés nélkül kizárólag a megadott MAC címre és annak működő csatornájára csatlakozik azonnal."
 }

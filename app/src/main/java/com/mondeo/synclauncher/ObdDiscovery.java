@@ -298,9 +298,10 @@ public final class ObdDiscovery {
         }
         Map<String, Candidate> byMac = new LinkedHashMap<>();
 
-        // 1) Saved MAC address
+        // 1) Saved MAC address (if Fixed-MAC lock is enabled, return ONLY this device!)
         String savedMac = normalizeMac(Prefs.getObdBtAddress(context));
         if (savedMac != null) {
+            boolean locked = Prefs.isObdMacLocked(context);
             try {
                 BluetoothDevice dev = adapter.getRemoteDevice(savedMac);
                 String name = safeDeviceName(dev);
@@ -310,8 +311,16 @@ public final class ObdDiscovery {
                 if (name.isEmpty()) {
                     name = savedMac;
                 }
-                byMac.put(savedMac, new Candidate(dev, savedMac, name, "Mentett", isBleOnlyDevice(dev), 120));
+                Candidate saved = new Candidate(dev, savedMac, name,
+                        locked ? "Fix MAC" : "Mentett", isBleOnlyDevice(dev), 120);
+                if (locked) {
+                    return Collections.singletonList(saved);
+                }
+                byMac.put(savedMac, saved);
             } catch (Throwable ignored) {
+                if (locked) {
+                    return Collections.emptyList();
+                }
             }
         }
 

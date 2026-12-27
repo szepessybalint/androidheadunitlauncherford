@@ -635,12 +635,17 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
         String cur = Prefs.getVehicleSource(activity);
         String oilMode = Prefs.getOilMode(activity);
         String btName = Prefs.getObdBtName(activity);
-        String btLabel = btName.isEmpty() ? "Automatikus (OBD|| / YMOBD)" : btName;
+        String savedMac = ObdDiscovery.normalizeMac(Prefs.getObdBtAddress(activity));
+        boolean macLocked = Prefs.isObdMacLocked(activity) && savedMac != null;
+        String btLabel = btName.isEmpty() ? "Automatikus (OBD|| / Vgate / YMOBD)" : btName;
 
         String[] items = {
                 (Prefs.VEH_SOURCE_OBD.equals(cur) ? "✓ " : "   ") + "Közvetlen OBD2 (Classic + BLE)",
                 (Prefs.VEH_SOURCE_DEMO.equals(cur) ? "✓ " : "   ") + "Demó mód (élő szimuláció)",
                 "OBD2 adapter keresése / választása: " + btLabel,
+                macLocked
+                        ? "🔒 Fix MAC zárolás: BE (" + savedMac + ")"
+                        : "🔓 Fix MAC zárolás: KI (érintsd meg a zároláshoz)",
                 "Olajhőfok mód: " + (Prefs.OIL_MODE_AUTO.equals(oilMode)
                         ? "Auto (Szenzor / CHT / Modell)" : "Csak fizikai szenzor"),
                 "Egyedi Ford Mode 22 olaj PID…",
@@ -679,6 +684,9 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                             showBtDevicePicker(false);
                             break;
                         case 3:
+                            toggleFixedMacLock();
+                            break;
+                        case 4:
                             String nextMode = Prefs.OIL_MODE_AUTO.equals(oilMode)
                                     ? Prefs.OIL_MODE_SENSOR_ONLY : Prefs.OIL_MODE_AUTO;
                             Prefs.setOilMode(activity, nextMode);
@@ -690,16 +698,16 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                                     : "Olajhőfok: Csak fizikai OBD2 szenzor", Toast.LENGTH_SHORT).show();
                             renderUi(false);
                             break;
-                        case 4:
+                        case 5:
                             showCustomOilPidDialog();
                             break;
-                        case 5:
+                        case 6:
                             showDiagnosticsDialog();
                             break;
-                        case 6:
+                        case 7:
                             openHeadUnitBtSettings();
                             break;
-                        case 7:
+                        case 8:
                             peakBoostBar = Float.NaN;
                             peakRpm = Float.NaN;
                             peakSpeedKmh = Float.NaN;
@@ -709,6 +717,33 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    private void toggleFixedMacLock() {
+        String savedMac = ObdDiscovery.normalizeMac(Prefs.getObdBtAddress(activity));
+        boolean currentlyLocked = Prefs.isObdMacLocked(activity) && savedMac != null;
+        if (currentlyLocked) {
+            new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("Fix MAC zárolás aktív")
+                    .setMessage("Jelenleg csak ehhez az adapterhez kapcsolódik keresés nélkül:\n"
+                            + Prefs.getObdBtName(activity) + " (" + savedMac + ")")
+                    .setPositiveButton("MAC módosítása", (d, w) -> showBtDevicePicker(false))
+                    .setNeutralButton("Zárolás feloldása", (d, w) -> {
+                        Prefs.setObdMacLocked(activity, false);
+                        Toast.makeText(activity, "Fix MAC zárolás kikapcsolva (automatikus keresés).", Toast.LENGTH_SHORT).show();
+                        elmClient.triggerReconnect(false);
+                    })
+                    .setNegativeButton("Bezárás", null)
+                    .show();
+        } else if (savedMac != null) {
+            Prefs.setObdMacLocked(activity, true);
+            String label = Prefs.getObdBtName(activity);
+            if (label.isEmpty()) label = savedMac;
+            Toast.makeText(activity, "🔒 Zárolva erre: " + label + " (" + savedMac + ")", Toast.LENGTH_LONG).show();
+            elmClient.triggerReconnect(false);
+        } else {
+            showBtDevicePicker(false);
+        }
     }
 
     private void showDiagnosticsDialog() {
@@ -816,10 +851,12 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                     Prefs.setObdBtAddress(activity, addr);
                     Prefs.setObdBtName(activity, names.get(which));
                     Prefs.setObdTransportChannel(activity, -1);
+                    Prefs.setObdMacLocked(activity, !addr.isEmpty());
                     Prefs.setVehicleSource(activity, Prefs.VEH_SOURCE_OBD);
                     elmClient.triggerReconnect(addr.isEmpty());
-                    Toast.makeText(activity, "Kapcsolódás: "
-                            + (names.get(which).isEmpty() ? "Automatikus" : names.get(which)),
+                    Toast.makeText(activity, addr.isEmpty()
+                            ? "Automatikus keresés bekapcsolva"
+                            : "🔒 Fix MAC zárolva: " + names.get(which),
                             Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
@@ -847,11 +884,12 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                         return;
                     }
                     Prefs.setObdBtAddress(activity, norm);
-                    Prefs.setObdBtName(activity, "OBD||");
+                    Prefs.setObdBtName(activity, "Fix OBD2");
                     Prefs.setObdTransportChannel(activity, -1);
+                    Prefs.setObdMacLocked(activity, true);
                     Prefs.setVehicleSource(activity, Prefs.VEH_SOURCE_OBD);
                     elmClient.triggerReconnect(false);
-                    Toast.makeText(activity, "Mentve: " + norm, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, "🔒 Fix MAC zárolva: " + norm, Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
