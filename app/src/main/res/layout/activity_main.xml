@@ -284,6 +284,11 @@
                         android:visibility="gone" />
 
                     <include
+                        android:id="@+id/view_diag"
+                        layout="@layout/view_diag"
+                        android:visibility="gone" />
+
+                    <include
                         android:id="@+id/view_settings"
                         layout="@layout/view_settings"
                         android:visibility="gone" />
@@ -291,6 +296,79 @@
                 </FrameLayout>
 
             </LinearLayout>
+
+            <!-- Headlight-triggered night contrast softening veil (#19) -->
+            <View
+                android:id="@+id/night_dim_overlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#2800050A"
+                android:clickable="false"
+                android:focusable="false"
+                android:visibility="gone" />
+
+            <!-- In-app fallback alert banner when overlay permission is not granted yet -->
+            <LinearLayout
+                android:id="@+id/inapp_alert_banner"
+                android:layout_width="520dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/v2_pill_dark"
+                android:clickable="true"
+                android:elevation="10dp"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="14dp"
+                android:paddingTop="10dp"
+                android:paddingRight="14dp"
+                android:paddingBottom="10dp"
+                android:visibility="gone">
+
+                <View
+                    android:id="@+id/inapp_alert_strip"
+                    android:layout_width="4dp"
+                    android:layout_height="34dp"
+                    android:layout_marginRight="10dp"
+                    android:background="@color/v2_accent" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_inapp_alert_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="@color/v2_text"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_inapp_alert_sub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textColor="@color/v2_text_sec"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btn_inapp_alert_close"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="10dp"
+                    android:text="✕"
+                    android:textColor="@color/v2_text_sec"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
         </FrameLayout>
     </FrameLayout>
 

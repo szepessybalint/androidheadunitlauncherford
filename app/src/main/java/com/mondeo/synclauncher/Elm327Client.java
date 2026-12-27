@@ -4,8 +4,11 @@ import android.content.Context;
 import android.os.SystemClock;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -17,7 +20,7 @@ import java.util.regex.Pattern;
 public final class Elm327Client {
     private static final long RECONNECT_DELAY_MS = 3000L;
     private static final long LOCKED_RECONNECT_DELAY_MS = 1500L;
-    private static final long KEEPALIVE_INTERVAL_MS = 1200L;
+    private static final long KEEPALIVE_INTERVAL_MS = 450L; // ~2 Hz background monitoring behind CarPlay
     private static final long IGNITION_WAIT_MS = 1500L;
     private static final int MAX_SILENT_COMMANDS = 8;
     private static final Pattern VOLT_PATTERN = Pattern.compile("(\\d{1,2}(?:\\.\\d{1,2})?)");
@@ -25,6 +28,41 @@ public final class Elm327Client {
     public interface Callback {
         void onStateChanged(boolean connected, String statusLabel);
         void onReading(Reading reading);
+    }
+
+    public static final class RawDtc {
+        public final String code;
+        public final boolean pending;
+
+        public RawDtc(String code, boolean pending) {
+            this.code = code;
+            this.pending = pending;
+        }
+    }
+
+    public static final class DtcScanResult {
+        public final boolean success;
+        public final boolean milOn;
+        public final int ecuReportedCount;
+        public final List<RawDtc> codes;
+        public final String message;
+
+        public DtcScanResult(boolean success, boolean milOn, int ecuReportedCount,
+                             List<RawDtc> codes, String message) {
+            this.success = success;
+            this.milOn = milOn;
+            this.ecuReportedCount = ecuReportedCount;
+            this.codes = codes != null ? codes : new ArrayList<>();
+            this.message = message != null ? message : "";
+        }
+    }
+
+    public interface DtcScanCallback {
+        void onResult(DtcScanResult result);
+    }
+
+    public interface DtcClearCallback {
+        void onResult(boolean success, String message);
     }
 
     public static final class Reading {
@@ -36,6 +74,11 @@ public final class Elm327Client {
         public float coolantTempC = Float.NaN;
         public float speedKmh = Float.NaN;
         public float batteryVolts = Float.NaN;
+        public float ecuVolts = Float.NaN;
+        public float railPressureBar = Float.NaN;
+        public float mafGs = Float.NaN;
+        public float egrPct = Float.NaN;
+        public float egrErrPct = Float.NaN;
         public float engineLoadPct = Float.NaN;
         public float intakeTempC = Float.NaN;
         public float throttlePct = Float.NaN;
@@ -87,8 +130,11 @@ public final class Elm327Client {
 
     private volatile boolean running = false;
     private volatile boolean highSpeedMode = true;
+    private volatile boolean healthTestFastRail = false;
     private volatile boolean rescanOilRequested = false;
     private volatile boolean forceActiveScanNext = false;
+    private volatile DtcScanCallback pendingDtcScanCallback = null;
+    private volatile DtcClearCallback pendingDtcClearCallback = null;
     private volatile ObdTransport.Link activeLink = null;
     private Thread workerThread = null;
 
@@ -104,6 +150,11 @@ public final class Elm327Client {
     private volatile boolean useFrameCount1 = false;
     private volatile boolean batchRpmMap = false;
     private volatile boolean batchSpdLoadThr = false;
+    private volatile boolean hasRailPid23 = false;
+    private volatile boolean hasRailPid22 = false;
+    private volatile boolean hasMafPid10 = false;
+    private volatile boolean hasEgrPid2C = false;
+    private volatile boolean hasEcuVoltPid42 = false;
     private volatile String pedalPid = "11";
     private volatile boolean hasAtat2 = false;
     private volatile boolean ecuAwake = false;
@@ -144,8 +195,36 @@ public final class Elm327Client {
         }
     }
 
+    public void setHealthTestFastRail(boolean active) {
+        this.healthTestFastRail = active;
+        if (active) {
+            wakeWorker();
+        }
+    }
+
     public void requestRescanOil() {
         this.rescanOilRequested = true;
+        wakeWorker();
+    }
+
+    public void requestDtcScan(DtcScanCallback cb) {
+        if (cb == null) return;
+        if (!running || activeLink == null) {
+            cb.onResult(new DtcScanResult(false, false, 0, null,
+                    "Nincs aktív OBD2 kapcsolat. Kapcsold rá a gyújtást és várd meg az adapter csatlakozását!"));
+            return;
+        }
+        this.pendingDtcScanCallback = cb;
+        wakeWorker();
+    }
+
+    public void requestDtcClear(DtcClearCallback cb) {
+        if (cb == null) return;
+        if (!running || activeLink == null) {
+            cb.onResult(false, "Nincs aktív OBD2 kapcsolat — nem lehet hibakódot törölni.");
+            return;
+        }
+        this.pendingDtcClearCallback = cb;
         wakeWorker();
     }
 
@@ -190,6 +269,12 @@ public final class Elm327Client {
                 .append(batchRpmMap ? " • Batch(RPM+MAP)" : "")
                 .append(batchSpdLoadThr ? " • Batch(SPD+LOAD+PED)" : "")
                 .append('\n');
+        sb.append("2.0 TDCi PID: ")
+                .append(hasRailPid23 ? "Rail(23)✓ " : (hasRailPid22 ? "Rail(22)✓ " : "Rail(—) "))
+                .append(hasMafPid10 ? "MAF(10)✓ " : "MAF(—) ")
+                .append(hasEgrPid2C ? "EGR(2C)✓ " : "EGR(—) ")
+                .append(hasEcuVoltPid42 ? "PCM-V(42)✓" : "PCM-V(—)")
+                .append('\n');
         sb.append("Gázpedál/fojtószelep PID: 01").append(pedalPid).append('\n');
         sb.append(String.format(Locale.US, "Mintavétel: %.1f Hz  |  RTT: %.0f ms\n", currentHz, currentRttMs));
 
@@ -217,7 +302,7 @@ public final class Elm327Client {
             return;
         }
         running = true;
-        workerThread = new Thread(this::runLoop, "elm327-v24");
+        workerThread = new Thread(this::runLoop, "elm327-v30");
         workerThread.setDaemon(true);
         workerThread.start();
     }
@@ -400,6 +485,56 @@ public final class Elm327Client {
 
         // Main loop: stays alive seamlessly during ignition-off / ACC mode!
         while (running) {
+            // Execute any serialized DTC scan/clear request immediately on worker thread
+            DtcScanCallback scanCb = pendingDtcScanCallback;
+            if (scanCb != null) {
+                pendingDtcScanCallback = null;
+                if (!ecuCalibrated && probeEcuProtocol(link)) {
+                    ecuAwake = true;
+                    reading.ecuAwake = true;
+                    reading.protocol = protocolName;
+                    calibrateFastCan(link);
+                    discoverOilSensor(link, reading);
+                    ecuCalibrated = true;
+                }
+                if (!ecuCalibrated) {
+                    scanCb.onResult(new DtcScanResult(false, false, 0, null,
+                            "A motorvezérlő nem válaszolt. Add rá a gyújtást (II. fokozat) és próbáld újra!"));
+                } else {
+                    try {
+                        scanCb.onResult(executeDtcScan(link));
+                    } catch (IOException e) {
+                        scanCb.onResult(new DtcScanResult(false, false, 0, null,
+                                "Kommunikációs hiba olvasás közben: " + e.getMessage()));
+                        throw e;
+                    }
+                }
+                continue;
+            }
+
+            DtcClearCallback clearCb = pendingDtcClearCallback;
+            if (clearCb != null) {
+                pendingDtcClearCallback = null;
+                if (!ecuCalibrated && probeEcuProtocol(link)) {
+                    ecuAwake = true;
+                    reading.ecuAwake = true;
+                    reading.protocol = protocolName;
+                    calibrateFastCan(link);
+                    ecuCalibrated = true;
+                }
+                if (!ecuCalibrated) {
+                    clearCb.onResult(false, "A motorvezérlő nem érhető el — add rá a gyújtást és próbáld újra!");
+                } else {
+                    try {
+                        clearCb.onResult(executeDtcClear(link), "Hibakódok törölve (Mode 04 elküldve).");
+                    } catch (IOException e) {
+                        clearCb.onResult(false, "Kommunikációs hiba törlés közben.");
+                        throw e;
+                    }
+                }
+                continue;
+            }
+
             if (!ecuCalibrated) {
                 boolean awake = probeEcuProtocol(link);
                 if (awake) {
@@ -453,7 +588,21 @@ public final class Elm327Client {
                 boolean gotAny = pollFastRpmMap(link, reading, cmdRpmMap, cmdRpm, cmdMap);
                 if (gotAny) {
                     silentCount = 0;
-                    pollSlowCoolantOrOil(link, reading, (slowIdx++ % 2) == 0);
+                    int bgStep = slowIdx++ % 4;
+                    if (bgStep == 0) {
+                        String spd = link.sendCommand(cmdSpd, 800L);
+                        if (spd != null) decodeMode01Response(spd, reading);
+                    } else if (bgStep == 1) {
+                        pollSlowCoolantOrOil(link, reading, false);
+                    } else if (bgStep == 2) {
+                        pollSlowCoolantOrOil(link, reading, true);
+                    } else {
+                        String v = link.sendCommand("ATRV", 900L);
+                        if (v != null) {
+                            float bv = parseVoltage(v);
+                            if (!Float.isNaN(bv)) reading.batteryVolts = bv;
+                        }
+                    }
                     updateThermalModel(reading);
                     callback.onReading(copyReading(reading));
                 } else {
@@ -480,18 +629,46 @@ public final class Elm327Client {
                 continue;
             }
 
-            // Full-speed 8-slot priority schedule (0 ms sleep between commands!)
+            // Full-speed 8-slot priority schedule tuned for Mondeo MK4 2.0 TDCi
             boolean anyOk = false;
             boolean anyNonNullReply = false;
             switch (slot % 8) {
                 case 0:
-                case 1:
                 case 3:
-                case 4:
                 case 6: {
                     int res = pollFastRpmMapWithAlive(link, reading, cmdRpmMap, cmdRpm, cmdMap);
                     anyNonNullReply = (res >= 0);
                     anyOk = (res > 0);
+                    break;
+                }
+                case 1: {
+                    if (hasRailPid23 || hasRailPid22) {
+                        String rCmd = (hasRailPid23 ? "0123" : "0122") + suffix;
+                        String resp = link.sendCommand(rCmd, 900L);
+                        anyNonNullReply = (resp != null);
+                        anyOk = resp != null && decodeMode01Response(resp, reading);
+                    } else {
+                        int res = pollFastRpmMapWithAlive(link, reading, cmdRpmMap, cmdRpm, cmdMap);
+                        anyNonNullReply = (res >= 0);
+                        anyOk = (res > 0);
+                    }
+                    break;
+                }
+                case 4: {
+                    if (healthTestFastRail && (hasRailPid23 || hasRailPid22)) {
+                        String rCmd = (hasRailPid23 ? "0123" : "0122") + suffix;
+                        String resp = link.sendCommand(rCmd, 900L);
+                        anyNonNullReply = (resp != null);
+                        anyOk = resp != null && decodeMode01Response(resp, reading);
+                    } else if ((slot / 8) % 2 == 0 && hasMafPid10) {
+                        String resp = link.sendCommand("0110" + suffix, 900L);
+                        anyNonNullReply = (resp != null);
+                        anyOk = resp != null && decodeMode01Response(resp, reading);
+                    } else {
+                        int res = pollFastRpmMapWithAlive(link, reading, cmdRpmMap, cmdRpm, cmdMap);
+                        anyNonNullReply = (res >= 0);
+                        anyOk = (res > 0);
+                    }
                     break;
                 }
                 case 2:
@@ -503,7 +680,7 @@ public final class Elm327Client {
                 }
                 case 7: {
                     int res = pollSlowSlotWithAlive(link, reading, slowIdx++, baroRotation);
-                    if (slowIdx % 6 == 0) baroRotation++;
+                    if (slowIdx % 8 == 0) baroRotation++;
                     anyNonNullReply = (res >= 0);
                     anyOk = (res > 0);
                     break;
@@ -635,6 +812,14 @@ public final class Elm327Client {
         } else {
             batchSpdLoadThr = false;
         }
+
+        // Probe 2.0 TDCi extended PIDs (Common-Rail pressure, MAF, EGR, PCM Voltage)
+        String sfx = useFrameCount1 ? "1" : "";
+        hasRailPid23 = hasValidHex(link.sendCommand("0123" + sfx, 1100L), "4123");
+        hasRailPid22 = !hasRailPid23 && hasValidHex(link.sendCommand("0122" + sfx, 1100L), "4122");
+        hasMafPid10 = hasValidHex(link.sendCommand("0110" + sfx, 1100L), "4110");
+        hasEgrPid2C = hasValidHex(link.sendCommand("012C" + sfx, 1100L), "412C");
+        hasEcuVoltPid42 = hasValidHex(link.sendCommand("0142" + sfx, 1100L), "4142");
     }
 
     private void discoverOilSensor(ObdTransport.Link link, Reading reading) throws IOException {
@@ -752,16 +937,37 @@ public final class Elm327Client {
     }
 
     private int pollSlowSlotWithAlive(ObdTransport.Link link, Reading r, int slowIdx, int baroRot) throws IOException {
-        int step = slowIdx % 6;
+        int step = slowIdx % 8;
         if (step == 0 || step == 2) {
             return pollSlowCoolantOrOil(link, r, step == 0);
         }
+        String sfx = useFrameCount1 ? "1" : "";
         String cmd;
-        if (step == 1) cmd = useFrameCount1 ? "01051" : "0105";
-        else if (step == 3) cmd = useFrameCount1 ? "010F1" : "010F";
-        else if (step == 4) cmd = useFrameCount1 ? "012F1" : "012F";
-        else if (baroRot % 6 == 1) cmd = useFrameCount1 ? "01331" : "0133";
-        else {
+        if (step == 1) cmd = "0105" + sfx;
+        else if (step == 3) cmd = "010F" + sfx;
+        else if (step == 4) {
+            if (hasEgrPid2C) {
+                String e1 = link.sendCommand("012C" + sfx, 950L);
+                String e2 = link.sendCommand("012D" + sfx, 950L);
+                if (e1 == null && e2 == null) return -1;
+                boolean ok = (e1 != null && decodeMode01Response(e1, r))
+                        | (e2 != null && decodeMode01Response(e2, r));
+                return ok ? 1 : 0;
+            }
+            cmd = "012F" + sfx;
+        } else if (step == 5) {
+            if (hasMafPid10) cmd = "0110" + sfx;
+            else cmd = "012F" + sfx;
+        } else if (step == 6) {
+            if (baroRot % 5 == 1) cmd = "0133" + sfx;
+            else cmd = "012F" + sfx;
+        } else {
+            if (hasEcuVoltPid42 && (baroRot % 2 == 0)) {
+                String resp = link.sendCommand("0142" + sfx, 950L);
+                if (resp != null && decodeMode01Response(resp, r)) {
+                    return 1;
+                }
+            }
             String resp = link.sendCommand("ATRV", 1000L);
             if (resp == null) return -1;
             float v = parseVoltage(resp);
@@ -774,6 +980,145 @@ public final class Elm327Client {
         String resp = link.sendCommand(cmd, 1000L);
         if (resp == null) return -1;
         return decodeMode01Response(resp, r) ? 1 : 0;
+    }
+
+    private DtcScanResult executeDtcScan(ObdTransport.Link link) throws IOException {
+        link.sendCommand("ATAT1", 800L);
+        link.sendCommand("ATST64", 800L);
+        link.sendCommand("ATCRA", 800L);
+        link.sendCommand("ATH0", 800L);
+
+        boolean milOn = false;
+        int ecuReported = 0;
+        LinkedHashMap<String, Boolean> codeMap = new LinkedHashMap<>();
+
+        try {
+            link.sendCommand("ATSH7E0", 800L);
+            String stResp = link.sendCommand("0101", 1800L);
+            if (stResp != null) {
+                String hex = stripHex(stResp.toUpperCase(Locale.ROOT));
+                int idx = hex.indexOf("4101");
+                if (idx >= 0 && hex.length() >= idx + 6) {
+                    int b0 = Integer.parseInt(hex.substring(idx + 4, idx + 6), 16);
+                    milOn = (b0 & 0x80) != 0;
+                    ecuReported = b0 & 0x7F;
+                }
+            }
+
+            boolean isCan = protocolName.toUpperCase(Locale.ROOT).contains("CAN");
+            // Stored DTCs (Mode 03 -> 43) direct PCM + functional
+            parseDtcResponseInto(link.sendCommand("03", 2500L), "43", isCan, false, codeMap);
+            // Pending DTCs (Mode 07 -> 47) direct PCM
+            parseDtcResponseInto(link.sendCommand("07", 2500L), "47", isCan, true, codeMap);
+
+            // Functional query to catch additional emissions/TCM modules
+            link.sendCommand("ATDF", 800L);
+            parseDtcResponseInto(link.sendCommand("03", 2500L), "43", isCan, false, codeMap);
+            parseDtcResponseInto(link.sendCommand("07", 2500L), "47", isCan, true, codeMap);
+        } finally {
+            restoreFastCanState(link);
+        }
+
+        List<RawDtc> list = new ArrayList<>();
+        for (Map.Entry<String, Boolean> e : codeMap.entrySet()) {
+            list.add(new RawDtc(e.getKey(), Boolean.TRUE.equals(e.getValue())));
+        }
+        String msg = list.isEmpty()
+                ? "A motorvezérlő hibamentes."
+                : String.format(Locale.US, "%d hibakód beolvasva.", list.size());
+        return new DtcScanResult(true, milOn, ecuReported, list, msg);
+    }
+
+    private boolean executeDtcClear(ObdTransport.Link link) throws IOException {
+        link.sendCommand("ATAT1", 800L);
+        link.sendCommand("ATST64", 800L);
+        link.sendCommand("ATCRA", 800L);
+        boolean ok = false;
+        try {
+            link.sendCommand("ATDF", 800L);
+            String r1 = link.sendCommand("04", 2500L);
+            if (r1 != null && (stripHex(r1.toUpperCase(Locale.ROOT)).contains("44")
+                    || r1.toUpperCase(Locale.ROOT).contains("OK"))) {
+                ok = true;
+            }
+            link.sendCommand("ATSH7E0", 800L);
+            String r2 = link.sendCommand("04", 2500L);
+            if (r2 != null && (stripHex(r2.toUpperCase(Locale.ROOT)).contains("44")
+                    || r2.toUpperCase(Locale.ROOT).contains("OK"))) {
+                ok = true;
+            }
+        } finally {
+            restoreFastCanState(link);
+        }
+        return ok;
+    }
+
+    private void restoreFastCanState(ObdTransport.Link link) throws IOException {
+        link.sendCommand(useDirectHeader7E0 ? "ATSH7E0" : "ATDF", 800L);
+        link.sendCommand(useRxFilter7E8 ? "ATCRA7E8" : "ATCRA", 800L);
+        link.sendCommand(hasAtat2 ? "ATAT2" : "ATAT1", 800L);
+        link.sendCommand("ATST" + fastTimeoutHex, 800L);
+    }
+
+    private static void parseDtcResponseInto(String raw, String svcPrefix, boolean isCan,
+                                             boolean pending, Map<String, Boolean> out) {
+        if (raw == null) return;
+        String up = raw.toUpperCase(Locale.ROOT);
+        if (up.contains("NO DATA") || up.contains("UNABLE TO CONNECT") || up.contains("STOPPED")) {
+            return;
+        }
+        String[] rawLines = up.split("[\\r\\n]+");
+        StringBuilder multiframe = new StringBuilder();
+        boolean sawIsoTpFrames = false;
+
+        for (String ln : rawLines) {
+            String t = ln.trim();
+            if (t.isEmpty() || t.startsWith("SEARCHING") || t.startsWith("OK")) continue;
+            // Handle ISO 15765-4 multi-frame indexed lines: "0: 43 03 02 99 ..." / "1: 04 90 ..."
+            if (t.length() >= 2 && t.charAt(1) == ':' && Character.isDigit(t.charAt(0))) {
+                sawIsoTpFrames = true;
+                multiframe.append(stripHex(t.substring(2)));
+                continue;
+            }
+            // Also handle pure hex length line before frame 0: e.g. "00A"
+            if (t.length() == 3 && stripHex(t).length() == 3 && rawLines.length > 1) {
+                sawIsoTpFrames = true;
+                continue;
+            }
+            if (!sawIsoTpFrames) {
+                decodeDtcHexSegment(stripHex(t), svcPrefix, isCan, pending, out);
+            }
+        }
+        if (sawIsoTpFrames && multiframe.length() > 0) {
+            decodeDtcHexSegment(multiframe.toString(), svcPrefix, true, pending, out);
+        }
+    }
+
+    private static void decodeDtcHexSegment(String hex, String svcPrefix, boolean isCan,
+                                            boolean pending, Map<String, Boolean> out) {
+        int idx = hex.indexOf(svcPrefix);
+        if (idx < 0 || idx + 2 > hex.length()) return;
+        String payload = hex.substring(idx + svcPrefix.length());
+        // Check if payload starts with 1-byte DTC count (CAN ISO 15765-4 standard)
+        if (isCan || (payload.length() % 4 == 2)) {
+            if (payload.length() < 2) return;
+            payload = payload.substring(2);
+        }
+        for (int i = 0; i + 4 <= payload.length(); i += 4) {
+            try {
+                int w = Integer.parseInt(payload.substring(i, i + 4), 16);
+                if (w == 0x0000 || w == 0xFFFF) continue;
+                char sys = "PCBU".charAt((w >> 14) & 0x03);
+                int digit2 = (w >> 12) & 0x03;
+                int rest = w & 0x0FFF;
+                String code = String.format(Locale.ROOT, "%c%d%03X", sys, digit2, rest);
+                if (!out.containsKey(code) || !pending) {
+                    out.put(code, pending);
+                }
+            } catch (NumberFormatException ignored) {
+                break;
+            }
+        }
     }
 
     private int pollSlowCoolantOrOil(ObdTransport.Link link, Reading r, boolean preferOil) throws IOException {
@@ -943,6 +1288,57 @@ public final class Elm327Client {
                             r.baroKpa = a;
                             decodedAny = true;
                         }
+                    } else if (pid.equals("10")) {
+                        if (pos + 4 > hex.length()) break;
+                        int val = Integer.parseInt(hex.substring(pos, pos + 4), 16);
+                        pos += 4;
+                        float maf = val / 100.0f;
+                        if (maf >= 0f && maf <= 500f) {
+                            r.mafGs = maf;
+                            decodedAny = true;
+                        }
+                    } else if (pid.equals("22")) {
+                        if (pos + 4 > hex.length()) break;
+                        int val = Integer.parseInt(hex.substring(pos, pos + 4), 16);
+                        pos += 4;
+                        float bar = val * 0.00079f;
+                        if (bar >= 0f && bar <= 3000f) {
+                            r.railPressureBar = bar;
+                            decodedAny = true;
+                        }
+                    } else if (pid.equals("23")) {
+                        if (pos + 4 > hex.length()) break;
+                        int val = Integer.parseInt(hex.substring(pos, pos + 4), 16);
+                        pos += 4;
+                        float bar = val * 0.1f;
+                        if (bar >= 0f && bar <= 2800f) {
+                            r.railPressureBar = bar;
+                            decodedAny = true;
+                        }
+                    } else if (pid.equals("2C")) {
+                        if (pos + 2 > hex.length()) break;
+                        int a = Integer.parseInt(hex.substring(pos, pos + 2), 16);
+                        pos += 2;
+                        r.egrPct = (a * 100.0f) / 255.0f;
+                        decodedAny = true;
+                    } else if (pid.equals("2D")) {
+                        if (pos + 2 > hex.length()) break;
+                        int a = Integer.parseInt(hex.substring(pos, pos + 2), 16);
+                        pos += 2;
+                        r.egrErrPct = ((a - 128) * 100.0f) / 128.0f;
+                        decodedAny = true;
+                    } else if (pid.equals("42")) {
+                        if (pos + 4 > hex.length()) break;
+                        int val = Integer.parseInt(hex.substring(pos, pos + 4), 16);
+                        pos += 4;
+                        float v = val / 1000.0f;
+                        if (v >= 5.0f && v <= 20.0f) {
+                            r.ecuVolts = v;
+                            if (Float.isNaN(r.batteryVolts)) {
+                                r.batteryVolts = v;
+                            }
+                            decodedAny = true;
+                        }
                     } else if (pid.equals("5C")) {
                         if (pos + 2 > hex.length()) break;
                         int a = Integer.parseInt(hex.substring(pos, pos + 2), 16);
@@ -1075,6 +1471,11 @@ public final class Elm327Client {
         c.coolantTempC = s.coolantTempC;
         c.speedKmh = s.speedKmh;
         c.batteryVolts = s.batteryVolts;
+        c.ecuVolts = s.ecuVolts;
+        c.railPressureBar = s.railPressureBar;
+        c.mafGs = s.mafGs;
+        c.egrPct = s.egrPct;
+        c.egrErrPct = s.egrErrPct;
         c.engineLoadPct = s.engineLoadPct;
         c.intakeTempC = s.intakeTempC;
         c.throttlePct = s.throttlePct;

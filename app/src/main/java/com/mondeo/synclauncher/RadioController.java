@@ -145,16 +145,12 @@ public class RadioController implements QfMcuBridge.Listener {
     }
 
     public void bindViews(View root) {
-        tvWKicker = root.findViewById(R.id.tv_wradio_kicker);
-        tvWFreq = root.findViewById(R.id.tv_wradio_freq);
-        tvWUnit = root.findViewById(R.id.tv_wradio_unit);
-        tvWStation = root.findViewById(R.id.tv_wradio_station);
-        btnWPlay = root.findViewById(R.id.btn_wradio_play);
-
-        root.findViewById(R.id.dash_radio_card).setOnClickListener(v -> activity.showScreen(MainActivity.SCREEN_RADIO));
-        root.findViewById(R.id.btn_wradio_prev).setOnClickListener(v -> stepPreset(-1));
-        btnWPlay.setOnClickListener(v -> togglePlay());
-        root.findViewById(R.id.btn_wradio_next).setOnClickListener(v -> stepPreset(1));
+        // Home radio widget removed in v3.0 (replaced by live vehicle status card)
+        tvWKicker = null;
+        tvWFreq = null;
+        tvWUnit = null;
+        tvWStation = null;
+        btnWPlay = null;
 
         dotTunerStatus = root.findViewById(R.id.dot_tuner_status);
         tvTunerStatus = root.findViewById(R.id.tv_tuner_status);
@@ -649,12 +645,12 @@ public class RadioController implements QfMcuBridge.Listener {
 
         int playIconRes = playing ? R.drawable.ic_pause : R.drawable.ic_play_arrow;
 
-        // Dashboard widget
-        tvWKicker.setText("RÁDIÓ · " + band);
-        tvWFreq.setText(freqStr);
-        tvWUnit.setText(unit);
-        tvWStation.setText(stationName);
-        btnWPlay.setImageResource(playIconRes);
+        // Dashboard widget (removed in v3.0 in favor of live vehicle status card — keep null-safe)
+        if (tvWKicker != null) tvWKicker.setText("RÁDIÓ · " + band);
+        if (tvWFreq != null) tvWFreq.setText(freqStr);
+        if (tvWUnit != null) tvWUnit.setText(unit);
+        if (tvWStation != null) tvWStation.setText(stationName);
+        if (btnWPlay != null) btnWPlay.setImageResource(playIconRes);
 
         // Tuner status pill
         if (dotTunerStatus != null && tvTunerStatus != null) {

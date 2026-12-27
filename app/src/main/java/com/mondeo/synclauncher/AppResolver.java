@@ -144,6 +144,10 @@ public final class AppResolver {
         intent.setComponent(entry.component);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
         try {
+            if (Slots.TORQUE.equals(slotKey)) {
+                VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+                if (svc != null) svc.pauseForExternalObdApp();
+            }
             context.startActivity(intent);
         } catch (ActivityNotFoundException | SecurityException e) {
             Toast.makeText(context, R.string.app_launch_error, Toast.LENGTH_SHORT).show();

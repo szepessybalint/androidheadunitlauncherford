@@ -1,0 +1,356 @@
+# Mondeo SYNC v3.0 — Offline magyar hibakód szótár (Ford Mondeo MK4 2.0 TDCi + SAE/ISO)
+# Formátum: KÓD|Rövid magyar cím|Részletes magyar magyarázat és vizsgálati tipp
+
+# ===== Üzemanyag- és Common-Rail rendszer (2.0 TDCi SID206 / DCM3.5) =====
+P0001|Üzemanyag-mennyiség szabályzó vezérlőkör szakadás|A nagynyomású szivattyú hozamszabályzó szelepének (SCV/VCV) vezérlőkörében szakadás van. Ellenőrizd a csatlakozót, a kábelköteget és a szelepet.
+P0002|Üzemanyag-mennyiség szabályzó tartomány/teljesítmény|Az SCV/VCV hozamszelep nem tudja pontosan követni a kívánt Rail nyomást. Ellenőrizd az üzemanyagszűrőt és a szelep tisztaságát.
+P0003|Üzemanyag-mennyiség szabályzó alacsony feszültség|Rövidzár testre az SCV/VCV szabályzószelep áramkörében. Ellenőrizd a vezeték szigetelését és a csatlakozó érintkezőit.
+P0004|Üzemanyag-mennyiség szabályzó magas feszültség|Rövidzár pozitívra vagy szakadás az SCV/VCV szabályzószelep áramkörében.
+P0087|Túl alacsony Common-Rail üzemanyagnyomás|A Rail csőben mért nyomás a kívánt érték alatt marad. Mondeo MK4 2.0 TDCi tipp: ellenőrizd az üzemanyagszűrőt (dugulás/levegősödés), az SCV hozamszelepet, a porlasztók résolaj-veszteségét és a nagynyomású szivattyút.
+P0088|Túl magas Common-Rail üzemanyagnyomás|A Rail csőben mért nyomás meghaladta a határértéket. Ellenőrizd a nyomásszabályzó szelepet (IMV/PCV), a visszafolyó ágat és a Rail nyomásérzékelőt (FRP).
+P0089|Üzemanyagnyomás-szabályzó (SCV) teljesítményhiba|A mért és a kívánt Rail nyomás tartósan eltér egymástól. 2.0 TDCi-nél gyakori hibaalapjárati ingadozásnál: SCV hozamszelep kopás vagy eltömődött gázolajszűrő.
+P0090|Üzemanyagnyomás-szabályzó áramkör hiba|Elektromos hiba a Rail nyomásszabályzó szelep vezérlésében. Ellenőrizd a csatlakozót és a kábelezést.
+P0091|Üzemanyagnyomás-szabályzó alacsony jel|Testzárlat az üzemanyagnyomás-szabályzó szelep áramkörében.
+P0092|Üzemanyagnyomás-szabályzó magas jel|Pozitív zárlat vagy szakadás az üzemanyagnyomás-szabályzó szelep áramkörében.
+P0093|Nagymértékű üzemanyag-szivárgás észlelve|A vezérlő hirtelen Rail nyomásesést észlelt. Vizsgáld meg a nagynyomású csöveket, a szűrőház csatlakozását és a porlasztókat szivárgásra.
+P0094|Kismértékű üzemanyag-szivárgás észlelve|Enyhe Rail nyomásveszteség. Ellenőrizd a résolajcsöveket, tömítéseket és a szűrőház légmentességét.
+P0168|Túl magas üzemanyag-hőmérséklet|A gázolaj hőmérséklete túl magas, a PCM védőüzembe csökkentheti a teljesítményt. Ellenőrizd az üzemanyaghűtőt és a hőmérőt.
+P0180|Üzemanyag-hőmérséklet jeladó (A) áramkör hiba|Elektromos hiba a gázolaj hőmérsékletérzékelőjében vagy vezetékében.
+P0181|Üzemanyag-hőmérséklet jeladó tartomány/teljesítmény|Az érzékelő valószínűtlen gázolaj-hőfokot jelent.
+P0182|Üzemanyag-hőmérséklet jeladó alacsony bemenet|Testzárlat a gázolaj-hőmérséklet szenzor áramkörében.
+P0183|Üzemanyag-hőmérséklet jeladó magas bemenet|Szakadás vagy csatlakozóhiba a gázolaj-hőmérséklet szenzoron.
+P0190|Rail üzemanyagnyomás szenzor (FRP) áramkör hiba|A Common-Rail nyomásérzékelő áramköre hibás. Ellenőrizd a 3-pólusú csatlakozót (gyakori kontakt hiba 2.0 TDCi-n).
+P0191|Rail üzemanyagnyomás szenzor tartomány/teljesítmény|Az FRP szenzor jele nem illeszkedik a motor üzemi állapotához. Ellenőrizd a csatlakozó tisztaságát és a 5V referenciafeszültséget.
+P0192|Rail üzemanyagnyomás szenzor alacsony feszültség|Rövidzár testre vagy hibás FRP érzékelő a Rail csövön.
+P0193|Rail üzemanyagnyomás szenzor magas feszültség|Szakadás, rossz érintkezés vagy zárlat pozitívra az FRP érzékelőnél.
+P0194|Rail üzemanyagnyomás szenzor időszakos hiba|Időszakosan kimaradó jel az FRP szenzor csatlakozójában. Érdemes kontaktspray-vel és kábelmozgatással ellenőrizni.
+P0200|Befecskendező (porlasztó) áramkör általános hiba|Hiba valamelyik porlasztó vezérlőkörében. Ellenőrizd a motorvezérlő és a porlasztók közti kábelköteget.
+P0201|1. henger porlasztó áramkör hiba|Szakadás vagy rossz érintkezés az 1-es henger injektor csatlakozójánál.
+P0202|2. henger porlasztó áramkör hiba|Szakadás vagy rossz érintkezés a 2-es henger injektor csatlakozójánál.
+P0203|3. henger porlasztó áramkör hiba|Szakadás vagy rossz érintkezés a 3-as henger injektor csatlakozójánál.
+P0204|4. henger porlasztó áramkör hiba|Szakadás vagy rossz érintkezés a 4-es henger injektor csatlakozójánál.
+P0205|5. henger porlasztó áramkör hiba|Szakadás vagy csatlakozóhiba az 5-ös injektornál (2.0 TDCi-n nem releváns).
+P0206|6. henger porlasztó áramkör hiba|Szakadás vagy csatlakozóhiba a 6-os injektornál.
+P0251|Befecskendező szivattyú dózisvezérlés hiba|A nagynyomású szivattyú üzemanyag-adagolása nem éri el a kért értéket (SCV/IMV hiba vagy szűrődugulás).
+P0252|Befecskendező szivattyú dózisvezérlés tartomány|Eltérés a nagynyomású szivattyú nyomásszabályzásában.
+P0253|Befecskendező szivattyú dózisvezérlés alacsony jel|Alacsony jelszint az adagoló/hozamszabályzó szelepen.
+P0254|Befecskendező szivattyú dózisvezérlés magas jel|Magas jelszint vagy szakadás a hozamszabályzó szelepen.
+P0261|1. henger porlasztó áramkör alacsony|Testzárlat vagy gyenge meghajtás az 1-es henger injektorán.
+P0262|1. henger porlasztó áramkör magas|Belső zárlat vagy túl magas áramfelvétel az 1-es injektornál.
+P0263|1. henger kiegyensúlyozottsági/korrekciós hiba|Az 1-es henger teljesítménye eltér a többi hengertől. Lehetséges porlasztó kopás vagy kompresszió-eltérés.
+P0264|2. henger porlasztó áramkör alacsony|Testzárlat vagy gyenge meghajtás a 2-es henger injektorán.
+P0265|2. henger porlasztó áramkör magas|Belső zárlat vagy túl magas áramfelvétel a 2-es injektornál.
+P0266|2. henger kiegyensúlyozottsági/korrekciós hiba|A 2-es henger teljesítménye eltér a többitől (porlasztó korrekció / résolaj mérés ajánlott).
+P0267|3. henger porlasztó áramkör alacsony|Testzárlat vagy gyenge meghajtás a 3-as henger injektorán.
+P0268|3. henger porlasztó áramkör magas|Belső zárlat vagy túl magas áramfelvétel a 3-as injektornál.
+P0269|3. henger kiegyensúlyozottsági/korrekciós hiba|A 3-as henger teljesítménye eltér a többitől (porlasztó korrekció / résolaj mérés ajánlott).
+P0270|4. henger porlasztó áramkör alacsony|Testzárlat vagy gyenge meghajtás a 4-es henger injektorán.
+P0271|4. henger porlasztó áramkör magas|Belső zárlat vagy túl magas áramfelvétel a 4-es injektornál.
+P0272|4. henger kiegyensúlyozottsági/korrekciós hiba|A 4-es henger teljesítménye eltér a többitől (porlasztó korrekció / résolaj mérés ajánlott).
+P0627|Üzemanyag-szivattyú vezérlőkör szakadás|Hiba az üzemanyag-szivattyú áramkörében vagy reléjében.
+P0628|Üzemanyag-szivattyú vezérlőkör alacsony|Testzárlat az üzemanyag-szivattyú vezérlésében.
+P0629|Üzemanyag-szivattyú vezérlőkör magas|Pozitív zárlat az üzemanyag-szivattyú vezérlésében.
+P1201|1. henger injektor áramkör hiba (Ford)|Ford-specifikus hiba az 1-es porlasztó elektromos körében.
+P1202|2. henger injektor áramkör hiba (Ford)|Ford-specifikus hiba a 2-es porlasztó elektromos körében.
+P1203|3. henger injektor áramkör hiba (Ford)|Ford-specifikus hiba a 3-as porlasztó elektromos körében.
+P1204|4. henger injektor áramkör hiba (Ford)|Ford-specifikus hiba a 4-es porlasztó elektromos körében.
+P1211|Injektor vezérlőnyomás eltérés|A Common-Rail nyomás a kívánt érték felett vagy alatt maradt terhelésnél. Ellenőrizd a szűrőt, SCV szelepet és a porlasztók résolaját.
+P1212|Injektor vezérlőnyomás nem észlelhető indításkor|Indítózás közben nem épült fel a szükséges Rail nyomás. Ellenőrizd az alacsonynyomású kört és a levegősödést.
+P2269|Víz az üzemanyagrendszerben|A gázolajszűrő vízérzékelője vizet jelzett. Cseréld vagy ürítsd le a szűrőházat mihamarabb.
+P2288|Túl magas injektor vezérlőnyomás|A Rail nyomás a megengedett maximum fölé ment. Vizsgáld az IMV/SCV nyomásszabályzót és az FRP szenzort.
+P2289|Túl magas injektor vezérlőnyomás leállításkor|Motorleállítás után nem csökkent le megfelelően a Rail nyomás.
+P2290|Túl alacsony injektor vezérlőnyomás|A Rail nyomás nem érte el a szabályzási minimumot.
+P2291|Indításkor lassan felépülő Rail nyomás|Indítózásnál nehezen épül fel a gázolajnyomás (porlasztó résolaj, akku fordulatszám vagy SCV szelep).
+P2293|Üzemanyagnyomás-szabályzó (B) teljesítmény|A Rail nyomás szabályozása nem stabil terhelés alatt.
+
+# ===== Turbófeltöltő, VNT geometria & szívónyomás (MAP) =====
+P0045|Turbógeometria vezérlőszelep szakadás|A VNT turbó szabályzó mágnesszelep áramkörében szakadás van.
+P0046|Turbógeometria vezérlőszelep tartomány/teljesítmény|A turbó vákuum-szabályzószelepe nem reagál pontosan a vezérlésre.
+P0047|Turbógeometria vezérlőszelep alacsony jel|Testzárlat a turbónyomás-szabályzó mágnesszelep körében.
+P0048|Turbógeometria vezérlőszelep magas jel|Pozitív zárlat vagy szakadás a turbónyomás-szabályzó mágnesszelep körében.
+P0105|Szívócső nyomásérzékelő (MAP) áramkör hiba|Elektromos hiba a MAP turbónyomás-szenzorban vagy vezetékében.
+P0106|MAP szenzor tartomány/teljesítmény hiba|A szívócsőnyomás értéke nem egyezik a légköri nyomással vagy a fordulatszámmal.
+P0107|MAP szenzor alacsony bemeneti jel|Testzárlat vagy alacsony jel a turbónyomás-szenzornál.
+P0108|MAP szenzor magas bemeneti jel|Szakadás vagy túl magas jel a turbónyomás-szenzornál.
+P0234|Túl magas turbónyomás (túltöltés)|A turbó túltöltést okoz, a PCM vészüzembe állhat. 2.0 TDCi tipp: leragadt VNT turbógeometria, hibás vákuumszabályzó szelep vagy rossz vákuumcső.
+P0235|Turbónyomás (A) szenzor áramkör hiba|A MAP/turbónyomás-érzékelő csatlakozója vagy vezetéke hibás.
+P0236|Turbónyomás (A) szenzor tartomány/teljesítmény|A mért turbónyomás nem életszerű. Vizsgáld az olajpárától elszennyeződött MAP szenzort.
+P0237|Turbónyomás (A) szenzor alacsony jel|Testzárlat vagy hibás MAP érzékelő.
+P0238|Turbónyomás (A) szenzor magas jel|Szakadás, csatlakozóhiba vagy zárlat a MAP érzékelő körében.
+P0243|Turbó szabályzószelep (A) áramkör hiba|Hiba a turbó vákuum-mágnesszelepének vezérlésében.
+P0245|Turbó szabályzószelep (A) alacsony jel|Testzárlat a turbó vezérlőszelepben vagy kábelében.
+P0246|Turbó szabályzószelep (A) magas jel|Szakadás vagy pozitív zárlat a turbó vezérlőszelepben.
+P0299|Alacsony turbónyomás (alultöltés)|A turbónyomás a kért érték alatt marad. Mondeo MK4 2.0 TDCi leggyakoribb okai: repedt intercooler-gumicső, szivárgó töltőlevegő-cső, repedt vákuumcső, hibás VNT mágnesszelep vagy szoruló geometria.
+P132A|Turbó elektromos állítómű hiba (Ford)|A turbó állítóműve vagy annak fogaskereke/elektronikája akad.
+P132B|Turbófeltöltő vezérlési teljesítményhiba (Ford)|A turbó geometria nem éri el a kért pozíciót. Ellenőrizd a vákuumrendszert, a szoruló geometriát és a pozíciószenzort.
+P2263|Turbófeltöltő rendszer teljesítményhiba|Eltérés a kívánt és a valós töltőnyomás között. Ellenőrizd a töltőcsöveket, intercoolert és a vákuumszabályzó szelepet.
+P2562|Turbógeometria pozíciószenzor áramkör hiba|Hiba a VNT turbó helyzetjeladójában (vákuumdob tetején lévő szenzor).
+P2563|Turbógeometria pozíciószenzor tartomány/teljesítmény|Gyakori 2.0 TDCi hiba: a turbó vákuumdob helyzetjeladója kopott vagy szorul a VNT kar.
+P2564|Turbógeometria pozíciószenzor alacsony jel|Alacsony feszültség vagy testzárlat a VNT pozíciószenzoron.
+P2565|Turbógeometria pozíciószenzor magas jel|Szakadás vagy magas jel a VNT pozíciószenzoron.
+P2566|Turbógeometria pozíciószenzor időszakos hiba|Időszakos kontakthiba a turbó helyzetjeladójának csatlakozójánál.
+
+# ===== Levegőellátás (MAF, IAT), EGR & Fojtószelep =====
+P0100|Légtömegmérő (MAF) áramkör hiba|Elektromos hiba a légtömegmérőben vagy csatlakozójában. Ellenőrizd a levegőszűrőt és a csatlakozót.
+P0101|Légtömegmérő (MAF) tartomány/teljesítmény|A mért légtömeg eltér a számítottól. Okok: szivárgó intercooler-cső, nyitva ragadt EGR szelep vagy koszos MAF szenzor.
+P0102|Légtömegmérő (MAF) alacsony bemenet|Túl alacsony jel vagy falslevegő / vezetékhiba a MAF érzékelőnél.
+P0103|Légtömegmérő (MAF) magas bemenet|Túl magas feszültség vagy zárlat a MAF áramkörben.
+P0104|Légtömegmérő (MAF) időszakos hiba|Időszakos kontakthiba a légtömegmérő csatlakozójában.
+P0110|Szívólevegő hőmérséklet (IAT) áramkör hiba|Hiba a szívócsőbe vagy MAF-ba épített levegőhőmérőben.
+P0111|IAT szenzor tartomány/teljesítmény|A szívólevegő-hőmérséklet értéke nem életszerű.
+P0112|IAT szenzor alacsony bemenet|Testzárlat a szívólevegő-hőmérő áramkörében.
+P0113|IAT szenzor magas bemenet|Szakadás vagy lehúzott csatlakozó a szívólevegő-hőmérőnél.
+P0114|IAT szenzor időszakos hiba|Időszakos érintkezési hiba a szívólevegő-hőmérőben.
+P0120|Fojtószelep helyzetérzékelő (TPS A) áramkör|Elektromos hiba a szívócső-fojtószelep pozíciójeladójában.
+P0121|Fojtószelep helyzetérzékelő tartomány/teljesítmény|A fojtószelep mért állása eltér a várt pozíciótól.
+P0122|Fojtószelep helyzetérzékelő alacsony jel|Testzárlat vagy kopott jeladó a fojtószelepnél.
+P0123|Fojtószelep helyzetérzékelő magas jel|Szakadás vagy zárlat pozitívra a fojtószelepnél.
+P0124|Fojtószelep helyzetérzékelő időszakos|Időszakos érintkezés a fojtószelep csatlakozónál.
+P0400|EGR kipufogógáz-visszavezetés áramlási hiba|Az EGR rendszer nem tudja biztosítani a kért gázáramot. Gyakori koromlerakódás a szelepben vagy a csőben.
+P0401|EGR elégtelen áramlás|Túl kevés visszavezetett kipufogógáz. Ellenőrizd az EGR szelep tisztaságát és a szívócsonk kormosodását.
+P0402|EGR túlzott áramlás|Az EGR szelep nyitva maradt vagy szorul. Gyakori tünet: rángatás, füstölés, gyengébb gyorsulás.
+P0403|EGR szelep vezérlőkör hiba|Elektromos hiba az EGR szelep motorjában vagy vezetékében.
+P0404|EGR szelep tartomány/teljesítmény|A szelep nem tudja elérni a kért nyitást. 2.0 TDCi-nél gyakori elkoszolódás vagy fogaskerék kopás.
+P0405|EGR pozíciószenzor (A) alacsony jel|Alacsony jelszint az EGR helyzetjeladóján (testzárlat vagy hibás elektronika).
+P0406|EGR pozíciószenzor (A) magas jel|Magas jelszint vagy szakadás az EGR helyzetjeladóján.
+P0407|EGR pozíciószenzor (B) alacsony jel|Testzárlat a másodlagos EGR helyzetjeladón.
+P0408|EGR pozíciószenzor (B) magas jel|Szakadás a másodlagos EGR helyzetjeladón.
+P0409|EGR szenzor (A) áramkör hiba|Elektromos érintkezési vagy jeladóhiba az EGR szelepen.
+P0487|EGR fojtószelep vezérlőkör szakadás|A levegőelosztó/fojtószelep vezérlőköre szakadt.
+P0488|EGR fojtószelep pozíció vezérlési tartomány|A fojtószelep szorul (gyakori 2.0 TDCi-nél az olajpárás elektronika miatt).
+P0489|EGR vezérlőkör alacsony jel|Testzárlat az EGR szelep vezérlésében.
+P0490|EGR vezérlőkör magas jel|Az EGR szelep vezérlésének áramköre zárlatos vagy szorul a szelep. Ellenőrizd az EGR csatlakozót és a mechanikát.
+P1335|EGR szelep pozíciószenzor minimum/maximum (Ford)|Az EGR szelep végállásai eltérnek vagy betanítás szükséges csere/tisztítás után.
+P1402|EGR mérőnyílás/áramlás korlátozva (Ford)|Koromlerakódás vagy eltömődés az EGR járatában.
+P1409|EGR vákuumszabályzó mágnesszelep hiba|Elektromos hiba az EGR szabályzószelepben.
+P1412|EGR szelep beragadva (Ford)|Az EGR szelep mechanikusan megakadt nyitott vagy zárt helyzetben. Tisztítás vagy csere javasolt.
+P2100|Fojtószelep motor vezérlőkör szakadás|A szívócső fojtószelep (leállítószelep) motorja nem kap vezérlést.
+P2101|Fojtószelep motor tartomány/teljesítmény|Szoruló fojtószelep vagy elhasználódott műanyag fogaskerék a házban.
+P2102|Fojtószelep motor alacsony jel|Testzárlat a fojtószelep motorjának vezetékében.
+P2103|Fojtószelep motor magas jel|Túl nagy áramfelvétel / zárlat a fojtószelep motorjában.
+P2111|Fojtószelep beragadva nyitva|A leállító/fojtószelep nem záródik el (2.0 TDCi-n keményebb leállás lehet).
+P2112|Fojtószelep beragadva zárva|A fojtószelep zárva maradt – teljesítménycsökkenés vagy indítási hiba.
+P2118|Fojtószelep aktuátor áramtartomány hiba|Túl nagy ellenállás vagy szorulás a fojtószelepnél.
+P2119|Fojtószelep aktuátor visszatérési hiba|A fojtószelep nem tér vissza alapállásba.
+
+# ===== Izzítás, indítás & motorfordulat-jeladók =====
+P0335|Főtengely helyzetérzékelő (CKP) áramkör hiba|Nincs vagy hibás a főtengely jel. A motor nehezen indul vagy leállhat.
+P0336|Főtengely jeladó tartomány/teljesítmény|Kihagyó vagy zajos főtengely-fordulat jel. Ellenőrizd a szenzort és a jeladó tárcsát.
+P0337|Főtengely jeladó alacsony bemenet|Testzárlat a CKP főtengely jeladónál.
+P0338|Főtengely jeladó magas bemenet|Szakadás vagy hibás csatlakozás a főtengely jeladónál.
+P0339|Főtengely jeladó időszakos hiba|Időszakosan eltűnő főtengelyjel.
+P0340|Vezérműtengely helyzetérzékelő (CMP) áramkör hiba|Nincs jel a vezérműtengely szenzorról. 2.0 TDCi-nél gyakran okoz hosszas indítózást vagy nem indulást.
+P0341|Vezérműtengely jeladó tartomány/teljesítmény|A CMP jel nem szinkronizál a főtengelyjellel. Ellenőrizd a szenzort és a vezérlés pozícióját.
+P0342|Vezérműtengely jeladó alacsony bemenet|Testzárlat a vezérműtengely jeladónál.
+P0343|Vezérműtengely jeladó magas bemenet|Szakadás vagy hibás szenzor a vezérműtengelynél.
+P0344|Vezérműtengely jeladó időszakos hiba|Időszakos kontakthiba a vezérműtengely jeladón.
+P0380|Izzítógyertya áramkör (A) hiba|Egy vagy több izzítógyertya kiégett, vagy az izzítórelé / kábelezés hibás. Télen nehezebb hidegindítást okozhat.
+P0381|Izzítás visszajelző áramkör hiba|Hiba az izzítás műszerfali visszajelzésének vezérlésében.
+P0382|Izzítógyertya áramkör (B) hiba|Hiba a másodlagos izzítókörben vagy izzítórelében.
+P0383|Izzítógyertya vezérlőmodul alacsony jel|Testzárlat az izzítórelé vezérlővezetékében.
+P0384|Izzítógyertya vezérlőmodul magas jel|Szakadás vagy pozitív zárlat az izzítórelénél.
+P0670|Izzítógyertya vezérlőmodul áramkör hiba|Az izzítórelé/vezérlő modul nem működik megfelelően vagy biztosítéka kiégett.
+P0671|1. henger izzítógyertya áramkör hiba|Az 1-es henger izzítógyertyája valószínűleg szakadt (mérd meg az ellenállását: ~0.5–1.5 Ω).
+P0672|2. henger izzítógyertya áramkör hiba|A 2-es henger izzítógyertyája valószínűleg szakadt vagy hibás csatlakozású.
+P0673|3. henger izzítógyertya áramkör hiba|A 3-as henger izzítógyertyája valószínűleg szakadt vagy hibás csatlakozású.
+P0674|4. henger izzítógyertya áramkör hiba|A 4-es henger izzítógyertyája valószínűleg szakadt vagy hibás csatlakozású.
+P0683|Izzítómodul és PCM kommunikációs hiba|A motorvezérlő nem kap helyes visszajelzést az izzítómodulról.
+
+# ===== Hűtőrendszer, termosztát & olajrendszer =====
+P0115|Hűtővíz hőmérséklet (ECT) szenzor áramkör hiba|Elektromos hiba a vízhőfok-érzékelőnél vagy csatlakozójánál.
+P0116|Hűtővíz hőmérséklet szenzor tartomány/teljesítmény|Az ECT jel nem változik logikusan vagy kileng.
+P0117|Hűtővíz hőmérséklet szenzor alacsony bemenet|Testzárlat (nagyon magas hőfokot mutathat tévesen).
+P0118|Hűtővíz hőmérséklet szenzor magas bemenet|Szakadás vagy lehúzott csatlakozó (-40°C-ot mutathat).
+P0119|Hűtővíz hőmérséklet szenzor időszakos|Időszakos kontakthiba az ECT szenzornál.
+P0125|Elégtelen hűtővíz hőmérséklet szabályozáshoz|A motor nem melegszik fel üzemi hőfokra zárt hurkú működéshez (gyakran termosztát hiba).
+P0128|Termosztát nyitva maradt (lassú bemelegedés)|A motor túl lassan vagy egyáltalán nem éri el a 85–90°C üzemi hőfokot. Termosztát csere javasolt.
+P0195|Motorolaj hőmérséklet szenzor áramkör hiba|Elektromos hiba az olajhőfok-érzékelő áramkörében.
+P0196|Motorolaj hőmérséklet szenzor tartomány|Az olajhőfok-szenzor valószínűtlen értéket ad.
+P0197|Motorolaj hőmérséklet szenzor alacsony jel|Testzárlat az olajhőfok-szenzornál.
+P0198|Motorolaj hőmérséklet szenzor magas jel|Szakadás vagy csatlakozóhiba az olajhőfok-szenzornál.
+P0217|Motor túlmelegedés észlelve|A hűtőfolyadék hőmérséklete kritikusan magas volt! Ellenőrizd a vízszintet, ventilátort és termosztátot.
+P0480|Hűtőventilátor 1. relé vezérlőkör hiba|A hűtőventilátor első fokozatának vezérlése vagy vezérlőmodulja hibás (Mondeo MK4-nél gyakori a ventilátor vezérlő kábel oxidációja).
+P0481|Hűtőventilátor 2. relé vezérlőkör hiba|A hűtőventilátor magasabb fokozatának vezérlőkörében van hiba.
+P0520|Olajnyomás szenzor áramkör hiba|Hiba az olajnyomás-kapcsoló vagy vezetékének áramkörében.
+P0521|Olajnyomás szenzor tartomány/teljesítmény|Az olajnyomás-érték kívül esik a normál tartományon.
+P0522|Alacsony olajnyomás szenzor feszültség|Testzárlat az olajnyomás-érzékelő körében.
+P0523|Magas olajnyomás szenzor feszültség|Szakadás az olajnyomás-érzékelő körében.
+P0524|Túl alacsony motorolaj-nyomás|Veszélyesen alacsony olajnyomás! Azonnal ellenőrizd az olajszintet és állítsd le a motort.
+
+# ===== Töltés, Smart Charge & akkumulátor =====
+P0560|Rendszerfeszültség hiba|Instabil akkumulátor- vagy generátorfeszültség. Ellenőrizd a testkábeleket és az akku saruit.
+P0561|Instabil rendszerfeszültség|Erős feszültségingadozás a fedélzeti hálózatban.
+P0562|Túl alacsony rendszerfeszültség|Az akkufeszültség tartósan alacsony (< 11.5–12.0V). Gyenge akku vagy nem töltő generátor.
+P0563|Túl magas rendszerfeszültség|Túlfeszültség (> 15.5V) — hibás generátor feszültségszabályzó!
+P0620|Generátor vezérlőkör hiba|Hiba a generátor gerjesztésében vagy a Smart Charge vezérlésben.
+P0621|Generátor töltéslámpa áramkör hiba|Hiba a töltésjelző áramkörében.
+P0622|Generátor mező (Field) vezérlőkör hiba|Hiba a generátor feszültségszabályzójában vagy a 3-eres kábelben.
+P0625|Generátor Field alacsony jel|Testzárlat a generátor vezérlőkörében.
+P0626|Generátor Field magas jel|Szakadás vagy pozitív zárlat a generátor vezérlőkörében.
+P1632|Ford Smart Charge generátor hiba|A PCM nem tudja szabályozni a generátort (ellenőrizd a generátor melletti vékony kábelköteg szakadását — gyakori Ford MK4 hiba!).
+
+# ===== Gázpedál, kuplung, fék, sebességjel & PCM =====
+P0500|Járműsebesség jel (VSS) hiba|A PCM nem kap helyes sebességjelet az ABS modultól. Ellenőrizd az ABS jeladókat.
+P0501|Járműsebesség jel tartomány/teljesítmény|Időszakosan hibás vagy ugráló sebességjel.
+P0503|Időszakos/magas sebességjel|Zajos vagy kimaradó sebességjel.
+P0504|Féklámpa kapcsoló (A/B) szinkronhiba|A két féklámpa-kapcsoló jele nem egyezik. Tempomat hibát is okoz!
+P0571|Féklámpa kapcsoló (A) áramkör hiba|Hibás vagy elállítódott féklámpa-kapcsoló a pedálnál (gyakran tiltja a tempomatot).
+P0572|Féklámpa kapcsoló alacsony jel|Testzárlat a féklámpa-kapcsoló áramkörében.
+P0573|Féklámpa kapcsoló magas jel|Szakadás a féklámpa-kapcsoló áramkörében.
+P0600|Belső soros kommunikációs hiba (PCM)|A motorvezérlő belső adatbusz hibát jelzett.
+P0601|PCM belső memória ellenőrzőösszeg hiba|Szoftver- vagy memória-ellenőrzőösszeg hiba a motorvezérlőben.
+P0602|PCM programozási hiba|Hiányos vagy sérült kalibráció a motorvezérlőben.
+P0604|PCM belső RAM memória hiba|Belső hardverhiba a motorvezérlőben.
+P0606|PCM processzor belső hiba|A motorvezérlő processzora hibát jelzett (tápfeszültség-esés vagy modulhiba).
+P0607|Vezérlőmodul teljesítményhiba|Alacsony akkufeszültség vagy belső PCM hiba indítózáskor.
+P0610|Vezérlőmodul járműopció hiba|A PCM konfigurációja eltér az autó felszereltségétől.
+P0641|5V érzékelő referenciafeszültség (A) szakadás|Egyik érzékelő (MAP/FRP/EGR) lehúzza a közös 5V tápot — zárlatkeresés szükséges!
+P0642|5V referenciafeszültség (A) alacsony|Valamelyik motor-szenzor rövidzárlatot okoz az 5V ágon.
+P0643|5V referenciafeszültség (A) magas|Pozitív zárlat az 5V szenzor-tápágon.
+P0651|5V érzékelő referenciafeszültség (B) szakadás|Hiba a második 5V szenzor-tápágon.
+P0652|5V referenciafeszültség (B) alacsony|Valamelyik szenzor lehúzza a B referenciaágat.
+P0653|5V referenciafeszültség (B) magas|Pozitív zárlat a B referenciaágon.
+P0685|Főrelé vezérlőkör szakadás|A motorvezérlő főreléje nem kapcsol be stabilan.
+P0686|Főrelé vezérlőkör alacsony jel|Testzárlat a főrelé vezérlőszálán.
+P0687|Főrelé vezérlőkör magas jel|Pozitív zárlat a főrelé vezérlőszálán.
+P0704|Kuplungpedál kapcsoló áramkör hiba|A kuplungkapcsoló hibás vagy elmozdult — gyakran tiltja a tempomatot és indítási gondot okozhat.
+P1000|OBD önteszt még nem fejeződött be (Ford)|NEM VALÓDI HIBA! Hibakód-törlés vagy akkusaru-levétel után addig látható, amíg minden kibocsátási önteszt le nem fut normál vezetés közben.
+P1260|PATS indításgátló észlelve (Ford)|Az indításgátló letiltotta a motort (kulcs chip, akkufeszültség-esés vagy műszeregység forrasztási hiba).
+P1576|Gázpedál helyzetérzékelő nem elérhető|A pedáljeladó vagy csatlakozója hibás.
+P1602|Indításgátló és PCM kommunikációs hiba|Nincs tiszta jel a PATS és a motorvezérlő között.
+P1608|Belső PCM hibafigyelő jel|A motorvezérlő időszakos hibát vagy feszültségesést rögzített.
+P2120|Gázpedál helyzetérzékelő (APP D) áramkör|Elektromos hiba a gázpedál jeladójában.
+P2121|Gázpedál helyzetérzékelő (APP D) tartomány|Eltérés a gázpedál két potméterének jele között.
+P2122|Gázpedál helyzetérzékelő (APP D) alacsony jel|Testzárlat vagy kopott gázpedál jeladó.
+P2123|Gázpedál helyzetérzékelő (APP D) magas jel|Szakadás vagy zárlat a gázpedál jeladón.
+P2125|Gázpedál helyzetérzékelő (APP E) áramkör|Hiba a másodlagos gázpedál jeladó körében.
+P2127|Gázpedál helyzetérzékelő (APP E) alacsony jel|Testzárlat a másodlagos gázpedál jeladón.
+P2128|Gázpedál helyzetérzékelő (APP E) magas jel|Szakadás a másodlagos gázpedál jeladón.
+P2135|Fojtószelep A/B feszültség-korrelációs hiba|A két fojtószelep jeladó értéke nem egyezik.
+P2138|Gázpedál D/E feszültség-korrelációs hiba|A két gázpedál jeladó értéke eltér. Ellenőrizd a pedál csatlakozóját.
+
+# ===== Kiegészítő gyakori P0xxx és P2xxx kódok =====
+P0016|Főtengely–vezérműtengely szinkronhiba|A vezérlés elcsúszott vagy valamelyik jeladó (CKP/CMP) hibás. Ellenőrizd mielőbb a vezérműszíj pozícióját!
+P0069|MAP és légköri nyomás korrelációs hiba|Álló motornál a MAP szenzor nem a légköri nyomást mutatja. Ellenőrizd a MAP csatlakozóját és tisztaságát.
+P0070|Külső levegőhőmérő szenzor áramkör hiba|Elektromos hiba a külső hőmérséklet-érzékelőnél (tükörben / lökhárítóban).
+P0071|Külső levegőhőmérő tartomány/teljesítmény|Valószínűtlen külső hőmérséklet érték.
+P0072|Külső levegőhőmérő alacsony jel|Testzárlat a külső hőmérő körében.
+P0073|Külső levegőhőmérő magas jel|Szakadás a külső hőmérő körében.
+P0095|Szívólevegő hőmérséklet (IAT 2) áramkör|A másodlagos (töltőlevegő) hőmérséklet-érzékelő áramköre hibás.
+P0096|IAT 2 szenzor tartomány/teljesítmény|A töltőlevegő-hőmérséklet értéke nem életszerű.
+P0097|IAT 2 szenzor alacsony jel|Testzárlat az intercooler utáni IAT szenzoron.
+P0098|IAT 2 szenzor magas jel|Szakadás az intercooler utáni IAT szenzoron.
+P0130|Lambda szonda (B1S1) áramkör hiba|Elektromos hiba a kipufogógáz oxigénérzékelőjében.
+P0135|Lambda szonda fűtés (B1S1) áramkör hiba|Szakadás a szonda előfűtő áramkörében.
+P0215|Motorleállító mágnesszelep hiba|Hiba a motorleállítási áramkörben.
+P0219|Motor túlpörgetés észlelve|A motor fordulatszáma átmenetileg meghaladta a megengedett határt.
+P0222|Fojtószelep szenzor (B) alacsony jel|Alacsony jel a B fojtószelep jeladóról.
+P0223|Fojtószelep szenzor (B) magas jel|Magas jel a B fojtószelep jeladóról.
+P0297|Jármű túlsebesség észlelve|A maximális engedélyezett sebességhatár túllépése rögzítve.
+P0300|Véletlenszerű/több hengeres égéskimaradás|Több hengerben egyenetlen égés (gázolaj minőség, porlasztó, izzítás vagy levegősödés).
+P0301|1. henger égéskimaradás|Egyenetlen égés az 1-es hengerben (porlasztó, izzítógyertya vagy kompresszió).
+P0302|2. henger égéskimaradás|Egyenetlen égés a 2-es hengerben (porlasztó, izzítógyertya vagy kompresszió).
+P0303|3. henger égéskimaradás|Egyenetlen égés a 3-as hengerben (porlasztó, izzítógyertya vagy kompresszió).
+P0304|4. henger égéskimaradás|Egyenetlen égés a 4-es hengerben (porlasztó, izzítógyertya vagy kompresszió).
+P0460|Üzemanyagszint jeladó áramkör hiba|A tankban lévő szintjelző áramköre hibás.
+P0461|Üzemanyagszint jeladó tartomány hiba|A szintjeladó értéke nem egyezik a fogyasztással.
+P0462|Üzemanyagszint jeladó alacsony jel|Testzárlat a szintjelző körében.
+P0463|Üzemanyagszint jeladó magas jel|Szakadás a szintjelző körében.
+P0505|Alapjárat szabályozás hiba|Az alapjárati fordulatszám nem stabil.
+P0530|Klímanyomás szenzor áramkör hiba|Hiba a klímarendszer nyomásérzékelőjében.
+P0532|Klímanyomás szenzor alacsony jel|Alacsony gáznyomás vagy szenzor testzárlat a klímakörben.
+P0533|Klímanyomás szenzor magas jel|Túl magas nyomás vagy szakadás a klímanyomás-szenzornál.
+P0645|Klímakompresszor relé vezérlőkör|Hiba a klímakompresszor kuplung reléjében.
+P0691|Hűtőventilátor 1. vezérlés alacsony jel|Testzárlat a ventilátor vezérlőszálán.
+P0692|Hűtőventilátor 1. vezérlés magas jel|Pozitív zárlat a ventilátor vezérlőszálán.
+P0693|Hűtőventilátor 2. vezérlés alacsony jel|Testzárlat a 2-es ventilátor vezérlőszálán.
+P0694|Hűtőventilátor 2. vezérlés magas jel|Pozitív zárlat a 2-es ventilátor vezérlőszálán.
+P0700|Sebességváltó vezérlés általános hiba|A váltóvezérlő modul hibakódot tárolt (automata váltónál).
+P0830|Kuplungpedál kapcsoló (A) áramkör|Ellenőrizd a kuplungpedál felső kapcsolóját.
+P0833|Kuplungpedál kapcsoló (B) áramkör|Ellenőrizd a kuplungpedál alsó kapcsolóját.
+P1180|Üzemanyag-ellátó rendszer alacsony nyomás (Ford)|Csökkent átfolyás a tank és a nagynyomású szivattyú között (szűrőcsere ajánlott).
+P1181|Üzemanyag-ellátó rendszer magas nyomás (Ford)|Túl magas nyomás az üzemanyagkörben.
+P1186|Üzemanyag-leállító relé hiba|A leállító vezérlőkör szakadt vagy zárlatos.
+P1246|Generátor terhelésbemenet hiba (Ford)|Ford Smart Charge generátor terhelésjel probléma.
+P1415|EGR/levegőszelep hiba (Ford)|Ellenőrizd a szívócső/EGR vákuumvezérlést.
+P1500|Sebességjel időszakos hiba (Ford)|Kimaradó járműsebesség jel az ABS/VSS körről.
+P1504|Alapjárat vezérlőszelep hiba|Instabil alapjárati szabályzás.
+P1622|Indításgátló kód eltérés|Az indításgátló kulcsazonosító nem egyezett.
+P1631|Főrelé tartási hiba|A motorvezérlő főreléje átmenetileg elejtett.
+P1639|Járműazonosító (VID) blokk hibás|Szoftverkonfigurációs hiba a PCM-ben.
+P1664|Befecskendező vezérlőmodul hiba|A porlasztók meghajtási feszültségében hiba észlelhető.
+P1700|Váltóvezérlő modul hibajelzés|Ellenőrizd a sebességváltó modul hibakódjait.
+P2002|Kipufogó részecskeszűrő hatékonyság|Részecskeszűrő differenciálnyomás eltérés (DPF nélküli autónál általában nem releváns, szoftveres beállítás ellenőrizhető).
+P2008|Szívócső örvénycsappantyú vezérlőkör szakadás|A szívócső-csappantyú mágnesszelep áramköre hibás.
+P2009|Szívócső örvénycsappantyú alacsony jel|Testzárlat az örvénycsappantyú szelepben.
+P2010|Szívócső örvénycsappantyú magas jel|Pozitív zárlat az örvénycsappantyú szelepben.
+P2015|Szívócső örvénycsappantyú pozíció hiba|A szívócső-csappantyú végállása nem megfelelő vagy szorul.
+P2016|Örvénycsappantyú pozíciószenzor alacsony|Alacsony feszültség a csappantyú jeladóján.
+P2017|Örvénycsappantyú pozíciószenzor magas|Magas feszültség a csappantyú jeladóján.
+P2076|Szívócső geometria jeladó tartomány|Eltérés a szívócső állítómű jeladójában.
+P2107|Fojtószelep aktuátor vezérlőmodul hiba|Belső hiba a fojtószelep vezérlőelektronikában.
+P2108|Fojtószelep vezérlőmodul teljesítmény|A fojtószelep pozíció-szabályzása hibás.
+P2141|EGR fojtószelep vezérlő alacsony jel|Testzárlat az EGR-oldali fojtószelep vezérlésben.
+P2142|EGR fojtószelep vezérlő magas jel|Pozitív zárlat vagy szakadás az EGR-oldali fojtószelepnél.
+P2146|Porlasztó tápfeszültség (A bank) szakadás|Az 1. csoport porlasztóinak tápköre megszakadt (gyakran vezeték-kidörzsölődés).
+P2147|Porlasztó tápfeszültség (A bank) alacsony|Testzárlat valamelyik injektornál vagy kábelkötegben.
+P2148|Porlasztó tápfeszültség (A bank) magas|Túl magas feszültség vagy zárlat a porlasztó tápágon.
+P2149|Porlasztó tápfeszültség (B bank) szakadás|A 2. csoport porlasztóinak tápköre megszakadt.
+P2150|Porlasztó tápfeszültség (B bank) alacsony|Testzárlat a 2. injektorcsoport tápágán.
+P2151|Porlasztó tápfeszültség (B bank) magas|Pozitív zárlat a 2. injektorcsoport tápágán.
+P2226|Légköri nyomás (BARO) szenzor áramkör|Hiba a beépített légnyomás-érzékelő áramkörében.
+P2227|BARO szenzor tartomány/teljesítmény|A légköri nyomás értéke nem életszerű.
+P2228|BARO szenzor alacsony jel|Testzárlat vagy belső hiba a BARO érzékelőben.
+P2229|BARO szenzor magas jel|Szakadás vagy belső hiba a BARO érzékelőben.
+P2231|Lambda szonda jel-fűtés zárlat|Rövidzár a szonda jel- és fűtővezetéke között.
+P2262|Turbónyomás nem érzékelhető (mechanikai)|A turbó nem épített fel nyomást (nagy repedés a csövön vagy beszorult turbó).
+P2279|Szívórendszer levegőszivárgás észlelve|Falslevegő vagy töltőlevegő-szivárgás a MAF és a motor között. Ellenőrizd az intercooler-csöveket!
+P2299|Fék- és gázpedál pozíció ellentmondás|Egyszerre észlelt fék- és gázpedál jel (gyakran elállítódott féklámpa kapcsoló).
+P242F|Részecskeszűrő koromtelítődés|DPF-re utaló szoftveres kód (DPF nélküli autónál ellenőrizd a PCM kalibrációt / nyomáskülönbség szenzort).
+P2452|Részecskeszűrő nyomáskülönbség szenzor|Különbségnyomás-szenzor áramkör hiba (DPF nélküli autónál szoftveres vagy csatlakozó ellenőrzés).
+P2453|Részecskeszűrő nyomáskülönbség tartomány|Különbségnyomás-szenzor eltérés.
+P2454|Részecskeszűrő nyomáskülönbség alacsony|Testzárlat a különbségnyomás-szenzoron.
+P2455|Részecskeszűrő nyomáskülönbség magas|Szakadás a különbségnyomás-szenzoron.
+P2503|Töltőrendszer alacsony feszültség|A generátor kimeneti feszültsége a szükséges szint alatt van.
+P2504|Töltőrendszer magas feszültség|A generátor túltölt (feszültségszabályzó hiba).
+P2620|Fojtószelep pozíció kimenet szakadás|Elektromos hiba a fojtószelep visszajelző jelében.
+
+# ===== CAN-busz & Kommunikációs kódok (U0xxx / U1xxx) =====
+U0001|Nagysebességű CAN-busz kommunikációs hiba|Zavar a jármű fő CAN-hálózatában (lehet akkufeszültség-esés vagy csatlakozó oxidáció).
+U0073|CAN-busz kommunikáció kikapcsolva|A motorvezérlő időszakosan elvesztette a CAN-hálózatot (Mondeo MK4-nél gyakran műszeregység/Convers+ forrasztási hiba!).
+U0100|Elveszett kommunikáció a motorvezérlővel (PCM)|Más modul nem érte el a PCM-et (alacsony akku indításkor vagy relé/test hiba).
+U0101|Elveszett kommunikáció a váltóvezérlővel (TCM)|Nincs CAN adatkapcsolat az automata váltóval.
+U0121|Elveszett kommunikáció az ABS/ESP modullal|A PCM nem kap jelet az ABS modultól (sebességjel is elmehet).
+U0126|Elveszett kommunikáció a kormányszög-jeladóval|ESP/kormányszög szenzor átmeneti kommunikációhiba.
+U0140|Elveszett kommunikáció a BCM (GEM) modullal|A karosszériavezérlővel megszakadt a kapcsolat (gyakran gyenge akkufeszültségtől indítózáskor).
+U0155|Elveszett kommunikáció a műszeregységgel|Nincs CAN kapcsolat a Convers+ / óracsoporttal (ismert MK4 forrasztási pont hiba, ha tartós!).
+U0164|Elveszett kommunikáció a klímavezérlővel|Időszakos kommunikációs hiba a klíma modullal.
+U0184|Elveszett kommunikáció a rádiómodullal|Gyári rádió kiszerelése / cseréje után (pl. Ossuret S6 beépítése után) NORMÁLIS, nem igényel javítást!
+U0199|Elveszett kommunikáció a vezetőajtó modullal|Átmeneti LIN/CAN kapcsolat hiba az ajtómodullal.
+U0200|Elveszett kommunikáció az utasoldali ajtómodullal|Átmeneti LIN/CAN kapcsolat hiba az ajtómodullal.
+U0300|Belső modul szoftver összeférhetetlenség|Szoftververzió-eltérés a kommunikáló modulok között.
+U0401|Érvénytelen adat a motorvezérlőtől (PCM)|Másik modul hibás vagy hiányos jelet kapott a PCM-től.
+U0415|Érvénytelen adat az ABS/ESP modultól|Ellenőrizd az ABS jeladókat és az akkufeszültséget.
+U0422|Érvénytelen adat a BCM karosszériavezérlőtől|Hibás vagy nem teljes CAN adat a BCM-től.
+U0423|Érvénytelen adat a műszeregységtől|CAN adateltérés a Convers+ óracsoport felől.
+U1900|CAN kommunikációs busz hiba (Ford)|Gyakori régebbi Ford CAN hiba: gyenge akku, testpont oxidáció vagy Convers+ óracsoport forrasztás.
+U2023|Hálózati kommunikációs hiba (Ford)|Másik vezérlőegység küldött hibajelzést a CAN hálózatra.
+
+# ===== Futómű / Karosszéria alap kódok (C / B) =====
+C0031|Bal első kerékfordulat (ABS) szenzor hiba|Ellenőrizd a bal első ABS szenzort és kábelét.
+C0034|Jobb első kerékfordulat (ABS) szenzor hiba|Ellenőrizd a jobb első ABS szenzort és kábelét.
+C0037|Bal hátsó kerékfordulat (ABS) szenzor hiba|Ellenőrizd a bal hátsó ABS szenzort és kábelét.
+C003A|Jobb hátsó kerékfordulat (ABS) szenzor hiba|Ellenőrizd a jobb hátsó ABS szenzort és kábelét.
+C0040|Fékpedál kapcsoló áramkör (ABS)|Hiba az ABS felé menő féklámpa jelben.
+C1095|ABS hidraulika szivattyú motor áramkör|Ellenőrizd az ABS biztosítékot és a szivattyú csatlakozóját.
+C1145|Jobb első keréksebesség szenzor bemenet hiba|Szakadás vagy koszos jeladógyűrű a jobb első keréknél.
+C1155|Bal első keréksebesség szenzor bemenet hiba|Szakadás vagy koszos jeladógyűrű a bal első keréknél.
+C1165|Jobb hátsó keréksebesség szenzor bemenet hiba|Szakadás vagy jeladó hiba a jobb hátsó keréknél.
+C1175|Bal hátsó keréksebesség szenzor bemenet hiba|Szakadás vagy jeladó hiba a bal hátsó keréknél.
+C1288|Féknyomás szenzor áramkör hiba|Ellenőrizd az ESP/ABS féknyomás-érzékelő csatlakozóját.
+B1317|Akkumulátor feszültség túl magas (Ford)|Túltöltés (> 16V) rögzítve a karosszériamodulban.
+B1318|Akkumulátor feszültség túl alacsony (Ford)|Erős feszültségesés (< 9.5V) rögzítve indításkor — érdemes ellenőrizni az akkumulátort!
+B1600|PATS transzponder kulcsjel nem érkezett|Nem olvasható kulcschip az indításkor.
+B1601|Nem programozott PATS kulcs érzékelve|A kulcs nincs párosítva az autó indításgátlójához.
+B1681|PATS adóvevő gyűrű jel nem érkezett|Hiba a gyújtáskapcsoló körüli antenna-gyűrűnél.
+B2103|PATS antenna kapcsolat megszakadt|Szakadás vagy laza csatlakozó az indításgátló antennájánál.

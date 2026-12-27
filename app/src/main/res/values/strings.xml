@@ -8,6 +8,8 @@
     <string name="tile_torque_title">Torque</string>
     <string name="tile_vehicle_title">Jármű</string>
     <string name="tile_vehicle_full_title">Jármű adatok</string>
+    <string name="tile_diag_title">Diagnosztika</string>
+    <string name="tile_diag_full_title">Diagnosztika &amp; Szerviz</string>
     <string name="tile_nav_title">Navigáció</string>
     <string name="tile_settings_title">Beállítások</string>
     <string name="tile_unassigned">Nincs hozzárendelve</string>
@@ -35,11 +37,22 @@
     <string name="veh_lbl_coolant">HŰTŐVÍZ</string>
     <string name="veh_lbl_speed">SEBESSÉG</string>
     <string name="veh_lbl_volts">AKKUFESZÜLTSÉG</string>
+    <string name="veh_lbl_rail">RAIL NYOMÁS</string>
     <string name="veh_lbl_load">MOTORTERHELÉS</string>
+    <string name="veh_lbl_maf">LÉGTÖMEG / EGR</string>
     <string name="veh_lbl_iat">SZÍVÓLEVEGŐ</string>
-    <string name="veh_lbl_throttle">FOJTÓSZELEP</string>
+    <string name="veh_lbl_throttle">GÁZPEDÁL / IAT</string>
     <string name="veh_lbl_fuel">ÜZEMANYAG</string>
-    <string name="veh_lbl_state">JÁRMŰ ÁLLAPOT</string>
+    <string name="veh_lbl_state">SZERVIZ &amp; ÁLLAPOT</string>
+    <string name="veh_home_kicker">JÁRMŰ ÁLLAPOT · 2.0 TDCi</string>
+    <string name="veh_home_oil">OLAJHŐFOK</string>
+    <string name="veh_home_volts">AKKUFESZÜLTSÉG</string>
+    <string name="veh_home_diag_btn">Diagnosztika ›</string>
+    <string name="diag_title">Diagnosztika &amp; Szerviz</string>
+    <string name="diag_back">‹ Jármű</string>
+    <string name="diag_tab_dtc">Hibakódok</string>
+    <string name="diag_tab_test">2.0 TDCi Teszt</string>
+    <string name="diag_tab_service">Szerviz &amp; Műszaki</string>
 
     <string name="btn_save">Mentés</string>
 
@@ -78,6 +91,15 @@
 
     <string name="settings_show_splash">Indító logó animáció</string>
     <string name="settings_fullscreen">Teljes képernyő</string>
+    <string name="settings_accent_theme">Kiemelőszín</string>
+    <string name="settings_theme_blue">SYNC Kék</string>
+    <string name="settings_theme_cyan">Convers+ Cián</string>
+    <string name="settings_theme_red">Mondeo Piros</string>
+    <string name="settings_headlight_dim">Fényszóróra lágyuló éjszakai tónus</string>
+    <string name="settings_smart_alerts">Motor- és turbóvédelmi riasztások</string>
+    <string name="settings_overlay_perm">Értesítések más appok (CarPlay) felett</string>
+    <string name="settings_overlay_perm_ok">Engedélyezve (CarPlay felett is látható)</string>
+    <string name="settings_overlay_perm_missing">Engedély szükséges – érintse meg</string>
     <string name="settings_android_settings">Android beállítások</string>
     <string name="settings_home_settings">Alapértelmezett kezdőképernyő</string>
 

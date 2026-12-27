@@ -49,6 +49,7 @@ public class ArcGaugeView extends View {
     private int decimals = 0;
     private int styleMode = STYLE_RPM;
     private boolean showPlusSign = false;
+    private int accentColor = 0xFF3D8BFD;
 
     // Critically-damped spring state
     private float targetVal = Float.NaN;
@@ -163,6 +164,13 @@ public class ArcGaugeView extends View {
                 lastFrameMs = SystemClock.uptimeMillis();
                 postInvalidateOnAnimation();
             }
+        }
+    }
+
+    public void setAccentColor(int color) {
+        if (this.accentColor != color) {
+            this.accentColor = color;
+            invalidate();
         }
     }
 
@@ -361,13 +369,13 @@ public class ArcGaugeView extends View {
 
     private int resolveColor(float val) {
         if (Float.isNaN(val)) {
-            return 0xFF3D8BFD;
+            return accentColor;
         }
         switch (styleMode) {
             case STYLE_RPM:
                 if (!Float.isNaN(redlineVal) && val >= redlineVal) return 0xFFFF453A;
                 if (val >= maxVal * 0.65f) return 0xFFFFD60A;
-                return 0xFF3D8BFD;
+                return accentColor;
             case STYLE_BOOST:
                 if (val < -0.02f) return 0xFF5AC8FA;
                 if (val >= 1.5f) return 0xFFFF453A;
@@ -379,7 +387,7 @@ public class ArcGaugeView extends View {
                 if (val <= 125f) return 0xFFFFD60A;
                 return 0xFFFF453A;
             default:
-                return 0xFF3D8BFD;
+                return accentColor;
         }
     }
 }

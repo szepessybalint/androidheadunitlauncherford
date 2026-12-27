@@ -1,21 +1,44 @@
-# Mondeo SYNC Launcher v2.5 (Ossuret S6 / Ford Mondeo MK4)
+# Mondeo SYNC Launcher (v3.0)
 
-CarPlay-ihletésű, letisztult Android kezdőképernyő (launcher) **Ossuret S6 (6/64 GB, QF001 / ROCO K706, UIS7862)** fejegységre, a saját **Ford logóddal**, **valódi hardveres Rádió integrációval**, **fix MAC zárolásos `Vgate B22` / `OBD||` nagysebességű OBD2 műszerfallal**, **képernyőarány-beállítással**, valamint **beépített GitHub OTA frissítővel**.
+Gyári hatású, CarPlay-ihlette Android fejegység launcher **Ford Mondeo MK4 (2.0 TDCi, DPF nélkül)** és **Ossuret S6 (6GB/64GB, QF001 / ROCO K706, UIS7862)** készülékekhez.
 
-## 1. Újdonságok a v2.5-ben (`🔒 Fix MAC zárolás`)
+## Újdonságok a v3.0-ban
 
-- **Fix MAC zárolás (`Jármű adatok → OBD beállítás → Fix MAC zárolás`):**
-  - Ha kikábelezed és elrejted a **Vgate OBDScan B22** adapteredet a műszerfal alá, 1 érintéssel **rázárolhatod a fejegységet kizárólag annak az egy adapternek a MAC címére**!
-  - Zárolt módban **0 mp keresés**, nem vizsgálja a többi párosított eszközt / BLE eszközt, közvetlenül a korábban működő csatornán hívja újra (`4.5 s` timeout, `1.5 s` újrapróbálkozás; minden 3. körben biztonsági tartalékként végigpróbálja a többi csatornát is).
-  - Amikor a menüben kiválasztasz egy konkrét adaptert vagy kézzel beírod a MAC címét, a **Fix MAC zárolás** automatikusan bekapcsol!
-- **Beépítési tipp (Ford Mondeo MK4 kisajtó mögé):**
-  - A **lapos, 90°-os OBD2 hosszabbító / Y-elosztó kábel** (~2 000 – 3 000 Ft) segítségével a gyári kisajtó simán becsukható, a **Vgate OBDScan B22** pedig bent maradhat elrejtve a biztosítéktábla / burkolat mögött. *(Mivel a Vgate adapterek többnyire automatikus alvó/ébredő üzemmódúak, érdemes figyelni, hogy állásnál elalszik-e, vagy ne felejtsd hosszabb állásnál ellenőrizni a nyugalmi feszültséget.)*
-- **Minden v2.4 funkció:** automatikus BT jogosultságkérés, QF001 külső BT prop felismerés, 5-csatornás szállítás (`SPP / Insecure SPP / RFCOMM 1-2 / BLE GATT`), gyújtás-várakozás, 60 FPS műszerek és Ford Mondeo MK4 Mode 22 olajhő/CHT szkenner + motorhő modell.
+1. **Élő Jármű Állapot kártya a főképernyőn (#1)**
+   - A jobb felső sarokban a rádió widget helyett élő **Olajhőfok (°C)** és **Akkufeszültség (V)** kijelzés látható, alatta **Vízhő / Turbónyomás / Rail nyomás** összefoglalóval és **Műszaki / Olajcsere** állapotjelzéssel.
+   - A **Rádió** továbbra is egyetlen érintéssel elérhető a bal oldali dokkról.
+2. **CarPlay felett is megjelenő okos motor- és töltésriasztások (#2)**
+   - Háttérben futó `ForegroundService` (`VehicleTelemetryService`) figyeli az OBD2 adatokat akkor is, amikor a fejegység automatikusan megnyitja a **ZLink (CarPlay)** alkalmazást.
+   - Lebegő, CarPlay-stílusú figyelmeztetések minden app felett (`SYSTEM_ALERT_WINDOW`):
+     - **Hideg motor magas fordulat** (`< 65 °C` és `> 2900 RPM`)
+     - **Motor üzemkész** (egyszer, amikor eléri az üzemi hőfokot)
+     - **Túlmelegedés veszély** (`≥ 106 °C` víz / `≥ 126 °C` olaj)
+     - **Töltéshiba / generátor** (`< 12.6 V` vagy `> 15.3 V` járó motornál)
+3. **Beépített hibakód-olvasó és -törlő teljes magyar leírással (#3)**
+   - `Mode 03` (tárolt), `Mode 07` (függőben lévő) és `Mode 04` (törlés) támogatás közvetlen Ford PCM (`7E0`) és funkcionális címzéssel.
+   - Offline magyar hibakód-adatbázis (`assets/dtc_hu.txt`) + determinisztikus SAE/ISO magyar dekóder, hogy **minden hibakód** egyértelmű magyar magyarázatot kapjon internet nélkül is.
+4. **Szerviz & Műszaki vizsga napló automatikus OBD km-számlálóval (#7)**
+   - Műszaki vizsga lejárati dátum, olajcsere dátum + km + csereperiódus rögzítése, `Most cseréltem` gyorsgomb.
+   - Automatikus km-óra növelés OBD sebességjel alapján + napi egyszeri figyelmeztetés, ha közeledik a csere vagy a műszaki.
+5. **2.0 TDCi Common-Rail nyomás + MAF / EGR élő telemetria (#13)**
+   - Élő `0123` Rail nyomás (`bar`), `0110` MAF légtömeg (`g/s`), `012C/012D` EGR parancs és hiba (`%`), valamint `0142` PCM feszültség.
+6. **Turbó visszahűtés asszisztens ("Turbo Timer" #14)**
+   - Terhelés/boost alapú turbóhő-becslés és megállás után élő **visszaszámláló** banner CarPlay felett.
+7. **Téli indítási akkufeszültség-figyelő & Smart Charge monitor (#15)**
+   - Indítózáskor rögzíti a legalacsonyabb akkufeszültséget (`< 9.6 V` figyelmeztetéssel) és folyamatosan figyeli a Ford Smart Charge töltést.
+8. **Interaktív 2.0 TDCi Motor Egészség Teszt (#16)**
+   - 15 másodperces alapjárati vizsgálat: akku & töltés, Common-Rail nyomásstabilitás (`± bar` SCV/porlasztó ellenőrzéshez), MAF/EGR és turbó/hőháztartás zöld/sárga/piros kiértékeléssel.
+9. **Gyári Ford színsémák és fényszóróra lágyuló éjszakai tónus (#19)**
+   - Választható kiemelőszínek: **SYNC Kék**, **Convers+ Cián**, **Mondeo Piros**.
+   - QF001 fényszórójelre (`com.qf.action.headlight_state`) automatikusan lágyítja a kontrasztot éjszaka.
 
-## 2. Frissítés v2.5-re
+## Telepítés és OTA frissítés
 
-- **Belső frissítővel (ajánlott):** a fejegységen (Wi-Fi / hotspot mellett):
-  **Beállítások → Frissítés → Frissítés keresése → Letöltés és telepítés**!
-- Új telepítéshez: `https://github.com/szepessybalint/androidheadunitlauncherford/releases/latest`
+- A **v2.x → v3.0** frissítés közvetlenül a launcher **Beállítások → Frissítés** menüjéből elvégezhető (azonos `release.jks` aláíró kulccsal készül).
+- Frissítés után a **Beállítások → Rendszer → Értesítések más appok (CarPlay) felett** sorban érdemes egyszer engedélyezni a megjelenítést más appok felett.
+- A fixre szerelt ELM327 v1.5 / Vgate OBDScan B22 adapterhez a **Jármű adatok → OBD beállítás → 🔒 Fix MAC zárolás** opció használható.
 
-> **Fontos:** Minden későbbi APK-t ugyanazzal a helyi `app/release.jks` kulccsal kell aláírni (ez nincs feltöltve a nyilvános repóra!).
+## Build (offline portable toolchain)
+
+- Külső függőség nélkül, tiszta Java 17 + Android framework API-kkal (`android.useAndroidX=false`).
+- `gradle assembleRelease --offline --no-daemon`

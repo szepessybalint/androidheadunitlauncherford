@@ -68,6 +68,12 @@ public class RadioRulerView extends View {
         this.listener = l;
     }
 
+    public void setAccentColor(int color) {
+        needlePaint.setColor(color);
+        needleHeadPaint.setColor(color);
+        invalidate();
+    }
+
     public void setState(boolean isFm, float freq) {
         this.isFm = isFm;
         this.currentFreq = freq;

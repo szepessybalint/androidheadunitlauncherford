@@ -84,9 +84,9 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <!-- Radio widget card -->
+        <!-- Live Vehicle Status Card (#1 — replaces Radio widget with Oil Temp + Battery Voltage) -->
         <LinearLayout
-            android:id="@+id/dash_radio_card"
+            android:id="@+id/dash_vehicle_card"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginBottom="@dimen/gap"
@@ -95,98 +95,226 @@
             android:clickable="true"
             android:focusable="true"
             android:orientation="vertical"
-            android:padding="18dp">
-
-            <TextView
-                android:id="@+id/tv_wradio_kicker"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.06"
-                android:text="RÁDIÓ · FM"
-                android:textColor="@color/v2_accent"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+            android:paddingLeft="18dp"
+            android:paddingTop="14dp"
+            android:paddingRight="18dp"
+            android:paddingBottom="14dp">
 
             <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:gravity="bottom"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/tv_wradio_freq"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-light"
-                    android:includeFontPadding="false"
-                    android:text="94.8"
-                    android:textColor="@color/v2_text"
-                    android:textSize="@dimen/widget_freq_size" />
-
-                <TextView
-                    android:id="@+id/tv_wradio_unit"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="8dp"
-                    android:layout_marginBottom="4dp"
-                    android:text="MHz"
-                    android:textColor="@color/v2_text_sec"
-                    android:textSize="15sp" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/tv_wradio_station"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="Petőfi Rádió"
-                android:textColor="@color/v2_text"
-                android:textSize="16sp" />
-
-            <View
-                android:layout_width="1dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <ImageButton
-                    android:id="@+id/btn_wradio_prev"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:background="@drawable/v2_round_key"
-                    android:padding="10dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_skip_previous"
-                    android:tint="@color/v2_text" />
+                <TextView
+                    android:id="@+id/tv_wveh_kicker"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:letterSpacing="0.06"
+                    android:text="@string/veh_home_kicker"
+                    android:textColor="@color/v2_accent"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
 
-                <ImageButton
-                    android:id="@+id/btn_wradio_play"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_marginLeft="12dp"
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="22dp"
+                    android:background="@drawable/v2_segmented_bg"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingLeft="8dp"
+                    android:paddingRight="8dp">
+
+                    <View
+                        android:id="@+id/dot_wveh_status"
+                        android:layout_width="6dp"
+                        android:layout_height="6dp"
+                        android:background="@drawable/v2_dot_gray" />
+
+                    <TextView
+                        android:id="@+id/tv_wveh_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="5dp"
+                        android:text="Készenlét"
+                        android:textColor="@color/v2_text_sec"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Dual hero row: Oil Temperature + Battery Voltage -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="6dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.06"
+                        android:text="@string/veh_home_oil"
+                        android:textColor="@color/v2_text_sec"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="bottom"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_wveh_oil"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-light"
+                            android:fontFeatureSettings="tnum"
+                            android:includeFontPadding="false"
+                            android:text="—"
+                            android:textColor="@color/v2_text"
+                            android:textSize="36sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="4dp"
+                            android:layout_marginBottom="5dp"
+                            android:text="°C"
+                            android:textColor="@color/v2_text_sec"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_wveh_oil_sub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="OBD2 várakozás"
+                        android:textColor="@color/v2_text_sec"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="52dp"
+                    android:layout_marginLeft="8dp"
                     android:layout_marginRight="12dp"
-                    android:background="@drawable/v2_round_accent"
-                    android:padding="11dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_pause"
-                    android:tint="@color/v2_text" />
+                    android:background="@color/v2_sep" />
 
-                <ImageButton
-                    android:id="@+id/btn_wradio_next"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:background="@drawable/v2_round_key"
-                    android:padding="10dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_skip_next"
-                    android:tint="@color/v2_text" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.06"
+                        android:text="@string/veh_home_volts"
+                        android:textColor="@color/v2_text_sec"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="bottom"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_wveh_volts"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-light"
+                            android:fontFeatureSettings="tnum"
+                            android:includeFontPadding="false"
+                            android:text="—"
+                            android:textColor="@color/v2_text"
+                            android:textSize="36sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="4dp"
+                            android:layout_marginBottom="5dp"
+                            android:text="V"
+                            android:textColor="@color/v2_text_sec"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_wveh_volts_sub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="MCU / OBD2"
+                        android:textColor="@color/v2_text_sec"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_wveh_strip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:ellipsize="end"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:text="Vízhő: —  •  Turbó: —  •  Rail: —"
+                android:textColor="@color/v2_text_sec"
+                android:textSize="11.5sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tv_wveh_maint"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Szerviz adatok: érintsd meg"
+                    android:textColor="@color/v2_text_sec"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/btn_wveh_diag"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="8dp"
+                    android:background="@drawable/v2_pill_dark"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingLeft="12dp"
+                    android:paddingTop="6dp"
+                    android:paddingRight="12dp"
+                    android:paddingBottom="6dp"
+                    android:text="@string/veh_home_diag_btn"
+                    android:textColor="@color/v2_text"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
         </LinearLayout>
@@ -271,7 +399,7 @@
                     android:ellipsize="end"
                     android:gravity="center"
                     android:maxLines="2"
-                    android:text="@string/tile_vehicle_title"
+                    android:text="@string/tile_diag_title"
                     android:textColor="@color/v2_text"
                     android:textSize="13sp" />
             </LinearLayout>

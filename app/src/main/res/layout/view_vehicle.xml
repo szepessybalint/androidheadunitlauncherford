@@ -388,6 +388,74 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:letterSpacing="0.06"
+                    android:text="@string/veh_lbl_rail"
+                    android:textColor="@color/v2_text_sec"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="bottom"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_veh_rail"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-light"
+                        android:fontFeatureSettings="tnum"
+                        android:includeFontPadding="false"
+                        android:text="—"
+                        android:textColor="@color/v2_text"
+                        android:textSize="24sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="4dp"
+                        android:layout_marginBottom="2dp"
+                        android:text="bar"
+                        android:textColor="@color/v2_text_sec"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_veh_rail_sub"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Common-Rail (0123)"
+                    android:textColor="@color/v2_text_sec"
+                    android:textSize="10sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Row 2: Szívólevegő, Fojtószelep, Üzemanyag, Jármű állapot -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginRight="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/v2_subcard_bg"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingLeft="12dp"
+                android:paddingRight="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.06"
                     android:text="@string/veh_lbl_load"
                     android:textColor="@color/v2_text_sec"
                     android:textSize="10sp"
@@ -432,14 +500,6 @@
                     android:textColor="@color/v2_text_sec"
                     android:textSize="10sp" />
             </LinearLayout>
-        </LinearLayout>
-
-        <!-- Row 2: Szívólevegő, Fojtószelep, Üzemanyag, Jármű állapot -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -456,7 +516,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:letterSpacing="0.06"
-                    android:text="@string/veh_lbl_iat"
+                    android:text="@string/veh_lbl_maf"
                     android:textColor="@color/v2_text_sec"
                     android:textSize="10sp"
                     android:textStyle="bold" />
@@ -469,7 +529,7 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        android:id="@+id/tv_veh_iat"
+                        android:id="@+id/tv_veh_maf"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-light"
@@ -484,19 +544,19 @@
                         android:layout_height="wrap_content"
                         android:layout_marginLeft="4dp"
                         android:layout_marginBottom="2dp"
-                        android:text="°C"
+                        android:text="g/s"
                         android:textColor="@color/v2_text_sec"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <TextView
-                    android:id="@+id/tv_veh_iat_sub"
+                    android:id="@+id/tv_veh_maf_sub"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Szívócső (IAT)"
+                    android:text="EGR: —"
                     android:textColor="@color/v2_text_sec"
                     android:textSize="10sp" />
             </LinearLayout>
@@ -556,68 +616,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Gázpedál / Szelep"
-                    android:textColor="@color/v2_text_sec"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginRight="8dp"
-                android:layout_weight="1"
-                android:background="@drawable/v2_subcard_bg"
-                android:gravity="center_vertical"
-                android:orientation="vertical"
-                android:paddingLeft="12dp"
-                android:paddingRight="10dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:letterSpacing="0.06"
-                    android:text="@string/veh_lbl_fuel"
-                    android:textColor="@color/v2_text_sec"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:gravity="bottom"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tv_veh_fuel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-light"
-                        android:fontFeatureSettings="tnum"
-                        android:includeFontPadding="false"
-                        android:text="—"
-                        android:textColor="@color/v2_text"
-                        android:textSize="24sp" />
-
-                    <TextView
-                        android:id="@+id/tv_veh_fuel_unit"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="4dp"
-                        android:layout_marginBottom="2dp"
-                        android:text="%"
-                        android:textColor="@color/v2_text_sec"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tv_veh_fuel_sub"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="Hatótáv: —"
+                    android:text="Szívó (IAT): — °C"
                     android:textColor="@color/v2_text_sec"
                     android:textSize="10sp" />
             </LinearLayout>

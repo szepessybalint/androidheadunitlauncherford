@@ -38,6 +38,28 @@ public final class Prefs {
     private static final String KEY_OIL_MODE = "oil_mode";
     private static final String KEY_CUSTOM_OIL_PID = "custom_oil_pid";
 
+    // v3.0 Theme & Appearance (#19)
+    public static final String THEME_BLUE = "blue";
+    public static final String THEME_CYAN = "cyan";
+    public static final String THEME_RED = "red";
+    private static final String KEY_ACCENT_THEME = "accent_theme";
+    private static final String KEY_HEADLIGHT_NIGHT_TONE = "headlight_night_tone";
+
+    // v3.0 Alerts & Turbo Timer (#2, #14)
+    private static final String KEY_SMART_ALERTS = "smart_alerts_enabled";
+    private static final String KEY_LAST_MAINT_ALERT_DAY = "last_maint_alert_day";
+
+    // v3.0 Winter Cranking Battery Health (#15)
+    private static final String KEY_LAST_CRANK_MIN_VOLTS = "last_crank_min_volts";
+    private static final String KEY_LAST_CRANK_TIME_MS = "last_crank_time_ms";
+
+    // v3.0 Maintenance & Inspection Tracker (#7)
+    private static final String KEY_EXAM_EXPIRY_DATE = "maint_exam_expiry_date";
+    private static final String KEY_OIL_CHANGE_DATE = "maint_oil_change_date";
+    private static final String KEY_OIL_CHANGE_KM = "maint_oil_change_km";
+    private static final String KEY_OIL_INTERVAL_KM = "maint_oil_interval_km";
+    private static final String KEY_CURRENT_ODO_KM = "maint_current_odo_km";
+
     private Prefs() {
     }
 
@@ -241,5 +263,102 @@ public final class Prefs {
 
     public static void setObdMacLocked(Context context, boolean locked) {
         get(context).edit().putBoolean(KEY_OBD_MAC_LOCKED, locked).apply();
+    }
+
+    /* ===== v3.0 Theme & Appearance ===== */
+    public static String getAccentTheme(Context context) {
+        String val = get(context).getString(KEY_ACCENT_THEME, THEME_BLUE);
+        if (THEME_CYAN.equals(val) || THEME_RED.equals(val)) {
+            return val;
+        }
+        return THEME_BLUE;
+    }
+
+    public static void setAccentTheme(Context context, String theme) {
+        String clean = THEME_CYAN.equals(theme) || THEME_RED.equals(theme) ? theme : THEME_BLUE;
+        get(context).edit().putString(KEY_ACCENT_THEME, clean).apply();
+    }
+
+    public static boolean isHeadlightNightTone(Context context) {
+        return get(context).getBoolean(KEY_HEADLIGHT_NIGHT_TONE, true);
+    }
+
+    public static void setHeadlightNightTone(Context context, boolean enabled) {
+        get(context).edit().putBoolean(KEY_HEADLIGHT_NIGHT_TONE, enabled).apply();
+    }
+
+    /* ===== v3.0 Smart Alerts ===== */
+    public static boolean isSmartAlertsEnabled(Context context) {
+        return get(context).getBoolean(KEY_SMART_ALERTS, true);
+    }
+
+    public static void setSmartAlertsEnabled(Context context, boolean enabled) {
+        get(context).edit().putBoolean(KEY_SMART_ALERTS, enabled).apply();
+    }
+
+    public static long getLastMaintAlertDay(Context context) {
+        return get(context).getLong(KEY_LAST_MAINT_ALERT_DAY, -1L);
+    }
+
+    public static void setLastMaintAlertDay(Context context, long epochDay) {
+        get(context).edit().putLong(KEY_LAST_MAINT_ALERT_DAY, epochDay).apply();
+    }
+
+    /* ===== v3.0 Winter Cranking Battery Health ===== */
+    public static float getLastCrankMinVolts(Context context) {
+        return get(context).getFloat(KEY_LAST_CRANK_MIN_VOLTS, Float.NaN);
+    }
+
+    public static long getLastCrankTimeMs(Context context) {
+        return get(context).getLong(KEY_LAST_CRANK_TIME_MS, 0L);
+    }
+
+    public static void setLastCrankMinVolts(Context context, float volts, long timestampMs) {
+        get(context).edit()
+                .putFloat(KEY_LAST_CRANK_MIN_VOLTS, volts)
+                .putLong(KEY_LAST_CRANK_TIME_MS, timestampMs)
+                .apply();
+    }
+
+    /* ===== v3.0 Maintenance & Inspection Tracker ===== */
+    public static String getExamExpiryDate(Context context) {
+        return get(context).getString(KEY_EXAM_EXPIRY_DATE, "");
+    }
+
+    public static void setExamExpiryDate(Context context, String yyyyMmDd) {
+        get(context).edit().putString(KEY_EXAM_EXPIRY_DATE, yyyyMmDd != null ? yyyyMmDd.trim() : "").apply();
+    }
+
+    public static String getOilChangeDate(Context context) {
+        return get(context).getString(KEY_OIL_CHANGE_DATE, "");
+    }
+
+    public static void setOilChangeDate(Context context, String yyyyMmDd) {
+        get(context).edit().putString(KEY_OIL_CHANGE_DATE, yyyyMmDd != null ? yyyyMmDd.trim() : "").apply();
+    }
+
+    public static int getOilChangeKm(Context context) {
+        return get(context).getInt(KEY_OIL_CHANGE_KM, 0);
+    }
+
+    public static void setOilChangeKm(Context context, int km) {
+        get(context).edit().putInt(KEY_OIL_CHANGE_KM, Math.max(0, km)).apply();
+    }
+
+    public static int getOilIntervalKm(Context context) {
+        int v = get(context).getInt(KEY_OIL_INTERVAL_KM, 10000);
+        return Math.max(1000, Math.min(50000, v));
+    }
+
+    public static void setOilIntervalKm(Context context, int km) {
+        get(context).edit().putInt(KEY_OIL_INTERVAL_KM, Math.max(1000, Math.min(50000, km))).apply();
+    }
+
+    public static float getCurrentOdometerKm(Context context) {
+        return get(context).getFloat(KEY_CURRENT_ODO_KM, 0f);
+    }
+
+    public static void setCurrentOdometerKm(Context context, float km) {
+        get(context).edit().putFloat(KEY_CURRENT_ODO_KM, Math.max(0f, km)).apply();
     }
 }

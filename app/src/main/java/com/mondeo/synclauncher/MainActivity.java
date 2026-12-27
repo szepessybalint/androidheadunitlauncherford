@@ -46,6 +46,7 @@ public class MainActivity extends Activity {
     public static final int SCREEN_RADIO = 2;
     public static final int SCREEN_SETTINGS = 3;
     public static final int SCREEN_VEHICLE = 4;
+    public static final int SCREEN_DIAG = 5;
 
     private static final long CLOCK_TICK_MS = 10_000L;
     private static boolean splashShownThisProcess = false;
@@ -64,8 +65,16 @@ public class MainActivity extends Activity {
     private View viewApps;
     private View viewRadio;
     private View viewVehicle;
+    private View viewDiag;
     private View viewSettings;
     private View splashOverlay;
+    private View inappAlertBanner;
+    private View inappAlertStrip;
+    private TextView tvInappAlertTitle;
+    private TextView tvInappAlertSub;
+    private final Runnable hideInappBanner = () -> {
+        if (inappAlertBanner != null) inappAlertBanner.setVisibility(View.GONE);
+    };
 
     private TextView tvDockClock;
     private ImageView ivDockBt;
@@ -93,6 +102,11 @@ public class MainActivity extends Activity {
     private TextView tvEdgeVal;
     private Switch swSplash;
     private Switch swFullscreen;
+    private LinearLayout segAccentTheme;
+    private Switch swHeadlightDim;
+    private Switch swSmartAlerts;
+    private View rowOverlayPerm;
+    private TextView tvOverlayPerm;
 
     private TextView tvUpdateSource;
     private View rowUpdatePerm;
@@ -106,8 +120,50 @@ public class MainActivity extends Activity {
 
     private RadioController radioController;
     private VehicleDataController vehicleController;
+    private DiagnosticsController diagController;
     private UpdateManager updateManager;
     private UpdateManager.UpdateInfo pendingUpdateInfo;
+    private boolean headlightsOn = false;
+
+    private final VehicleTelemetryService.TelemetryListener telemetryListener =
+            new VehicleTelemetryService.TelemetryListener() {
+                @Override
+                public void onTelemetrySnapshot(VehicleTelemetryService.Snapshot s) {
+                    if (vehicleController != null) vehicleController.onTelemetrySnapshot(s);
+                    if (diagController != null) diagController.onTelemetrySnapshot(s);
+                }
+
+                @Override
+                public void onHeadlightChanged(boolean on) {
+                    headlightsOn = on;
+                    ThemeManager.applyToActivity(MainActivity.this, headlightsOn);
+                }
+            };
+
+    private final OverlayAlertManager.InAppFallback inAppAlertFallback =
+            new OverlayAlertManager.InAppFallback() {
+                @Override
+                public void onShow(String tag, int severity, String title, String subtitle, long durationMs) {
+                    if (inappAlertBanner == null) return;
+                    if (inappAlertStrip != null) {
+                        inappAlertStrip.setBackgroundColor(OverlayAlertManager.resolveColor(severity));
+                    }
+                    if (tvInappAlertTitle != null) tvInappAlertTitle.setText(title);
+                    if (tvInappAlertSub != null) {
+                        tvInappAlertSub.setText(subtitle);
+                        tvInappAlertSub.setVisibility(subtitle == null || subtitle.isEmpty() ? View.GONE : View.VISIBLE);
+                    }
+                    inappAlertBanner.setVisibility(View.VISIBLE);
+                    handler.removeCallbacks(hideInappBanner);
+                    if (durationMs > 0) handler.postDelayed(hideInappBanner, durationMs);
+                }
+
+                @Override
+                public void onDismiss(String tag) {
+                    handler.removeCallbacks(hideInappBanner);
+                    if (inappAlertBanner != null) inappAlertBanner.setVisibility(View.GONE);
+                }
+            };
 
     private int activeScreen = SCREEN_HOME;
     private int lastEffectiveWidthDp = 1024;
@@ -140,14 +196,22 @@ public class MainActivity extends Activity {
         updateManager = new UpdateManager(this);
         radioController = new RadioController(this);
         vehicleController = new VehicleDataController(this);
+        diagController = new DiagnosticsController(this);
+
+        // Start persistent foreground telemetry service (runs behind ZLink/CarPlay too!)
+        VehicleTelemetryService.ensureStarted(this);
 
         bindViews();
         radioController.bindViews(findViewById(android.R.id.content));
+        vehicleController.bindHomeCard(viewHome);
         vehicleController.bindViews(viewVehicle);
+        diagController.bindViews(viewDiag);
         setupDock();
         setupDashboard();
         setupSettings();
         setupAppsPagerScroll();
+
+        ThemeManager.applyToActivity(this, headlightsOn);
 
         physicalScreen.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if ((r - l) != (or - ol) || (b - t) != (ob - ot)) {
@@ -173,8 +237,20 @@ public class MainActivity extends Activity {
         viewApps = findViewById(R.id.view_apps);
         viewRadio = findViewById(R.id.view_radio);
         viewVehicle = findViewById(R.id.view_vehicle);
+        viewDiag = findViewById(R.id.view_diag);
         viewSettings = findViewById(R.id.view_settings);
         splashOverlay = findViewById(R.id.splash_overlay);
+        inappAlertBanner = findViewById(R.id.inapp_alert_banner);
+        inappAlertStrip = findViewById(R.id.inapp_alert_strip);
+        tvInappAlertTitle = findViewById(R.id.tv_inapp_alert_title);
+        tvInappAlertSub = findViewById(R.id.tv_inapp_alert_sub);
+        View btnAlertClose = findViewById(R.id.btn_inapp_alert_close);
+        if (btnAlertClose != null) {
+            btnAlertClose.setOnClickListener(v -> inappAlertBanner.setVisibility(View.GONE));
+        }
+        if (inappAlertBanner != null) {
+            inappAlertBanner.setOnClickListener(v -> inappAlertBanner.setVisibility(View.GONE));
+        }
 
         tvDockClock = findViewById(R.id.tv_dock_clock);
         ivDockBt = findViewById(R.id.iv_dock_bt);
@@ -201,6 +277,11 @@ public class MainActivity extends Activity {
         tvEdgeVal = findViewById(R.id.tv_edge_val);
         swSplash = findViewById(R.id.sw_splash);
         swFullscreen = findViewById(R.id.sw_fullscreen);
+        segAccentTheme = findViewById(R.id.seg_accent_theme);
+        swHeadlightDim = findViewById(R.id.sw_headlight_dim);
+        swSmartAlerts = findViewById(R.id.sw_smart_alerts);
+        rowOverlayPerm = findViewById(R.id.row_overlay_perm);
+        tvOverlayPerm = findViewById(R.id.tv_overlay_perm);
 
         tvUpdateSource = findViewById(R.id.tv_update_source);
         rowUpdatePerm = findViewById(R.id.row_update_perm);
@@ -266,9 +347,9 @@ public class MainActivity extends Activity {
         });
 
         bindSlotTile(R.id.tile_dsp, Slots.DSP);
-        View tileVehicle = findViewById(R.id.tile_torque);
-        tileVehicle.setOnClickListener(v -> showScreen(SCREEN_VEHICLE));
-        tileVehicle.setOnLongClickListener(v -> {
+        View tileDiag = findViewById(R.id.tile_torque);
+        tileDiag.setOnClickListener(v -> showScreen(SCREEN_DIAG));
+        tileDiag.setOnLongClickListener(v -> {
             AppPickerDialog.show(this, Slots.TORQUE, this::refreshDynamicLabels);
             return true;
         });
@@ -290,14 +371,20 @@ public class MainActivity extends Activity {
         viewApps.setVisibility(screen == SCREEN_APPS ? View.VISIBLE : View.GONE);
         viewRadio.setVisibility(screen == SCREEN_RADIO ? View.VISIBLE : View.GONE);
         viewVehicle.setVisibility(screen == SCREEN_VEHICLE ? View.VISIBLE : View.GONE);
+        if (viewDiag != null) viewDiag.setVisibility(screen == SCREEN_DIAG ? View.VISIBLE : View.GONE);
         viewSettings.setVisibility(screen == SCREEN_SETTINGS ? View.VISIBLE : View.GONE);
 
         dockIndRadio.setVisibility(screen == SCREEN_RADIO ? View.VISIBLE : View.INVISIBLE);
-        dockIndVehicle.setVisibility(screen == SCREEN_VEHICLE ? View.VISIBLE : View.INVISIBLE);
+        dockIndVehicle.setVisibility((screen == SCREEN_VEHICLE || screen == SCREEN_DIAG) ? View.VISIBLE : View.INVISIBLE);
         dockIndSettings.setVisibility(screen == SCREEN_SETTINGS ? View.VISIBLE : View.INVISIBLE);
         ivDockHome.setImageResource(screen == SCREEN_HOME ? R.drawable.ic_apps : R.drawable.ic_dashboard);
 
         vehicleController.setScreenActive(screen == SCREEN_VEHICLE);
+        if (diagController != null) diagController.setScreenActive(screen == SCREEN_DIAG);
+        VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+        if (svc != null) {
+            svc.setUiHighSpeed(screen == SCREEN_HOME || screen == SCREEN_VEHICLE || screen == SCREEN_DIAG);
+        }
 
         if (screen == SCREEN_APPS) {
             mainArea.post(this::buildAppsPages);
@@ -431,6 +518,7 @@ public class MainActivity extends Activity {
         List<DrawerItem> items = new ArrayList<>();
         items.add(new DrawerItem(getString(R.string.tile_radio_title), R.drawable.glyph_radio, R.drawable.ic_radio, null, Slots.RADIO, SCREEN_RADIO));
         items.add(new DrawerItem(getString(R.string.tile_vehicle_full_title), R.drawable.glyph_torque, R.drawable.ic_gauge, null, null, SCREEN_VEHICLE));
+        items.add(new DrawerItem(getString(R.string.tile_diag_full_title), R.drawable.glyph_torque, R.drawable.ic_torque, null, null, SCREEN_DIAG));
         items.add(new DrawerItem("CarPlay", R.drawable.glyph_carplay, R.drawable.ic_carplay, null, Slots.CARPLAY, -1));
         items.add(new DrawerItem(getString(R.string.tile_nav_title), R.drawable.glyph_nav, R.drawable.ic_nav, null, Slots.NAV, -1));
         items.add(new DrawerItem(getString(R.string.tile_dsp_title), R.drawable.glyph_dsp, R.drawable.ic_dsp, null, Slots.DSP, -1));
@@ -639,6 +727,55 @@ public class MainActivity extends Activity {
             FullscreenHelper.apply(this);
         });
 
+        // Accent color theme selector (#19)
+        if (segAccentTheme != null) {
+            String[] themes = {Prefs.THEME_BLUE, Prefs.THEME_CYAN, Prefs.THEME_RED};
+            String[] themeLabels = {
+                    getString(R.string.settings_theme_blue),
+                    getString(R.string.settings_theme_cyan),
+                    getString(R.string.settings_theme_red)
+            };
+            buildSegmented(segAccentTheme, themes, themeLabels, Prefs.getAccentTheme(this), val -> {
+                Prefs.setAccentTheme(this, val);
+                ThemeManager.applyToActivity(this, headlightsOn);
+            });
+        }
+
+        if (swHeadlightDim != null) {
+            swHeadlightDim.setChecked(Prefs.isHeadlightNightTone(this));
+            swHeadlightDim.setOnCheckedChangeListener((btn, checked) -> {
+                Prefs.setHeadlightNightTone(this, checked);
+                ThemeManager.applyToActivity(this, headlightsOn);
+            });
+        }
+
+        if (swSmartAlerts != null) {
+            swSmartAlerts.setChecked(Prefs.isSmartAlertsEnabled(this));
+            swSmartAlerts.setOnCheckedChangeListener((btn, checked) -> Prefs.setSmartAlertsEnabled(this, checked));
+        }
+
+        if (rowOverlayPerm != null) {
+            rowOverlayPerm.setOnClickListener(v -> {
+                try {
+                    Intent perm = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:" + getPackageName()));
+                    startActivity(perm);
+                } catch (ActivityNotFoundException e) {
+                    Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + getPackageName()));
+                    safeStart(details);
+                }
+            });
+        }
+
+        View btnTestOverlay = findViewById(R.id.btn_test_overlay);
+        if (btnTestOverlay != null) {
+            btnTestOverlay.setOnClickListener(v -> {
+                VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+                if (svc != null) svc.showTestOverlayAlert();
+            });
+        }
+
         findViewById(R.id.row_android_settings).setOnClickListener(v ->
                 safeStart(new Intent(Settings.ACTION_SETTINGS)));
 
@@ -692,6 +829,14 @@ public class MainActivity extends Activity {
                 ? R.string.settings_update_perm_ok
                 : R.string.settings_update_perm_missing);
         tvUpdatePerm.setTextColor(getColor(canInstall ? R.color.v2_green : R.color.v2_yellow));
+
+        if (tvOverlayPerm != null) {
+            boolean canOverlay = OverlayAlertManager.canDrawOverlays(this);
+            tvOverlayPerm.setText(canOverlay
+                    ? R.string.settings_overlay_perm_ok
+                    : R.string.settings_overlay_perm_missing);
+            tvOverlayPerm.setTextColor(getColor(canOverlay ? R.color.v2_green : R.color.v2_yellow));
+        }
 
         File downloaded = new File(new File(getCacheDir(), "updates"), "update.apk");
         btnUpdateInstall.setVisibility(downloaded.exists() ? View.VISIBLE : View.GONE);
@@ -907,7 +1052,7 @@ public class MainActivity extends Activity {
         AppResolver.AppEntry dsp = AppResolver.resolve(this, Slots.DSP);
         tvTileDsp.setText(dsp != null ? dsp.label : getString(R.string.tile_dsp_title));
 
-        tvTileTorque.setText(R.string.tile_vehicle_title);
+        tvTileTorque.setText(R.string.tile_diag_title);
 
         AppResolver.AppEntry nav = AppResolver.resolve(this, Slots.NAV);
         tvTileNav.setText(nav != null ? nav.label : getString(R.string.tile_nav_title));
@@ -923,7 +1068,8 @@ public class MainActivity extends Activity {
             btOn = (ba != null && ba.isEnabled());
         } catch (SecurityException ignored) {
         }
-        ivDockBt.setColorFilter(getColor(btOn ? R.color.v2_accent : R.color.v2_text_sec));
+        ivDockBt.setTag(btOn);
+        ivDockBt.setColorFilter(btOn ? ThemeManager.getPalette(this).accent : getColor(R.color.v2_text_sec));
     }
 
     private void maybeShowSplash() {
@@ -975,6 +1121,25 @@ public class MainActivity extends Activity {
         applyScreenProportions();
         radioController.onResume();
         vehicleController.onResume();
+        VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+        if (svc != null) {
+            svc.setInAppAlertFallback(inAppAlertFallback);
+            svc.addListener(telemetryListener);
+            svc.resumeFromExternalObdApp();
+            svc.setUiHighSpeed(activeScreen == SCREEN_HOME || activeScreen == SCREEN_VEHICLE || activeScreen == SCREEN_DIAG);
+            headlightsOn = svc.isHeadlightsOn();
+        } else {
+            VehicleTelemetryService.ensureStarted(this);
+            handler.postDelayed(() -> {
+                VehicleTelemetryService late = VehicleTelemetryService.getInstance();
+                if (late != null && !isDestroyed()) {
+                    late.setInAppAlertFallback(inAppAlertFallback);
+                    late.addListener(telemetryListener);
+                    late.setUiHighSpeed(activeScreen == SCREEN_HOME || activeScreen == SCREEN_VEHICLE || activeScreen == SCREEN_DIAG);
+                }
+            }, 350L);
+        }
+        ThemeManager.applyToActivity(this, headlightsOn);
 
         if (activeScreen == SCREEN_SETTINGS) {
             refreshSettingsUi();
@@ -993,6 +1158,11 @@ public class MainActivity extends Activity {
         handler.removeCallbacks(clockTick);
         radioController.onPause();
         vehicleController.onPause();
+        VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+        if (svc != null) {
+            svc.setUiHighSpeed(false);
+            svc.removeListener(telemetryListener);
+        }
         unregisterPackageReceiver();
     }
 
@@ -1005,6 +1175,9 @@ public class MainActivity extends Activity {
         }
         if (vehicleController != null) {
             vehicleController.onDestroy();
+        }
+        if (diagController != null) {
+            diagController.onDestroy();
         }
     }
 
@@ -1035,7 +1208,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (activeScreen != SCREEN_HOME) {
+        if (activeScreen == SCREEN_DIAG) {
+            showScreen(SCREEN_VEHICLE);
+        } else if (activeScreen != SCREEN_HOME) {
             showScreen(SCREEN_HOME);
         }
         // On Dashboard: back button does nothing.

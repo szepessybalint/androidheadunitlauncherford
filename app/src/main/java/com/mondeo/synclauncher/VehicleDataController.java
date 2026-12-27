@@ -1,15 +1,8 @@
 package com.mondeo.synclauncher;
 
-import android.Manifest;
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
-import android.bluetooth.BluetoothDevice;
-import android.content.BroadcastReceiver;
-import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -19,84 +12,51 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
 /**
- * Unified telemetry controller for the Vehicle Information screen (v2.3).
- * Uses the dedicated high-speed YMOBD B02-V direct Bluetooth OBD2 client
- * alongside Ossuret S6 QF001 MCU/CAN data and optional Demo simulation,
- * with a 30 Hz UI smoothing ticker for OEM factory-cluster smoothness.
+ * UI controller for both the Home Live Vehicle Card (#1) and the full
+ * 2.0 TDCi Vehicle Telemetry screen (v3.0). Consumes live snapshots from the
+ * persistent VehicleTelemetryService while preserving 30 Hz numeric smoothing
+ * and 60 FPS ArcGaugeView spring interpolation.
  */
-public final class VehicleDataController implements QfMcuBridge.Listener {
+public final class VehicleDataController {
     public static final int REQ_BT_CONNECT = 2201;
+    private static final long UI_TICK_MS = 33L; // ~30 Hz smooth bottom cards
 
-    private static final String ACTION_DATA_SHARE = "com.qf.vehicle.action.DATA_SHARE";
-    private static final String EXTRA_DATA_SHARE = "extra_DATA_SHARE";
-    private static final int SHARE_MAGIC = 0x2E;
-    private static final int SHARE_BODY = 2;
-    private static final int SHARE_DOORS = 3;
-    private static final long UI_TICK_MS = 33L; // ~30 Hz smooth bottom cards & demo loop
-
-    private final Activity activity;
+    private final MainActivity activity;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private final Elm327Client elmClient;
 
-    private boolean isScreenActive = false;
+    private boolean isVehicleScreenActive = false;
     private boolean isResumed = false;
-    private boolean shareReceiverRegistered = false;
+    private boolean permPromptShownOnce = false;
 
-    // Cached live values from MCU / CAN
-    private volatile float mcuVolts = Float.NaN;
-    private volatile Boolean mcuHandbrake = null;
-    private volatile float canSpeed = Float.NaN;
-    private volatile float canRpm = Float.NaN;
-    private volatile float canFuel = Float.NaN;
-    private volatile float canRange = Float.NaN;
-    private volatile float canInstantCons = Float.NaN;
-    private volatile int canDoorBits = -1;
-    private volatile long canBodyAtMs = 0L;
-
-    // Target values from YMOBD B02-V / Demo
-    private volatile float obdRpm = Float.NaN;
-    private volatile float obdBoost = Float.NaN;
-    private volatile float obdMap = Float.NaN;
-    private volatile float obdOil = Float.NaN;
-    private volatile float obdCoolant = Float.NaN;
-    private volatile float obdSpeed = Float.NaN;
-    private volatile float obdVolts = Float.NaN;
-    private volatile float obdLoad = Float.NaN;
-    private volatile float obdIat = Float.NaN;
-    private volatile float obdThrottle = Float.NaN;
-    private volatile float obdFuel = Float.NaN;
+    private VehicleTelemetryService.Snapshot lastSnap = new VehicleTelemetryService.Snapshot();
 
     // Smoothed values for fast numeric bottom cards
     private float smoothSpeed = Float.NaN;
     private float smoothLoad = Float.NaN;
     private float smoothThrottle = Float.NaN;
     private float smoothMap = Float.NaN;
+    private float smoothRail = Float.NaN;
+    private float smoothMaf = Float.NaN;
     private long lastUiTickMs = 0L;
 
-    private volatile boolean elmConnected = false;
-    private volatile String elmStatusLabel = "";
-    private volatile String adapterName = "";
-    private volatile float sampleHz = 0f;
-    private volatile String oilSourceLabel = "";
-    private volatile boolean hasPhysicalOil = false;
+    // Home Live Vehicle Card views (#1)
+    private View dotHomeStatus;
+    private TextView tvHomeStatus;
+    private TextView tvHomeOil;
+    private TextView tvHomeOilSub;
+    private TextView tvHomeVolts;
+    private TextView tvHomeVoltsSub;
+    private TextView tvHomeStrip;
+    private TextView tvHomeMaint;
 
-    // Peaks (reset on tap)
-    private float peakBoostBar = Float.NaN;
-    private float peakRpm = Float.NaN;
-    private float peakSpeedKmh = Float.NaN;
-
-    private boolean permPromptShownOnce = false;
-    private volatile boolean ecuAwake = false;
-    private volatile String transportLabel = "";
-    private long demoStartMs = 0L;
-
-    // Bound UI views
+    // Vehicle Screen views
     private View dotStatus;
     private TextView tvStatus;
     private ArcGaugeView gaugeRpm;
@@ -108,115 +68,50 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
     private TextView tvSpeedSub;
     private TextView tvVolts;
     private TextView tvVoltsSub;
+    private TextView tvRail;
+    private TextView tvRailSub;
     private TextView tvLoad;
     private TextView tvLoadSub;
-    private TextView tvIat;
-    private TextView tvIatSub;
+    private TextView tvMaf;
+    private TextView tvMafSub;
     private TextView tvThrottle;
     private TextView tvThrottleSub;
-    private TextView tvFuel;
-    private TextView tvFuelUnit;
-    private TextView tvFuelSub;
     private TextView tvStatusCard;
     private TextView tvStatusSub;
 
     private final Runnable uiTicker = new Runnable() {
         @Override
         public void run() {
-            if (!isScreenActive || !isResumed) {
-                return;
-            }
-            if (Prefs.VEH_SOURCE_DEMO.equals(Prefs.getVehicleSource(activity))) {
-                updateDemoValues();
-            }
-            renderUi(true);
+            if (!isVehicleScreenActive || !isResumed) return;
+            renderVehicleScreen(lastSnap, true);
             mainHandler.postDelayed(this, UI_TICK_MS);
         }
     };
 
-    private final BroadcastReceiver dataShareReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            if (intent == null) return;
-            byte[] data = intent.getByteArrayExtra(EXTRA_DATA_SHARE);
-            if (data == null || data.length < 2 || (data[0] & 0xFF) != SHARE_MAGIC) {
-                return;
-            }
-            int type = data[1] & 0xFF;
-            if (type == SHARE_DOORS && data.length >= 3) {
-                canDoorBits = data[2] & 0xFF;
-            } else if (type == SHARE_BODY && data.length >= 20) {
-                boolean allEmpty = true;
-                for (int i = 2; i < data.length; i++) {
-                    int b = data[i] & 0xFF;
-                    if (b != 0 && b != 0xFF) {
-                        allEmpty = false;
-                        break;
-                    }
-                }
-                if (allEmpty) return;
-                Integer spd = uBE(data, 7, 2);
-                Integer rpm = uBE(data, 9, 2);
-                Float fuel = tenths(data, 11, 2);
-                Float range = tenths(data, 18, 2);
-                Float inst = data.length >= 53 ? tenths(data, 51, 2) : null;
-                if (spd != null) canSpeed = spd;
-                if (rpm != null) canRpm = rpm;
-                if (fuel != null) canFuel = fuel;
-                if (range != null) canRange = range;
-                if (inst != null) canInstantCons = inst;
-                canBodyAtMs = SystemClock.elapsedRealtime();
-            }
-        }
-    };
-
-    public VehicleDataController(Activity activity) {
+    public VehicleDataController(MainActivity activity) {
         this.activity = activity;
-        this.elmClient = new Elm327Client(activity, new Elm327Client.Callback() {
-            @Override
-            public void onStateChanged(boolean connected, String statusLabel) {
-                elmConnected = connected;
-                elmStatusLabel = statusLabel;
-                if (!connected) {
-                    sampleHz = 0f;
-                }
-                if (isScreenActive) {
-                    mainHandler.post(() -> renderUi(false));
-                }
-            }
+    }
 
-            @Override
-            public void onReading(Elm327Client.Reading r) {
-                if (Prefs.VEH_SOURCE_DEMO.equals(Prefs.getVehicleSource(activity))) {
-                    return;
-                }
-                if (!Float.isNaN(r.rpm)) obdRpm = r.rpm;
-                if (!Float.isNaN(r.boostBar)) obdBoost = r.boostBar;
-                if (!Float.isNaN(r.mapKpa)) obdMap = r.mapKpa;
-                obdOil = r.oilTempC;
-                if (!Float.isNaN(r.coolantTempC)) obdCoolant = r.coolantTempC;
-                if (!Float.isNaN(r.speedKmh)) obdSpeed = r.speedKmh;
-                if (!Float.isNaN(r.batteryVolts)) obdVolts = r.batteryVolts;
-                if (!Float.isNaN(r.engineLoadPct)) obdLoad = r.engineLoadPct;
-                if (!Float.isNaN(r.intakeTempC)) obdIat = r.intakeTempC;
-                if (!Float.isNaN(r.throttlePct)) obdThrottle = r.throttlePct;
-                if (!Float.isNaN(r.fuelPct)) obdFuel = r.fuelPct;
-                if (r.adapterName != null && !r.adapterName.isEmpty()) adapterName = r.adapterName;
-                if (r.transportLabel != null) transportLabel = r.transportLabel;
-                ecuAwake = r.ecuAwake;
-                sampleHz = r.sampleHz;
-                oilSourceLabel = r.oilSourceLabel != null ? r.oilSourceLabel : "";
-                hasPhysicalOil = r.hasPhysicalOilSensor;
+    public void bindHomeCard(View homeRoot) {
+        if (homeRoot == null) return;
+        dotHomeStatus = homeRoot.findViewById(R.id.dot_wveh_status);
+        tvHomeStatus = homeRoot.findViewById(R.id.tv_wveh_status);
+        tvHomeOil = homeRoot.findViewById(R.id.tv_wveh_oil);
+        tvHomeOilSub = homeRoot.findViewById(R.id.tv_wveh_oil_sub);
+        tvHomeVolts = homeRoot.findViewById(R.id.tv_wveh_volts);
+        tvHomeVoltsSub = homeRoot.findViewById(R.id.tv_wveh_volts_sub);
+        tvHomeStrip = homeRoot.findViewById(R.id.tv_wveh_strip);
+        tvHomeMaint = homeRoot.findViewById(R.id.tv_wveh_maint);
 
-                if (isScreenActive) {
-                    mainHandler.post(() -> {
-                        if (gaugeRpm != null && !Float.isNaN(obdRpm)) gaugeRpm.setValue(obdRpm);
-                        if (gaugeBoost != null && !Float.isNaN(obdBoost)) gaugeBoost.setValue(obdBoost);
-                        if (gaugeOil != null) gaugeOil.setValue(obdOil);
-                    });
-                }
-            }
-        });
+        View card = homeRoot.findViewById(R.id.dash_vehicle_card);
+        if (card != null) {
+            card.setOnClickListener(v -> activity.showScreen(MainActivity.SCREEN_VEHICLE));
+        }
+        View btnDiag = homeRoot.findViewById(R.id.btn_wveh_diag);
+        if (btnDiag != null) {
+            btnDiag.setOnClickListener(v -> activity.showScreen(MainActivity.SCREEN_DIAG));
+        }
+        renderHomeCard(lastSnap);
     }
 
     public void bindViews(View root) {
@@ -232,15 +127,14 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
         tvSpeedSub = root.findViewById(R.id.tv_veh_speed_sub);
         tvVolts = root.findViewById(R.id.tv_veh_volts);
         tvVoltsSub = root.findViewById(R.id.tv_veh_volts_sub);
+        tvRail = root.findViewById(R.id.tv_veh_rail);
+        tvRailSub = root.findViewById(R.id.tv_veh_rail_sub);
         tvLoad = root.findViewById(R.id.tv_veh_load);
         tvLoadSub = root.findViewById(R.id.tv_veh_load_sub);
-        tvIat = root.findViewById(R.id.tv_veh_iat);
-        tvIatSub = root.findViewById(R.id.tv_veh_iat_sub);
+        tvMaf = root.findViewById(R.id.tv_veh_maf);
+        tvMafSub = root.findViewById(R.id.tv_veh_maf_sub);
         tvThrottle = root.findViewById(R.id.tv_veh_throttle);
         tvThrottleSub = root.findViewById(R.id.tv_veh_throttle_sub);
-        tvFuel = root.findViewById(R.id.tv_veh_fuel);
-        tvFuelUnit = root.findViewById(R.id.tv_veh_fuel_unit);
-        tvFuelSub = root.findViewById(R.id.tv_veh_fuel_sub);
         tvStatusCard = root.findViewById(R.id.tv_veh_status_card);
         tvStatusSub = root.findViewById(R.id.tv_veh_status_sub);
 
@@ -269,9 +163,10 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                     activity.requestPermissions(missing, REQ_BT_CONNECT);
                     return;
                 }
-                if (!elmConnected) {
-                    elmClient.triggerReconnect(true);
-                    Toast.makeText(activity, "OBD|| / YMOBD aktív keresés indítva…", Toast.LENGTH_SHORT).show();
+                VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+                if (!lastSnap.elmConnected) {
+                    if (svc != null) svc.triggerReconnect(true);
+                    Toast.makeText(activity, "OBD2 aktív keresés indítva…", Toast.LENGTH_SHORT).show();
                 } else {
                     showDiagnosticsDialog();
                 }
@@ -285,7 +180,7 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
 
         View btnDiag = root.findViewById(R.id.btn_vehicle_torque);
         if (btnDiag != null) {
-            btnDiag.setOnClickListener(v -> showDiagnosticsDialog());
+            btnDiag.setOnClickListener(v -> activity.showScreen(MainActivity.SCREEN_DIAG));
             btnDiag.setOnLongClickListener(v -> {
                 AppPickerDialog.show(activity, Slots.TORQUE, null);
                 return true;
@@ -295,8 +190,8 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
         View cardRpm = root.findViewById(R.id.card_gauge_rpm);
         if (cardRpm != null) {
             cardRpm.setOnClickListener(v -> {
-                peakRpm = Float.NaN;
-                renderUi(false);
+                VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+                if (svc != null) svc.resetPeakRpm();
                 Toast.makeText(activity, "Max fordulatszám nullázva", Toast.LENGTH_SHORT).show();
             });
         }
@@ -304,8 +199,8 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
         View cardBoost = root.findViewById(R.id.card_gauge_boost);
         if (cardBoost != null) {
             cardBoost.setOnClickListener(v -> {
-                peakBoostBar = Float.NaN;
-                renderUi(false);
+                VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+                if (svc != null) svc.resetPeakBoost();
                 Toast.makeText(activity, "Csúcs turbónyomás nullázva", Toast.LENGTH_SHORT).show();
             });
         }
@@ -317,28 +212,15 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
 
         View cardStatus = root.findViewById(R.id.card_veh_status);
         if (cardStatus != null) {
-            cardStatus.setOnClickListener(v -> showDiagnosticsDialog());
+            cardStatus.setOnClickListener(v -> activity.showScreen(MainActivity.SCREEN_DIAG));
         }
 
-        // Seed cached QF MCU values immediately
-        QfMcuBridge mcu = QfMcuBridge.getInstance(activity);
-        float lastV = mcu.getLastBatteryVolts();
-        if (!Float.isNaN(lastV)) {
-            mcuVolts = lastV;
-        }
-        Boolean lastHb = mcu.getLastHandbrake();
-        if (lastHb != null) {
-            mcuHandbrake = lastHb;
-        }
-
-        renderUi(false);
+        renderVehicleScreen(lastSnap, false);
     }
 
     public void setScreenActive(boolean active) {
-        this.isScreenActive = active;
-        elmClient.setHighSpeedMode(active);
+        this.isVehicleScreenActive = active;
         if (active && isResumed) {
-            demoStartMs = SystemClock.elapsedRealtime();
             lastUiTickMs = SystemClock.uptimeMillis();
             startTicker();
             if (!permPromptShownOnce && Prefs.VEH_SOURCE_OBD.equals(Prefs.getVehicleSource(activity))) {
@@ -348,8 +230,7 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                     activity.requestPermissions(missing, REQ_BT_CONNECT);
                 }
             }
-            ensureClientRunningIfNeeded();
-            renderUi(false);
+            renderVehicleScreen(lastSnap, false);
         } else {
             stopTicker();
         }
@@ -357,71 +238,38 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
 
     public void onResume() {
         isResumed = true;
-        QfMcuBridge mcu = QfMcuBridge.getInstance(activity);
-        mcu.start();
-        mcu.addListener(this);
-        registerShareReceiver();
-
-        elmClient.setHighSpeedMode(isScreenActive);
-        ensureClientRunningIfNeeded();
-
-        if (isScreenActive) {
+        if (isVehicleScreenActive) {
             lastUiTickMs = SystemClock.uptimeMillis();
             startTicker();
-            renderUi(false);
         }
+        renderHomeCard(lastSnap);
+        renderVehicleScreen(lastSnap, false);
     }
 
     public void onPause() {
         isResumed = false;
         stopTicker();
-        // Release Bluetooth socket when launcher pauses so external OBD apps can connect cleanly
-        elmClient.stop();
-        elmConnected = false;
-        unregisterShareReceiver();
-        QfMcuBridge.getInstance(activity).removeListener(this);
     }
 
     public void onDestroy() {
         stopTicker();
-        elmClient.stop();
-        unregisterShareReceiver();
-        QfMcuBridge.getInstance(activity).removeListener(this);
+    }
+
+    public void onTelemetrySnapshot(VehicleTelemetryService.Snapshot s) {
+        this.lastSnap = s;
+        renderHomeCard(s);
+        if (isVehicleScreenActive) {
+            if (gaugeRpm != null && !Float.isNaN(s.rpm)) gaugeRpm.setValue(s.rpm);
+            if (gaugeBoost != null && !Float.isNaN(s.boostBar)) gaugeBoost.setValue(s.boostBar);
+            if (gaugeOil != null) gaugeOil.setValue(s.oilTempC);
+        }
     }
 
     public void onBluetoothPermissionGranted() {
-        if (isResumed) {
-            ensureClientRunningIfNeeded();
-            elmClient.triggerReconnect(true);
-            renderUi(false);
-        }
-    }
-
-    @Override
-    public void onBatteryVoltage(float volts) {
-        mcuVolts = volts;
-        if (isScreenActive) {
-            renderUi(false);
-        }
-    }
-
-    @Override
-    public void onHandbrake(boolean engaged) {
-        mcuHandbrake = engaged;
-        if (isScreenActive) {
-            renderUi(false);
-        }
-    }
-
-    private void ensureClientRunningIfNeeded() {
-        if (!isResumed) return;
-        if (Prefs.VEH_SOURCE_OBD.equals(Prefs.getVehicleSource(activity))) {
-            if (!elmClient.isRunning() && Elm327Client.hasBtConnectPermission(activity)) {
-                elmClient.start();
-            }
-        } else {
-            elmClient.stop();
-            elmConnected = false;
+        VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+        if (svc != null) {
+            svc.applySourceMode();
+            svc.triggerReconnect(true);
         }
     }
 
@@ -434,138 +282,163 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
         mainHandler.removeCallbacks(uiTicker);
     }
 
-    private void updateDemoValues() {
-        float t = (SystemClock.elapsedRealtime() - demoStartMs) / 1000.0f;
-        float cycle = t % 12f;
-        float gearFactor;
-        if (cycle < 3.5f) {
-            gearFactor = cycle / 3.5f;
-        } else if (cycle < 7.0f) {
-            gearFactor = 0.35f + ((cycle - 3.5f) / 3.5f) * 0.65f;
-        } else if (cycle < 10.2f) {
-            gearFactor = 0.48f + ((cycle - 7.0f) / 3.2f) * 0.45f;
+    private void renderHomeCard(VehicleTelemetryService.Snapshot s) {
+        if (tvHomeOil == null || tvHomeVolts == null) return;
+
+        // Status pill
+        int dotRes = R.drawable.v2_dot_gray;
+        String statusTxt;
+        if (s.isDemo) {
+            dotRes = R.drawable.v2_dot_blue;
+            statusTxt = "Demó";
+        } else if (s.elmConnected && s.ecuAwake) {
+            dotRes = R.drawable.v2_dot_green;
+            statusTxt = s.sampleHz >= 1.0f ? String.format(Locale.US, "%.0f Hz", s.sampleHz) : "Élő";
+        } else if (s.elmConnected) {
+            dotRes = R.drawable.v2_dot_amber;
+            statusTxt = "Gyújtás…";
+        } else if (!Float.isNaN(s.mcuVolts)) {
+            dotRes = R.drawable.v2_dot_amber;
+            statusTxt = "MCU";
         } else {
-            gearFactor = 0.93f * (1f - (cycle - 10.2f) / 1.8f);
+            statusTxt = "Készenlét";
         }
-        obdRpm = 840f + gearFactor * 3360f;
-        obdBoost = -0.25f + Math.max(0f, gearFactor - 0.15f) * 1.92f;
-        obdMap = 101f + obdBoost * 100f;
-        obdOil = 91f + (float) Math.sin(t * 0.12f) * 3.5f;
-        obdCoolant = 89f + (float) Math.sin(t * 0.08f) * 1.8f;
-        obdSpeed = 12f + (cycle < 10.2f ? (cycle / 10.2f) * 104f : (1f - (cycle - 10.2f) / 1.8f) * 104f);
-        obdVolts = 14.3f + (float) Math.sin(t * 0.4f) * 0.1f;
-        obdLoad = 18f + gearFactor * 68f;
-        obdIat = 28f + gearFactor * 14f;
-        obdThrottle = 8f + gearFactor * 74f;
-        obdFuel = 64f;
-        sampleHz = 28.0f;
-        oilSourceLabel = "DEMÓ";
-        hasPhysicalOil = true;
+        if (dotHomeStatus != null) dotHomeStatus.setBackgroundResource(dotRes);
+        if (tvHomeStatus != null) tvHomeStatus.setText(statusTxt);
+
+        // Oil Temp
+        if (Float.isNaN(s.oilTempC)) {
+            tvHomeOil.setText("—");
+            tvHomeOil.setTextColor(activity.getColor(R.color.v2_text));
+            tvHomeOilSub.setText(s.elmConnected ? "Gyújtásra vár" : "OBD2 várakozás");
+        } else {
+            tvHomeOil.setText(String.valueOf(Math.round(s.oilTempC)));
+            if (s.oilTempC < 70f) {
+                tvHomeOil.setTextColor(0xFF5AC8FA);
+                tvHomeOilSub.setText("Hideg motor • óvatosan");
+            } else if (s.oilTempC <= 115f) {
+                tvHomeOil.setTextColor(activity.getColor(R.color.v2_green));
+                tvHomeOilSub.setText("Üzemi hőfok");
+            } else {
+                tvHomeOil.setTextColor(activity.getColor(R.color.v2_red));
+                tvHomeOilSub.setText("Magas olajhőfok!");
+            }
+        }
+
+        // Battery Voltage
+        if (Float.isNaN(s.volts)) {
+            tvHomeVolts.setText("—");
+            tvHomeVolts.setTextColor(activity.getColor(R.color.v2_text));
+            tvHomeVoltsSub.setText("MCU / OBD2");
+        } else {
+            tvHomeVolts.setText(String.format(Locale.US, "%.1f", s.volts));
+            String crankPart = Float.isNaN(s.lastCrankMinVolts) ? ""
+                    : String.format(Locale.US, " • Ind: %.1fV", s.lastCrankMinVolts);
+            if (s.volts >= 13.4f) {
+                tvHomeVolts.setTextColor(activity.getColor(R.color.v2_green));
+                tvHomeVoltsSub.setText("Töltés OK" + crankPart);
+            } else if (s.volts >= 12.0f) {
+                tvHomeVolts.setTextColor(activity.getColor(R.color.v2_text));
+                tvHomeVoltsSub.setText("Akku OK" + crankPart);
+            } else {
+                tvHomeVolts.setTextColor(activity.getColor(R.color.v2_red));
+                tvHomeVoltsSub.setText("Alacsony!" + crankPart);
+            }
+        }
+
+        // Strip: Coolant, Boost, Rail
+        String cltStr = Float.isNaN(s.coolantTempC) ? "—" : (Math.round(s.coolantTempC) + "°C");
+        String bstStr = Float.isNaN(s.boostBar) ? "—" : String.format(Locale.US, "%+.2f bar", s.boostBar);
+        String railStr = Float.isNaN(s.railPressureBar) ? "—" : (Math.round(s.railPressureBar) + " bar");
+        if (tvHomeStrip != null) {
+            tvHomeStrip.setText("Vízhő: " + cltStr + "  •  Turbó: " + bstStr + "  •  Rail: " + railStr);
+        }
+
+        // Maintenance summary line
+        if (tvHomeMaint != null) {
+            String summary = buildShortMaintSummary(s.currentOdometerKm);
+            tvHomeMaint.setText(summary);
+            if (summary.startsWith("⚠")) {
+                tvHomeMaint.setTextColor(activity.getColor(R.color.v2_yellow));
+            } else if (summary.startsWith("✓")) {
+                tvHomeMaint.setTextColor(activity.getColor(R.color.v2_green));
+            } else {
+                tvHomeMaint.setTextColor(activity.getColor(R.color.v2_text_sec));
+            }
+        }
     }
 
-    private void renderUi(boolean fromTick) {
-        if (gaugeRpm == null) {
-            return;
-        }
+    private void renderVehicleScreen(VehicleTelemetryService.Snapshot s, boolean fromTick) {
+        if (gaugeRpm == null) return;
 
         long nowUp = SystemClock.uptimeMillis();
-        float dt = (lastUiTickMs == 0L) ? 0.033f : Math.min(0.1f, Math.max(0.005f, (nowUp - lastUiTickMs) / 1000.0f));
-        if (fromTick) {
-            lastUiTickMs = nowUp;
-        }
+        float dt = (lastUiTickMs == 0L) ? 0.033f
+                : Math.min(0.1f, Math.max(0.005f, (nowUp - lastUiTickMs) / 1000.0f));
+        if (fromTick) lastUiTickMs = nowUp;
 
-        boolean isDemo = Prefs.VEH_SOURCE_DEMO.equals(Prefs.getVehicleSource(activity));
-        boolean canFresh = (SystemClock.elapsedRealtime() - canBodyAtMs) < 10_000L;
+        smoothSpeed = smoothLerp(smoothSpeed, s.speedKmh, dt, 10f);
+        smoothLoad = smoothLerp(smoothLoad, s.engineLoadPct, dt, 10f);
+        smoothThrottle = smoothLerp(smoothThrottle, s.throttlePct, dt, 12f);
+        smoothMap = smoothLerp(smoothMap, s.mapKpa, dt, 10f);
+        smoothRail = smoothLerp(smoothRail, s.railPressureBar, dt, 10f);
+        smoothMaf = smoothLerp(smoothMaf, s.mafGs, dt, 10f);
 
-        float rpm = !Float.isNaN(obdRpm) ? obdRpm : (canFresh ? canRpm : Float.NaN);
-        float boost = obdBoost;
-        float oil = obdOil;
-        float coolant = obdCoolant;
-        float targetSpeed = !Float.isNaN(obdSpeed) ? obdSpeed : (canFresh ? canSpeed : Float.NaN);
-        float volts = !Float.isNaN(obdVolts) ? obdVolts : mcuVolts;
-        float targetLoad = obdLoad;
-        float iat = obdIat;
-        float targetThrottle = obdThrottle;
-        float fuel = !Float.isNaN(obdFuel) ? obdFuel : canFuel;
-
-        // Smooth fast bottom metric cards at 30 Hz
-        smoothSpeed = smoothLerp(smoothSpeed, targetSpeed, dt, 10f);
-        smoothLoad = smoothLerp(smoothLoad, targetLoad, dt, 10f);
-        smoothThrottle = smoothLerp(smoothThrottle, targetThrottle, dt, 12f);
-        smoothMap = smoothLerp(smoothMap, obdMap, dt, 10f);
-
-        if (!Float.isNaN(rpm) && (Float.isNaN(peakRpm) || rpm > peakRpm)) {
-            peakRpm = rpm;
-        }
-        if (!Float.isNaN(boost) && (Float.isNaN(peakBoostBar) || boost > peakBoostBar)) {
-            peakBoostBar = boost;
-        }
-        if (!Float.isNaN(targetSpeed) && (Float.isNaN(peakSpeedKmh) || targetSpeed > peakSpeedKmh)) {
-            peakSpeedKmh = targetSpeed;
-        }
-
-        // Status pill with live Hz
+        // Status pill
         int dotRes = R.drawable.v2_dot_gray;
         String statusText;
-        if (isDemo) {
+        if (s.isDemo) {
             dotRes = R.drawable.v2_dot_blue;
             statusText = activity.getString(R.string.veh_status_demo);
-        } else if (elmConnected) {
-            String name = adapterName.isEmpty() ? "OBD2" : adapterName;
-            if (!ecuAwake) {
+        } else if (s.elmConnected) {
+            String name = s.adapterName.isEmpty() ? "OBD2" : s.adapterName;
+            if (!s.ecuAwake) {
                 dotRes = R.drawable.v2_dot_amber;
                 statusText = name + " • Gyújtásra vár";
             } else {
                 dotRes = R.drawable.v2_dot_green;
-                if (sampleHz >= 1.0f) {
-                    statusText = String.format(Locale.US, "%s • %.0f Hz", name, sampleHz);
-                } else {
-                    statusText = name + (transportLabel.isEmpty() ? " • aktív" : " • " + transportLabel);
-                }
+                statusText = s.sampleHz >= 1.0f
+                        ? String.format(Locale.US, "%s • %.0f Hz", name, s.sampleHz)
+                        : name + (s.transportLabel.isEmpty() ? " • aktív" : " • " + s.transportLabel);
             }
-        } else if (!Float.isNaN(mcuVolts) || canFresh) {
+        } else if (!Float.isNaN(s.mcuVolts)) {
             dotRes = R.drawable.v2_dot_amber;
-            statusText = !elmStatusLabel.isEmpty() ? elmStatusLabel : "QF MCU / CAN aktív";
-        } else if (!elmStatusLabel.isEmpty()) {
+            statusText = !s.elmStatusLabel.isEmpty() ? s.elmStatusLabel : "QF MCU aktív";
+        } else if (!s.elmStatusLabel.isEmpty()) {
             dotRes = R.drawable.v2_dot_amber;
-            statusText = elmStatusLabel;
+            statusText = s.elmStatusLabel;
         } else {
-            dotRes = R.drawable.v2_dot_gray;
             statusText = activity.getString(R.string.veh_status_waiting);
         }
         if (dotStatus != null) dotStatus.setBackgroundResource(dotRes);
         if (tvStatus != null) tvStatus.setText(statusText);
 
-        // Hero gauges (smooth 60 FPS spring interpolation inside ArcGaugeView)
-        gaugeRpm.setValue(rpm);
-        gaugeRpm.setSubText(Float.isNaN(peakRpm) ? "érintés: nullázás"
-                : String.format(Locale.US, "csúcs: %d rpm", Math.round(peakRpm / 10f) * 10));
+        // Hero gauges
+        gaugeRpm.setValue(s.rpm);
+        gaugeRpm.setSubText(Float.isNaN(s.peakRpm) ? "érintés: nullázás"
+                : String.format(Locale.US, "csúcs: %d rpm", Math.round(s.peakRpm / 10f) * 10));
 
-        gaugeBoost.setValue(boost);
-        gaugeBoost.setSubText(Float.isNaN(peakBoostBar) ? "érintés: nullázás"
-                : String.format(Locale.US, "csúcs: %+.2f bar", peakBoostBar));
+        gaugeBoost.setValue(s.boostBar);
+        gaugeBoost.setSubText(Float.isNaN(s.peakBoostBar) ? "érintés: nullázás"
+                : String.format(Locale.US, "csúcs: %+.2f bar", s.peakBoostBar));
 
-        gaugeOil.setValue(oil);
-        if (Float.isNaN(oil)) {
+        gaugeOil.setValue(s.oilTempC);
+        if (Float.isNaN(s.oilTempC)) {
             gaugeOil.setSubText("érintés: diagnosztika");
         } else {
-            String tempState = oil < 70f ? "Hideg" : (oil <= 115f ? "Üzemi" : "Magas!");
-            if (oilSourceLabel.isEmpty()) {
-                gaugeOil.setSubText(tempState + " hőfok");
-            } else {
-                gaugeOil.setSubText(tempState + " • " + oilSourceLabel);
-            }
+            String tempState = s.oilTempC < 70f ? "Hideg" : (s.oilTempC <= 115f ? "Üzemi" : "Magas!");
+            gaugeOil.setSubText(s.oilSourceLabel.isEmpty() ? (tempState + " hőfok")
+                    : (tempState + " • " + s.oilSourceLabel));
         }
 
-        // Bottom 8 cards
-        setNumCard(tvCoolant, coolant, 0);
-        if (Float.isNaN(coolant)) {
+        // Row 1: Hűtővíz, Sebesség, Akkufeszültség, Common-Rail Nyomás
+        setNumCard(tvCoolant, s.coolantTempC, 0);
+        if (Float.isNaN(s.coolantTempC)) {
             tvCoolantSub.setText("OBD2");
             tvCoolant.setTextColor(activity.getColor(R.color.v2_text));
-        } else if (coolant < 70f) {
+        } else if (s.coolantTempC < 70f) {
             tvCoolantSub.setText("Melegedés alatt");
             tvCoolant.setTextColor(0xFF5AC8FA);
-        } else if (coolant <= 105f) {
+        } else if (s.coolantTempC <= 105f) {
             tvCoolantSub.setText("Optimális");
             tvCoolant.setTextColor(activity.getColor(R.color.v2_green));
         } else {
@@ -574,61 +447,108 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
         }
 
         setNumCard(tvSpeed, smoothSpeed, 0);
-        tvSpeedSub.setText(Float.isNaN(peakSpeedKmh) ? "OBD2 / CAN"
-                : String.format(Locale.US, "max: %d km/h", Math.round(peakSpeedKmh)));
+        tvSpeedSub.setText(Float.isNaN(s.peakSpeedKmh) ? "OBD2 / CAN"
+                : String.format(Locale.US, "max: %d km/h", Math.round(s.peakSpeedKmh)));
 
-        setNumCard(tvVolts, volts, 1);
-        if (Float.isNaN(volts)) {
+        setNumCard(tvVolts, s.volts, 1);
+        if (Float.isNaN(s.volts)) {
             tvVoltsSub.setText("MCU / OBD2");
             tvVolts.setTextColor(activity.getColor(R.color.v2_text));
-        } else if (volts >= 13.4f) {
-            tvVoltsSub.setText("Töltés aktív" + (!Float.isNaN(obdVolts) ? " (OBD)" : " (MCU)"));
-            tvVolts.setTextColor(activity.getColor(R.color.v2_green));
-        } else if (volts >= 12.0f) {
-            tvVoltsSub.setText("Akkumulátor OK" + (!Float.isNaN(obdVolts) ? " (OBD)" : " (MCU)"));
-            tvVolts.setTextColor(activity.getColor(R.color.v2_text));
         } else {
-            tvVoltsSub.setText("Alacsony feszültség!");
-            tvVolts.setTextColor(activity.getColor(R.color.v2_red));
+            String crankTxt = Float.isNaN(s.lastCrankMinVolts) ? ""
+                    : String.format(Locale.US, " • Ind: %.1fV", s.lastCrankMinVolts);
+            if (s.volts >= 13.4f) {
+                tvVoltsSub.setText("Töltés OK" + crankTxt);
+                tvVolts.setTextColor(activity.getColor(R.color.v2_green));
+            } else if (s.volts >= 12.0f) {
+                tvVoltsSub.setText("Akku OK" + crankTxt);
+                tvVolts.setTextColor(activity.getColor(R.color.v2_text));
+            } else {
+                tvVoltsSub.setText("Alacsony!" + crankTxt);
+                tvVolts.setTextColor(activity.getColor(R.color.v2_red));
+            }
         }
 
+        setNumCard(tvRail, smoothRail, 0);
+        if (Float.isNaN(smoothRail)) {
+            tvRailSub.setText("Common-Rail (0123)");
+            tvRail.setTextColor(activity.getColor(R.color.v2_text));
+        } else if (smoothRail >= 220f && smoothRail <= 1700f) {
+            tvRailSub.setText(smoothRail < 420f ? "Alapjárati nyomás" : "Nagynyomású kör");
+            tvRail.setTextColor(activity.getColor(R.color.v2_green));
+        } else {
+            tvRailSub.setText("Nyomás eltérés");
+            tvRail.setTextColor(activity.getColor(R.color.v2_yellow));
+        }
+
+        // Row 2: Motorterhelés, Légtömeg / EGR, Gázpedál / IAT, Szerviz & Állapot
         setNumCard(tvLoad, smoothLoad, 0);
         tvLoadSub.setText(Float.isNaN(smoothMap) ? "MAP: — kPa"
                 : String.format(Locale.US, "MAP: %d kPa", Math.round(smoothMap)));
 
-        setNumCard(tvIat, iat, 0);
-        tvIatSub.setText("Szívócső (IAT)");
+        setNumCard(tvMaf, smoothMaf, 1);
+        if (Float.isNaN(s.egrPct)) {
+            tvMafSub.setText("MAF (0110) • EGR: —");
+        } else {
+            tvMafSub.setText(String.format(Locale.US, "EGR: %.0f%%%s", s.egrPct,
+                    Float.isNaN(s.egrErrPct) ? "" : String.format(Locale.US, " (Δ%+.0f%%)", s.egrErrPct)));
+        }
 
         setNumCard(tvThrottle, smoothThrottle, 0);
-        tvThrottleSub.setText("Gázpedál / Szelep");
+        tvThrottleSub.setText(Float.isNaN(s.intakeTempC) ? "Szívó (IAT): — °C"
+                : String.format(Locale.US, "Szívó (IAT): %d °C", Math.round(s.intakeTempC)));
 
-        boolean fuelIsLiters = Float.isNaN(obdFuel) && !Float.isNaN(canFuel);
-        setNumCard(tvFuel, fuel, fuelIsLiters ? 1 : 0);
-        tvFuelUnit.setText(fuelIsLiters ? "L" : "%");
-        if (!Float.isNaN(canRange)) {
-            tvFuelSub.setText(String.format(Locale.US, "Hatótáv: %.0f km", canRange));
-        } else if (!Float.isNaN(canInstantCons)) {
-            tvFuelSub.setText(String.format(Locale.US, "Fogyasztás: %.1f L/100", canInstantCons));
-        } else {
-            tvFuelSub.setText("Hatótáv: —");
-        }
-
-        String hbStr = mcuHandbrake == null ? "—" : (mcuHandbrake ? "BE" : "KI");
-        String doorStr = formatDoors(canDoorBits);
-        if (canDoorBits > 0) {
+        if (s.turboCooldownSec > 0) {
+            tvStatusCard.setText("Hűtés: " + s.turboCooldownSec + " mp");
+            tvStatusCard.setTextColor(activity.getColor(R.color.v2_yellow));
+            tvStatusSub.setText("Turbó visszahűtés aktív!");
+        } else if (s.doorBits > 0) {
             tvStatusCard.setText("Nyitott ajtó");
             tvStatusCard.setTextColor(activity.getColor(R.color.v2_yellow));
-        } else if (Boolean.TRUE.equals(mcuHandbrake)) {
+            tvStatusSub.setText("Kézifék: " + hbText(s.handbrake) + " • " + formatDoors(s.doorBits));
+        } else if (Boolean.TRUE.equals(s.handbrake)) {
             tvStatusCard.setText("Kézifék behúzva");
             tvStatusCard.setTextColor(activity.getColor(R.color.v2_yellow));
-        } else if (elmConnected || isDemo) {
-            tvStatusCard.setText("Kapcsolódva");
-            tvStatusCard.setTextColor(activity.getColor(R.color.v2_green));
+            tvStatusSub.setText(buildShortMaintSummary(s.currentOdometerKm));
         } else {
-            tvStatusCard.setText("Készenlét");
-            tvStatusCard.setTextColor(activity.getColor(R.color.v2_text_sec));
+            String maint = buildShortMaintSummary(s.currentOdometerKm);
+            if (maint.startsWith("⚠")) {
+                tvStatusCard.setText("Szerviz figyelmezt.");
+                tvStatusCard.setTextColor(activity.getColor(R.color.v2_yellow));
+            } else {
+                tvStatusCard.setText(s.elmConnected || s.isDemo ? "Rendben" : "Diagnosztika");
+                tvStatusCard.setTextColor(activity.getColor(s.elmConnected || s.isDemo
+                        ? R.color.v2_green : R.color.v2_text_sec));
+            }
+            tvStatusSub.setText(maint);
         }
-        tvStatusSub.setText("Kézifék: " + hbStr + " • Ajtók: " + doorStr);
+    }
+
+    private String buildShortMaintSummary(float odoKm) {
+        String exam = Prefs.getExamExpiryDate(activity);
+        if (!exam.isEmpty()) {
+            try {
+                long days = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(exam));
+                if (days < 0) return "⚠ Műszaki lejárt (" + (-days) + " napja)!";
+                if (days <= 30) return "⚠ Műszaki: " + days + " nap múlva lejár";
+            } catch (Exception ignored) {
+            }
+        }
+        int oilKm = Prefs.getOilChangeKm(activity);
+        if (oilKm > 0 && odoKm > 0f) {
+            int rem = (oilKm + Prefs.getOilIntervalKm(activity)) - Math.round(odoKm);
+            if (rem < 0) return "⚠ Olajcsere esedékes (" + DiagnosticsController.fmtKm(-rem) + " km)!";
+            if (rem <= 800) return "⚠ Olajcsere: " + DiagnosticsController.fmtKm(rem) + " km múlva";
+            return "✓ Olajcsere: " + DiagnosticsController.fmtKm(rem) + " km hátra";
+        }
+        if (!exam.isEmpty()) {
+            try {
+                long days = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(exam));
+                return "✓ Műszaki érv.: " + days + " nap";
+            } catch (Exception ignored) {
+            }
+        }
+        return "Érintés: hibakódok & szerviz";
     }
 
     private void showSourceDialog() {
@@ -637,7 +557,7 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
         String btName = Prefs.getObdBtName(activity);
         String savedMac = ObdDiscovery.normalizeMac(Prefs.getObdBtAddress(activity));
         boolean macLocked = Prefs.isObdMacLocked(activity) && savedMac != null;
-        String btLabel = btName.isEmpty() ? "Automatikus (OBD|| / Vgate / YMOBD)" : btName;
+        String btLabel = btName.isEmpty() ? "Automatikus (OBD|| / Vgate / ELM327)" : btName;
 
         String[] items = {
                 (Prefs.VEH_SOURCE_OBD.equals(cur) ? "✓ " : "   ") + "Közvetlen OBD2 (Classic + BLE)",
@@ -649,6 +569,7 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                 "Olajhőfok mód: " + (Prefs.OIL_MODE_AUTO.equals(oilMode)
                         ? "Auto (Szenzor / CHT / Modell)" : "Csak fizikai szenzor"),
                 "Egyedi Ford Mode 22 olaj PID…",
+                "Diagnosztika & Hibakódok képernyő",
                 "PID Diagnosztika & Sebesség",
                 "Fejegység Bluetooth beállítások",
                 "Csúcsértékek nullázása"
@@ -657,28 +578,26 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("OBD2 beállítások")
                 .setItems(items, (d, which) -> {
+                    VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
                     switch (which) {
                         case 0:
                             Prefs.setVehicleSource(activity, Prefs.VEH_SOURCE_OBD);
-                            clearObdValues();
-                            String[] missing = ObdDiscovery.getMissingPermissions(activity);
-                            if (missing.length > 0) {
-                                activity.requestPermissions(missing, REQ_BT_CONNECT);
-                            } else {
-                                elmClient.stop();
-                                elmClient.start();
+                            if (svc != null) {
+                                svc.clearObdValues();
+                                String[] missing = ObdDiscovery.getMissingPermissions(activity);
+                                if (missing.length > 0) {
+                                    activity.requestPermissions(missing, REQ_BT_CONNECT);
+                                } else {
+                                    svc.applySourceMode();
+                                }
                             }
-                            renderUi(false);
                             break;
                         case 1:
                             Prefs.setVehicleSource(activity, Prefs.VEH_SOURCE_DEMO);
-                            elmClient.stop();
-                            elmConnected = false;
-                            demoStartMs = SystemClock.elapsedRealtime();
-                            peakBoostBar = Float.NaN;
-                            peakRpm = Float.NaN;
-                            peakSpeedKmh = Float.NaN;
-                            renderUi(false);
+                            if (svc != null) {
+                                svc.resetPeaks();
+                                svc.applySourceMode();
+                            }
                             break;
                         case 2:
                             showBtDevicePicker(false);
@@ -690,28 +609,25 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                             String nextMode = Prefs.OIL_MODE_AUTO.equals(oilMode)
                                     ? Prefs.OIL_MODE_SENSOR_ONLY : Prefs.OIL_MODE_AUTO;
                             Prefs.setOilMode(activity, nextMode);
-                            if (Prefs.OIL_MODE_SENSOR_ONLY.equals(nextMode) && !hasPhysicalOil) {
-                                obdOil = Float.NaN;
-                            }
+                            if (svc != null) svc.clearOilIfSensorOnly();
                             Toast.makeText(activity, Prefs.OIL_MODE_AUTO.equals(nextMode)
                                     ? "Olajhőfok: Szenzor / CHT / Motorhő modell"
                                     : "Olajhőfok: Csak fizikai OBD2 szenzor", Toast.LENGTH_SHORT).show();
-                            renderUi(false);
                             break;
                         case 5:
                             showCustomOilPidDialog();
                             break;
                         case 6:
-                            showDiagnosticsDialog();
+                            activity.showScreen(MainActivity.SCREEN_DIAG);
                             break;
                         case 7:
-                            openHeadUnitBtSettings();
+                            showDiagnosticsDialog();
                             break;
                         case 8:
-                            peakBoostBar = Float.NaN;
-                            peakRpm = Float.NaN;
-                            peakSpeedKmh = Float.NaN;
-                            renderUi(false);
+                            openHeadUnitBtSettings();
+                            break;
+                        case 9:
+                            if (svc != null) svc.resetPeaks();
                             break;
                     }
                 })
@@ -722,6 +638,7 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
     private void toggleFixedMacLock() {
         String savedMac = ObdDiscovery.normalizeMac(Prefs.getObdBtAddress(activity));
         boolean currentlyLocked = Prefs.isObdMacLocked(activity) && savedMac != null;
+        VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
         if (currentlyLocked) {
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle("Fix MAC zárolás aktív")
@@ -730,8 +647,8 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                     .setPositiveButton("MAC módosítása", (d, w) -> showBtDevicePicker(false))
                     .setNeutralButton("Zárolás feloldása", (d, w) -> {
                         Prefs.setObdMacLocked(activity, false);
-                        Toast.makeText(activity, "Fix MAC zárolás kikapcsolva (automatikus keresés).", Toast.LENGTH_SHORT).show();
-                        elmClient.triggerReconnect(false);
+                        Toast.makeText(activity, "Fix MAC zárolás kikapcsolva.", Toast.LENGTH_SHORT).show();
+                        if (svc != null) svc.triggerReconnect(false);
                     })
                     .setNegativeButton("Bezárás", null)
                     .show();
@@ -740,19 +657,20 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
             String label = Prefs.getObdBtName(activity);
             if (label.isEmpty()) label = savedMac;
             Toast.makeText(activity, "🔒 Zárolva erre: " + label + " (" + savedMac + ")", Toast.LENGTH_LONG).show();
-            elmClient.triggerReconnect(false);
+            if (svc != null) svc.triggerReconnect(false);
         } else {
             showBtDevicePicker(false);
         }
     }
 
     private void showDiagnosticsDialog() {
-        String msg = elmClient.getDiagnosticsText();
+        VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+        String msg = svc != null ? svc.getDiagnosticsText() : "Szolgáltatás indul…";
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("PID Diagnosztika & Sebesség")
                 .setMessage(msg)
                 .setPositiveButton("Újraszkennelés", (d, w) -> {
-                    elmClient.requestRescanOil();
+                    if (svc != null) svc.requestRescanOil();
                     Toast.makeText(activity, "Olaj/CHT PID újraszkennelés elindítva…", Toast.LENGTH_SHORT).show();
                 })
                 .setNeutralButton("Egyedi PID", (d, w) -> showCustomOilPidDialog())
@@ -768,7 +686,7 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
         input.setHintTextColor(activity.getColor(R.color.v2_text_sec));
         input.setSingleLine(true);
         input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
-        int pad = Math.round(activity.getResources().getDisplayMetrics().density * 16);
+        int pad = activity.dp(16);
         input.setPadding(pad, pad, pad, pad);
 
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
@@ -777,7 +695,8 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                 .setView(input)
                 .setPositiveButton(R.string.btn_save, (d, w) -> {
                     Prefs.setCustomOilPid(activity, input.getText().toString());
-                    elmClient.requestRescanOil();
+                    VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+                    if (svc != null) svc.requestRescanOil();
                     Toast.makeText(activity, "PID mentve, újraszkennelés…", Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
@@ -801,7 +720,7 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
         }
 
         if (doActiveScan) {
-            Toast.makeText(activity, "OBD|| / YMOBD keresése (Classic + BLE)…", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, "OBD2 adapter keresése (Classic + BLE)…", Toast.LENGTH_LONG).show();
             new Thread(() -> {
                 List<ObdDiscovery.Candidate> found = ObdDiscovery.collectCandidates(activity, true);
                 mainHandler.post(() -> presentCandidateDialog(found));
@@ -809,8 +728,7 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
             return;
         }
 
-        List<ObdDiscovery.Candidate> paired = ObdDiscovery.collectCandidates(activity, false);
-        presentCandidateDialog(paired);
+        presentCandidateDialog(ObdDiscovery.collectCandidates(activity, false));
     }
 
     private void presentCandidateDialog(List<ObdDiscovery.Candidate> candidates) {
@@ -818,7 +736,7 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
         List<String> addrs = new ArrayList<>();
         List<String> names = new ArrayList<>();
 
-        labels.add("Automatikus (OBD|| / YMOBD / QF-BT / BLE)");
+        labels.add("Automatikus (OBD|| / Vgate / ELM327 / BLE)");
         addrs.add("");
         names.add("");
 
@@ -853,11 +771,11 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                     Prefs.setObdTransportChannel(activity, -1);
                     Prefs.setObdMacLocked(activity, !addr.isEmpty());
                     Prefs.setVehicleSource(activity, Prefs.VEH_SOURCE_OBD);
-                    elmClient.triggerReconnect(addr.isEmpty());
+                    VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+                    if (svc != null) svc.triggerReconnect(addr.isEmpty());
                     Toast.makeText(activity, addr.isEmpty()
                             ? "Automatikus keresés bekapcsolva"
-                            : "🔒 Fix MAC zárolva: " + names.get(which),
-                            Toast.LENGTH_SHORT).show();
+                            : "🔒 Fix MAC zárolva: " + names.get(which), Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -870,12 +788,12 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
         input.setTextColor(activity.getColor(R.color.v2_text));
         input.setHintTextColor(activity.getColor(R.color.v2_text_sec));
         input.setSingleLine(true);
-        int pad = Math.round(activity.getResources().getDisplayMetrics().density * 16);
+        int pad = activity.dp(16);
         input.setPadding(pad, pad, pad, pad);
 
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("OBD2 adapter MAC cím")
-                .setMessage("Add meg az OBD|| adapter Bluetooth MAC címét (pl. 00:1D:A5:68:98:8B). Ezt a fejegység BT menüjében láthatod.")
+                .setMessage("Add meg az OBD adapter Bluetooth MAC címét (pl. 00:1D:A5:68:98:8B).")
                 .setView(input)
                 .setPositiveButton(R.string.btn_save, (d, w) -> {
                     String norm = ObdDiscovery.normalizeMac(input.getText().toString());
@@ -888,7 +806,8 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
                     Prefs.setObdTransportChannel(activity, -1);
                     Prefs.setObdMacLocked(activity, true);
                     Prefs.setVehicleSource(activity, Prefs.VEH_SOURCE_OBD);
-                    elmClient.triggerReconnect(false);
+                    VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+                    if (svc != null) svc.triggerReconnect(false);
                     Toast.makeText(activity, "🔒 Fix MAC zárolva: " + norm, Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
@@ -911,51 +830,6 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
         }
     }
 
-    private void clearObdValues() {
-        obdRpm = Float.NaN;
-        obdBoost = Float.NaN;
-        obdMap = Float.NaN;
-        obdOil = Float.NaN;
-        obdCoolant = Float.NaN;
-        obdSpeed = Float.NaN;
-        obdVolts = Float.NaN;
-        obdLoad = Float.NaN;
-        obdIat = Float.NaN;
-        obdThrottle = Float.NaN;
-        obdFuel = Float.NaN;
-        smoothSpeed = Float.NaN;
-        smoothLoad = Float.NaN;
-        smoothThrottle = Float.NaN;
-        smoothMap = Float.NaN;
-        oilSourceLabel = "";
-        hasPhysicalOil = false;
-        sampleHz = 0f;
-    }
-
-    private void registerShareReceiver() {
-        if (shareReceiverRegistered) {
-            return;
-        }
-        IntentFilter filter = new IntentFilter(ACTION_DATA_SHARE);
-        if (Build.VERSION.SDK_INT >= 33) {
-            activity.registerReceiver(dataShareReceiver, filter, Context.RECEIVER_EXPORTED);
-        } else {
-            activity.registerReceiver(dataShareReceiver, filter);
-        }
-        shareReceiverRegistered = true;
-    }
-
-    private void unregisterShareReceiver() {
-        if (!shareReceiverRegistered) {
-            return;
-        }
-        try {
-            activity.unregisterReceiver(dataShareReceiver);
-        } catch (IllegalArgumentException ignored) {
-        }
-        shareReceiverRegistered = false;
-    }
-
     private static float smoothLerp(float cur, float target, float dt, float rate) {
         if (Float.isNaN(target)) return Float.NaN;
         if (Float.isNaN(cur)) return target;
@@ -966,34 +840,18 @@ public final class VehicleDataController implements QfMcuBridge.Listener {
 
     private static void setNumCard(TextView tv, float val, int decimals) {
         if (tv == null) return;
-        if (Float.isNaN(val)) {
-            tv.setText("—");
-        } else if (decimals <= 0) {
-            tv.setText(String.valueOf(Math.round(val)));
-        } else {
-            tv.setText(String.format(Locale.US, "%." + decimals + "f", val));
-        }
+        if (Float.isNaN(val)) tv.setText("—");
+        else if (decimals <= 0) tv.setText(String.valueOf(Math.round(val)));
+        else tv.setText(String.format(Locale.US, "%." + decimals + "f", val));
+    }
+
+    private static String hbText(Boolean hb) {
+        return hb == null ? "—" : (hb ? "BE" : "KI");
     }
 
     private static String formatDoors(int bits) {
         if (bits < 0) return "—";
         if (bits == 0) return "Zárva";
-        int count = Integer.bitCount(bits & 0xFC);
-        return count + " nyitva";
-    }
-
-    private static Integer uBE(byte[] d, int off, int n) {
-        if (off + n > d.length) return null;
-        int v = 0;
-        for (int k = 0; k < n; k++) {
-            v = (v << 8) | (d[off + k] & 0xFF);
-        }
-        int allOnes = (1 << (8 * n)) - 1;
-        return v == allOnes ? null : v;
-    }
-
-    private static Float tenths(byte[] d, int off, int n) {
-        Integer v = uBE(d, off, n);
-        return v == null ? null : v / 10.0f;
+        return Integer.bitCount(bits & 0xFC) + " nyitva";
     }
 }
