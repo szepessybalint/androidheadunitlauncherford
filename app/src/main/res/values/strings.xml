@@ -44,7 +44,11 @@
     <string name="veh_lbl_throttle">GÁZPEDÁL / IAT</string>
     <string name="veh_lbl_fuel">ÜZEMANYAG</string>
     <string name="veh_lbl_state">SZERVIZ &amp; ÁLLAPOT</string>
-    <string name="veh_home_kicker">JÁRMŰ ÁLLAPOT · 2.0 TDCi</string>
+    <string name="veh_home_kicker">JÁRMŰ ÁLLAPOT</string>
+    <string name="veh_home_oil_short">OLAJ</string>
+    <string name="veh_home_coolant_short">HŰTŐVÍZ</string>
+    <string name="veh_home_boost_short">TURBÓNYOMÁS</string>
+    <string name="veh_home_rail_short">RAIL NYOMÁS</string>
     <string name="veh_home_oil">OLAJHŐFOK</string>
     <string name="veh_home_volts">AKKUFESZÜLTSÉG</string>
     <string name="veh_home_diag_btn">Diagnosztika ›</string>

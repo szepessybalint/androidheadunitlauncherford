@@ -545,6 +545,162 @@
     background: var(--card-hover);
   }
 
+  .home-veh-card {
+    position: relative;
+    flex: 1.3;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer;
+    min-height: 0;
+  }
+
+  .home-veh-card:active {
+    background: var(--card-hover);
+  }
+
+  .home-veh-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .home-veh-batt {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #1E242E;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #30D158;
+  }
+
+  .home-veh-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #30D158;
+    box-shadow: 0 0 6px rgba(48, 209, 88, 0.65);
+  }
+
+  .home-veh-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 9px;
+    min-height: 0;
+  }
+
+  .home-veh-tile {
+    position: relative;
+    overflow: hidden;
+    background: #151920;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 9px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .home-veh-tile.oil {
+    background: #1B1812;
+    border-color: rgba(255, 179, 64, 0.28);
+    padding-left: 16px;
+  }
+
+  .home-veh-tile.coolant {
+    background: #101922;
+    border-color: rgba(56, 189, 248, 0.28);
+    padding-left: 16px;
+  }
+
+  .home-veh-strip {
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 3.5px;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .home-veh-strip.oil { background: #FFB340; }
+  .home-veh-strip.coolant { background: #38BDF8; }
+
+  .home-veh-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .home-veh-ico {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .home-veh-ico.oil { background: rgba(255, 179, 64, 0.16); color: #FFB340; }
+  .home-veh-ico.coolant { background: rgba(56, 189, 248, 0.16); color: #38BDF8; }
+  .home-veh-ico.neutral { width: 16px; height: 16px; color: #8E8E93; }
+
+  .home-veh-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-sec);
+    text-transform: uppercase;
+  }
+
+  .home-veh-lbl.oil { color: #FFB340; }
+  .home-veh-lbl.coolant { color: #38BDF8; }
+
+  .home-veh-state {
+    margin-left: auto;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+  }
+
+  .home-veh-valrow {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    margin-top: 5px;
+  }
+
+  .home-veh-val {
+    font-size: 30px;
+    font-weight: 300;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+
+  .home-veh-val.oil { color: #FFC058; }
+  .home-veh-val.coolant { color: #56CCF2; }
+
+  .home-veh-unit {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sec);
+  }
+
   .widget-kicker {
     font-size: 12px;
     font-weight: 600;
@@ -1903,7 +2059,7 @@
 
 <!-- Control Panel -->
 <div class="ctrl-panel">
-  <span class="ctrl-title">Mondeo SYNC – Design Előnézet v2</span>
+  <span class="ctrl-title">Mondeo SYNC – Design Előnézet</span>
 
   <div class="ctrl-group">
     <label for="selRes">Képernyőméret:</label>
@@ -2013,35 +2169,73 @@
                   </div>
 
                   <div class="dash-right">
-                    <div class="card radio-widget" id="dashRadioCard" style="justify-content:space-between;padding:15px 18px;">
+                    <div class="card home-veh-card" id="dashRadioCard">
                       <span class="num-badge" style="top:10px;right:10px;">7</span>
-                      <div style="display:flex;align-items:center;justify-content:space-between;">
-                        <div class="widget-kicker" id="wRadioKicker">JÁRMŰ ÁLLAPOT · 2.0 TDCi</div>
-                        <span style="font-size:10px;font-weight:700;color:#30D158;background:#1C222B;padding:3px 8px;border-radius:99px;">● 10 Hz</span>
-                      </div>
-                      <div style="display:flex;align-items:center;gap:14px;margin:8px 0;">
-                        <div style="flex:1;">
-                          <div style="font-size:10px;font-weight:700;color:#8E8E93;letter-spacing:0.06em;">OLAJHŐFOK</div>
-                          <div style="display:flex;align-items:baseline;gap:4px;">
-                            <span style="font-size:36px;font-weight:300;color:#30D158;line-height:1;">91</span>
-                            <span style="font-size:14px;font-weight:700;color:#8E8E93;">°C</span>
-                          </div>
-                          <div style="font-size:11px;color:#8E8E93;">Üzemi hőfok</div>
-                        </div>
-                        <div style="width:1px;height:48px;background:rgba(255,255,255,0.08);"></div>
-                        <div style="flex:1;">
-                          <div style="font-size:10px;font-weight:700;color:#8E8E93;letter-spacing:0.06em;">AKKUFESZÜLTSÉG</div>
-                          <div style="display:flex;align-items:baseline;gap:4px;">
-                            <span style="font-size:36px;font-weight:300;color:#30D158;line-height:1;">14.3</span>
-                            <span style="font-size:14px;font-weight:700;color:#8E8E93;">V</span>
-                          </div>
-                          <div style="font-size:11px;color:#8E8E93;">Töltés OK • Ind: 10.8V</div>
+                      <div class="home-veh-head">
+                        <div class="widget-kicker">JÁRMŰ ÁLLAPOT</div>
+                        <div class="home-veh-batt" id="hvBattPill">
+                          <span class="home-veh-dot" id="hvBattDot"></span>
+                          <span id="hvVolts">14.3 V</span>
                         </div>
                       </div>
-                      <div style="font-size:11.5px;color:#8E8E93;">Vízhő: 89°C  •  Turbó: +0.00 bar  •  Rail: 310 bar</div>
-                      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
-                        <span style="font-size:11px;color:#30D158;">✓ Olajcsere: 6 420 km hátra</span>
-                        <span style="font-size:11px;font-weight:700;background:#23272E;padding:5px 11px;border-radius:99px;">Diagnosztika ›</span>
+                      <div class="home-veh-grid">
+                        <div class="home-veh-tile oil">
+                          <span class="home-veh-strip oil"></span>
+                          <div class="home-veh-top">
+                            <span class="home-veh-ico oil">
+                              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                <path d="M5,11L2,9L3,7.2L6.2,9H9V7H7V5H13V7H11V9H15.5L20.5,6.8L22,8.4L19.5,11.6L16.5,16H5V11Z"/>
+                                <path d="M21,13.5C21,13.5 19,16.1 19,17.5C19,18.6 19.9,19.5 21,19.5C22.1,19.5 23,18.6 23,17.5C23,16.1 21,13.5 21,13.5Z"/>
+                              </svg>
+                            </span>
+                            <span class="home-veh-lbl oil">OLAJ</span>
+                          </div>
+                          <div class="home-veh-valrow">
+                            <span class="home-veh-val oil" id="hvOil">91</span>
+                            <span class="home-veh-unit" style="color:rgba(255,192,88,0.72)">°C</span>
+                          </div>
+                        </div>
+                        <div class="home-veh-tile coolant">
+                          <span class="home-veh-strip coolant"></span>
+                          <div class="home-veh-top">
+                            <span class="home-veh-ico coolant">
+                              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                <path d="M12,3C10.9,3 10,3.9 10,5V12.2C8.8,12.9 8,14.2 8,15.7C8,17.9 9.8,19.7 12,19.7C14.2,19.7 16,17.9 16,15.7C16,14.2 15.2,12.9 14,12.2V5C14,3.9 13.1,3 12,3ZM12,5V13.2L12.7,13.6C13.5,14 14,14.8 14,15.7C14,16.8 13.1,17.7 12,17.7C10.9,17.7 10,16.8 10,15.7C10,14.8 10.5,14 11.3,13.6L12,13.2V5Z"/>
+                                <path d="M12,14.3A1.4,1.4 0 1,0 13.4,15.7A1.4,1.4 0 0,0 12,14.3Z"/>
+                                <path d="M3,17.5C4.2,16.5 5.4,16.5 6.6,17.5M17.4,17.5C18.6,16.5 19.8,16.5 21,17.5M3,20.8C4.4,19.8 5.8,19.8 7.2,20.8C8.6,21.8 10,21.8 11.4,20.8M12.6,20.8C14,19.8 15.4,19.8 16.8,20.8C18.2,21.8 19.6,21.8 21,20.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                              </svg>
+                            </span>
+                            <span class="home-veh-lbl coolant">HŰTŐVÍZ</span>
+                          </div>
+                          <div class="home-veh-valrow">
+                            <span class="home-veh-val coolant" id="hvCoolant">89</span>
+                            <span class="home-veh-unit" style="color:rgba(86,204,242,0.72)">°C</span>
+                          </div>
+                        </div>
+                        <div class="home-veh-tile">
+                          <div class="home-veh-top">
+                            <span class="home-veh-ico neutral">
+                              <svg class="icon" width="14" height="14"><use href="#ic_gauge"/></svg>
+                            </span>
+                            <span class="home-veh-lbl">TURBÓNYOMÁS</span>
+                          </div>
+                          <div class="home-veh-valrow">
+                            <span class="home-veh-val" id="hvBoost">+0.84</span>
+                            <span class="home-veh-unit">bar</span>
+                          </div>
+                        </div>
+                        <div class="home-veh-tile">
+                          <div class="home-veh-top">
+                            <span class="home-veh-ico neutral">
+                              <svg class="icon" width="14" height="14"><use href="#ic_torque"/></svg>
+                            </span>
+                            <span class="home-veh-lbl">RAIL NYOMÁS</span>
+                          </div>
+                          <div class="home-veh-valrow">
+                            <span class="home-veh-val" id="hvRail">640</span>
+                            <span class="home-veh-unit">bar</span>
+                          </div>
+                        </div>
                       </div>
                     </div>
 
@@ -2694,7 +2888,7 @@
   function refreshSlots() {
     document.getElementById("dashCarplaySub").textContent = slotValues.carplay + " • csatlakoztasd a telefonod";
     document.getElementById("lbl_dsp").textContent = slotValues.dsp;
-    document.getElementById("lbl_torque").textContent = "Jármű";
+    document.getElementById("lbl_torque").textContent = "Diagnosztika";
     document.getElementById("lbl_nav").textContent = slotValues.nav;
 
     settingsAppsGroup.innerHTML = "";
@@ -2873,13 +3067,17 @@
     const unit = isFM ? "MHz" : "kHz";
     const stName = findStationName(f);
 
-    // Dashboard widget
-    document.getElementById("wRadioKicker").textContent = "RÁDIÓ · " + radioState.band;
-    document.getElementById("wRadioFreq").textContent = fStr;
-    document.getElementById("wRadioUnit").textContent = unit;
-    document.getElementById("wRadioStation").textContent = stName;
-    document.getElementById("wRadioPlayIcon").innerHTML = radioState.playing
-      ? '<use href="#ic_pause"/>' : '<use href="#ic_play_arrow"/>';
+    // Dashboard radio widget replaced by live vehicle card (null-safe)
+    const wk = document.getElementById("wRadioKicker");
+    if (wk) wk.textContent = "RÁDIÓ · " + radioState.band;
+    const wf = document.getElementById("wRadioFreq");
+    if (wf) wf.textContent = fStr;
+    const wu = document.getElementById("wRadioUnit");
+    if (wu) wu.textContent = unit;
+    const ws = document.getElementById("wRadioStation");
+    if (ws) ws.textContent = stName;
+    const wp = document.getElementById("wRadioPlayIcon");
+    if (wp) wp.innerHTML = radioState.playing ? '<use href="#ic_pause"/>' : '<use href="#ic_play_arrow"/>';
 
     // Radio screen
     document.getElementById("rFreqBig").textContent = fStr;
@@ -3106,8 +3304,8 @@
   rulerWrap.addEventListener("pointerup", () => { draggingRuler = false; });
   rulerWrap.addEventListener("pointercancel", () => { draggingRuler = false; });
 
-  // Dashboard radio widget controls
-  document.getElementById("dashRadioCard").addEventListener("click", () => switchScreen("radio"));
+  // Dashboard vehicle status card opens full Vehicle Info screen
+  document.getElementById("dashRadioCard").addEventListener("click", () => switchScreen("vehicle"));
   const dvTile = document.getElementById("dashVehicleTile");
   if (dvTile) {
     dvTile.addEventListener("click", (e) => { e.stopPropagation(); switchScreen("vehicle"); });
@@ -3199,9 +3397,12 @@
     drawArcGauge("pvGaugeBoost", "TURBÓNYOMÁS", 1.14, "bar", -0.8, 2.0, true, "#30D158", "csúcs: +1.35 bar", 2, true, "boost");
     drawArcGauge("pvGaugeOil", "OLAJHŐFOK", 93, "°C", 40, 150, false, "#30D158", "Üzemi • OBD (2203F3)", 0, false, "oil");
   }
-  document.getElementById("wRadioPrev").addEventListener("click", (e) => { e.stopPropagation(); stepPreset(-1); });
-  document.getElementById("wRadioNext").addEventListener("click", (e) => { e.stopPropagation(); stepPreset(1); });
-  document.getElementById("wRadioPlay").addEventListener("click", (e) => {
+  const wPrev = document.getElementById("wRadioPrev");
+  if (wPrev) wPrev.addEventListener("click", (e) => { e.stopPropagation(); stepPreset(-1); });
+  const wNext = document.getElementById("wRadioNext");
+  if (wNext) wNext.addEventListener("click", (e) => { e.stopPropagation(); stepPreset(1); });
+  const wPlay = document.getElementById("wRadioPlay");
+  if (wPlay) wPlay.addEventListener("click", (e) => {
     e.stopPropagation();
     radioState.playing = !radioState.playing;
     syncRadioUi();
@@ -3542,7 +3743,7 @@
   applyLayout();
   const skipSplash = parseHash();
   if (!skipSplash) {
-    playSplash();
+    if (!location.search.includes("nosplash")) playSplash();
   }
 })();
 </script>

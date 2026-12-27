@@ -1,11 +1,18 @@
-# Mondeo SYNC Launcher (v3.0)
+# Mondeo SYNC Launcher (v3.1)
 
 Gyári hatású, CarPlay-ihlette Android fejegység launcher **Ford Mondeo MK4 (2.0 TDCi, DPF nélkül)** és **Ossuret S6 (6GB/64GB, QF001 / ROCO K706, UIS7862)** készülékekhez.
 
-## Újdonságok a v3.0-ban
+## Újdonságok a v3.1-ben
+
+- **Áttervezett, jól áttekinthető Jármű állapot kártya a főképernyőn:**
+  - Tiszta 2×2-es elrendezés: **OLAJ** (borostyán/arany színkód, olajkanna ikon és bal oldali színjelző sáv) és **HŰTŐVÍZ** (ciánkék színkód, hőmérő/hullám ikon és bal oldali színjelző sáv) — vezetés közben is első pillantásra egyértelmű!
+  - Nagy, kontrasztos **Turbónyomás (`bar`)** és **Rail nyomás (`bar`)** kijelzők alul.
+  - Élő **akkufeszültség** pill a kártya jobb felső sarkában (felesleges `2.0 TDCi` felirat és olajcsere-visszajelző nélkül).
+
+## Főbb funkciók (v3.0+)
 
 1. **Élő Jármű Állapot kártya a főképernyőn (#1)**
-   - A jobb felső sarokban a rádió widget helyett élő **Olajhőfok (°C)** és **Akkufeszültség (V)** kijelzés látható, alatta **Vízhő / Turbónyomás / Rail nyomás** összefoglalóval és **Műszaki / Olajcsere** állapotjelzéssel.
+   - A jobb felső sarokban élő **Olaj**, **Hűtővíz**, **Turbónyomás**, **Rail nyomás** és **Akkufeszültség** jelenik meg.
    - A **Rádió** továbbra is egyetlen érintéssel elérhető a bal oldali dokkról.
 2. **CarPlay felett is megjelenő okos motor- és töltésriasztások (#2)**
    - Háttérben futó `ForegroundService` (`VehicleTelemetryService`) figyeli az OBD2 adatokat akkor is, amikor a fejegység automatikusan megnyitja a **ZLink (CarPlay)** alkalmazást.

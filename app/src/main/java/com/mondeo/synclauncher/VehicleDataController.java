@@ -46,15 +46,15 @@ public final class VehicleDataController {
     private float smoothMaf = Float.NaN;
     private long lastUiTickMs = 0L;
 
-    // Home Live Vehicle Card views (#1)
+    // Home Live Vehicle Card views (v3.1 — clean 2x2 grid + top-right voltage + distinct Oil amber / Coolant cyan)
     private View dotHomeStatus;
-    private TextView tvHomeStatus;
-    private TextView tvHomeOil;
-    private TextView tvHomeOilSub;
     private TextView tvHomeVolts;
-    private TextView tvHomeVoltsSub;
-    private TextView tvHomeStrip;
-    private TextView tvHomeMaint;
+    private TextView tvHomeOil;
+    private TextView tvHomeOilState;
+    private TextView tvHomeCoolant;
+    private TextView tvHomeCoolantState;
+    private TextView tvHomeBoost;
+    private TextView tvHomeRail;
 
     // Vehicle Screen views
     private View dotStatus;
@@ -95,21 +95,17 @@ public final class VehicleDataController {
     public void bindHomeCard(View homeRoot) {
         if (homeRoot == null) return;
         dotHomeStatus = homeRoot.findViewById(R.id.dot_wveh_status);
-        tvHomeStatus = homeRoot.findViewById(R.id.tv_wveh_status);
-        tvHomeOil = homeRoot.findViewById(R.id.tv_wveh_oil);
-        tvHomeOilSub = homeRoot.findViewById(R.id.tv_wveh_oil_sub);
         tvHomeVolts = homeRoot.findViewById(R.id.tv_wveh_volts);
-        tvHomeVoltsSub = homeRoot.findViewById(R.id.tv_wveh_volts_sub);
-        tvHomeStrip = homeRoot.findViewById(R.id.tv_wveh_strip);
-        tvHomeMaint = homeRoot.findViewById(R.id.tv_wveh_maint);
+        tvHomeOil = homeRoot.findViewById(R.id.tv_wveh_oil);
+        tvHomeOilState = homeRoot.findViewById(R.id.tv_wveh_oil_state);
+        tvHomeCoolant = homeRoot.findViewById(R.id.tv_wveh_coolant);
+        tvHomeCoolantState = homeRoot.findViewById(R.id.tv_wveh_coolant_state);
+        tvHomeBoost = homeRoot.findViewById(R.id.tv_wveh_boost);
+        tvHomeRail = homeRoot.findViewById(R.id.tv_wveh_rail);
 
         View card = homeRoot.findViewById(R.id.dash_vehicle_card);
         if (card != null) {
             card.setOnClickListener(v -> activity.showScreen(MainActivity.SCREEN_VEHICLE));
-        }
-        View btnDiag = homeRoot.findViewById(R.id.btn_wveh_diag);
-        if (btnDiag != null) {
-            btnDiag.setOnClickListener(v -> activity.showScreen(MainActivity.SCREEN_DIAG));
         }
         renderHomeCard(lastSnap);
     }
@@ -285,85 +281,113 @@ public final class VehicleDataController {
     private void renderHomeCard(VehicleTelemetryService.Snapshot s) {
         if (tvHomeOil == null || tvHomeVolts == null) return;
 
-        // Status pill
+        // Top-right Battery Voltage pill
         int dotRes = R.drawable.v2_dot_gray;
-        String statusTxt;
         if (s.isDemo) {
             dotRes = R.drawable.v2_dot_blue;
-            statusTxt = "Demó";
         } else if (s.elmConnected && s.ecuAwake) {
             dotRes = R.drawable.v2_dot_green;
-            statusTxt = s.sampleHz >= 1.0f ? String.format(Locale.US, "%.0f Hz", s.sampleHz) : "Élő";
-        } else if (s.elmConnected) {
+        } else if (s.elmConnected || !Float.isNaN(s.mcuVolts)) {
             dotRes = R.drawable.v2_dot_amber;
-            statusTxt = "Gyújtás…";
-        } else if (!Float.isNaN(s.mcuVolts)) {
-            dotRes = R.drawable.v2_dot_amber;
-            statusTxt = "MCU";
-        } else {
-            statusTxt = "Készenlét";
         }
         if (dotHomeStatus != null) dotHomeStatus.setBackgroundResource(dotRes);
-        if (tvHomeStatus != null) tvHomeStatus.setText(statusTxt);
 
-        // Oil Temp
-        if (Float.isNaN(s.oilTempC)) {
-            tvHomeOil.setText("—");
-            tvHomeOil.setTextColor(activity.getColor(R.color.v2_text));
-            tvHomeOilSub.setText(s.elmConnected ? "Gyújtásra vár" : "OBD2 várakozás");
-        } else {
-            tvHomeOil.setText(String.valueOf(Math.round(s.oilTempC)));
-            if (s.oilTempC < 70f) {
-                tvHomeOil.setTextColor(0xFF5AC8FA);
-                tvHomeOilSub.setText("Hideg motor • óvatosan");
-            } else if (s.oilTempC <= 115f) {
-                tvHomeOil.setTextColor(activity.getColor(R.color.v2_green));
-                tvHomeOilSub.setText("Üzemi hőfok");
-            } else {
-                tvHomeOil.setTextColor(activity.getColor(R.color.v2_red));
-                tvHomeOilSub.setText("Magas olajhőfok!");
-            }
-        }
-
-        // Battery Voltage
         if (Float.isNaN(s.volts)) {
-            tvHomeVolts.setText("—");
-            tvHomeVolts.setTextColor(activity.getColor(R.color.v2_text));
-            tvHomeVoltsSub.setText("MCU / OBD2");
+            tvHomeVolts.setText("— V");
+            tvHomeVolts.setTextColor(activity.getColor(R.color.v2_text_sec));
         } else {
-            tvHomeVolts.setText(String.format(Locale.US, "%.1f", s.volts));
-            String crankPart = Float.isNaN(s.lastCrankMinVolts) ? ""
-                    : String.format(Locale.US, " • Ind: %.1fV", s.lastCrankMinVolts);
-            if (s.volts >= 13.4f) {
+            tvHomeVolts.setText(String.format(Locale.US, "%.1f V", s.volts));
+            if (s.volts >= 13.3f) {
                 tvHomeVolts.setTextColor(activity.getColor(R.color.v2_green));
-                tvHomeVoltsSub.setText("Töltés OK" + crankPart);
             } else if (s.volts >= 12.0f) {
                 tvHomeVolts.setTextColor(activity.getColor(R.color.v2_text));
-                tvHomeVoltsSub.setText("Akku OK" + crankPart);
             } else {
                 tvHomeVolts.setTextColor(activity.getColor(R.color.v2_red));
-                tvHomeVoltsSub.setText("Alacsony!" + crankPart);
             }
         }
 
-        // Strip: Coolant, Boost, Rail
-        String cltStr = Float.isNaN(s.coolantTempC) ? "—" : (Math.round(s.coolantTempC) + "°C");
-        String bstStr = Float.isNaN(s.boostBar) ? "—" : String.format(Locale.US, "%+.2f bar", s.boostBar);
-        String railStr = Float.isNaN(s.railPressureBar) ? "—" : (Math.round(s.railPressureBar) + " bar");
-        if (tvHomeStrip != null) {
-            tvHomeStrip.setText("Vízhő: " + cltStr + "  •  Turbó: " + bstStr + "  •  Rail: " + railStr);
+        // Top-left: OLAJ — ALWAYS golden-amber (#FFC058) for instant recognition, red only on overheat
+        if (Float.isNaN(s.oilTempC)) {
+            tvHomeOil.setText("—");
+            tvHomeOil.setTextColor(activity.getColor(R.color.v2_text_sec));
+            if (tvHomeOilState != null) tvHomeOilState.setVisibility(View.GONE);
+        } else {
+            tvHomeOil.setText(String.valueOf(Math.round(s.oilTempC)));
+            if (s.oilTempC > 120f) {
+                tvHomeOil.setTextColor(activity.getColor(R.color.v2_red));
+                if (tvHomeOilState != null) {
+                    tvHomeOilState.setText("FORRÓ!");
+                    tvHomeOilState.setTextColor(activity.getColor(R.color.v2_red));
+                    tvHomeOilState.setVisibility(View.VISIBLE);
+                }
+            } else {
+                tvHomeOil.setTextColor(0xFFFFC058);
+                if (tvHomeOilState != null) {
+                    if (s.oilTempC < 65f) {
+                        tvHomeOilState.setText("HIDEG");
+                        tvHomeOilState.setTextColor(0xFFFFC058);
+                        tvHomeOilState.setVisibility(View.VISIBLE);
+                    } else {
+                        tvHomeOilState.setVisibility(View.GONE);
+                    }
+                }
+            }
         }
 
-        // Maintenance summary line
-        if (tvHomeMaint != null) {
-            String summary = buildShortMaintSummary(s.currentOdometerKm);
-            tvHomeMaint.setText(summary);
-            if (summary.startsWith("⚠")) {
-                tvHomeMaint.setTextColor(activity.getColor(R.color.v2_yellow));
-            } else if (summary.startsWith("✓")) {
-                tvHomeMaint.setTextColor(activity.getColor(R.color.v2_green));
+        // Top-right: HŰTŐVÍZ — ALWAYS aqua-cyan (#56CCF2) for instant recognition, red only on overheat
+        if (tvHomeCoolant != null) {
+            if (Float.isNaN(s.coolantTempC)) {
+                tvHomeCoolant.setText("—");
+                tvHomeCoolant.setTextColor(activity.getColor(R.color.v2_text_sec));
+                if (tvHomeCoolantState != null) tvHomeCoolantState.setVisibility(View.GONE);
             } else {
-                tvHomeMaint.setTextColor(activity.getColor(R.color.v2_text_sec));
+                tvHomeCoolant.setText(String.valueOf(Math.round(s.coolantTempC)));
+                if (s.coolantTempC > 105f) {
+                    tvHomeCoolant.setTextColor(activity.getColor(R.color.v2_red));
+                    if (tvHomeCoolantState != null) {
+                        tvHomeCoolantState.setText("FORRÓ!");
+                        tvHomeCoolantState.setTextColor(activity.getColor(R.color.v2_red));
+                        tvHomeCoolantState.setVisibility(View.VISIBLE);
+                    }
+                } else {
+                    tvHomeCoolant.setTextColor(0xFF56CCF2);
+                    if (tvHomeCoolantState != null) {
+                        if (s.coolantTempC < 65f) {
+                            tvHomeCoolantState.setText("HIDEG");
+                            tvHomeCoolantState.setTextColor(0xFF56CCF2);
+                            tvHomeCoolantState.setVisibility(View.VISIBLE);
+                        } else {
+                            tvHomeCoolantState.setVisibility(View.GONE);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Bottom-left: TURBÓNYOMÁS
+        if (tvHomeBoost != null) {
+            if (Float.isNaN(s.boostBar)) {
+                tvHomeBoost.setText("—");
+                tvHomeBoost.setTextColor(activity.getColor(R.color.v2_text_sec));
+            } else if (Math.abs(s.boostBar) < 0.015f) {
+                tvHomeBoost.setText("0.00");
+                tvHomeBoost.setTextColor(activity.getColor(R.color.v2_text));
+            } else {
+                tvHomeBoost.setText(String.format(Locale.US, "%+.2f", s.boostBar));
+                tvHomeBoost.setTextColor(s.boostBar >= 1.5f
+                        ? activity.getColor(R.color.v2_red)
+                        : activity.getColor(R.color.v2_text));
+            }
+        }
+
+        // Bottom-right: RAIL NYOMÁS
+        if (tvHomeRail != null) {
+            if (Float.isNaN(s.railPressureBar)) {
+                tvHomeRail.setText("—");
+                tvHomeRail.setTextColor(activity.getColor(R.color.v2_text_sec));
+            } else {
+                tvHomeRail.setText(String.valueOf(Math.round(s.railPressureBar)));
+                tvHomeRail.setTextColor(activity.getColor(R.color.v2_text));
             }
         }
     }
