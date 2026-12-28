@@ -24,6 +24,7 @@ public class ArcGaugeView extends View {
     public static final int STYLE_RPM = 0;
     public static final int STYLE_BOOST = 1;
     public static final int STYLE_OIL = 2;
+    public static final int STYLE_TORQUE = 3;
 
     private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint zonePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -386,6 +387,10 @@ public class ArcGaugeView extends View {
                 if (val <= 115f) return 0xFF30D158;
                 if (val <= 125f) return 0xFFFFD60A;
                 return 0xFFFF453A;
+            case STYLE_TORQUE:
+                if (!Float.isNaN(redlineVal) && val >= redlineVal) return 0xFFFF453A;
+                if (val >= maxVal * 0.88f) return 0xFFFFD60A;
+                return 0xFF30D158;
             default:
                 return accentColor;
         }

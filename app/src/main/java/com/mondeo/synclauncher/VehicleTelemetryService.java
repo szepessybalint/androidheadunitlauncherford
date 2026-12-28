@@ -33,6 +33,11 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
     public static final String EXTRA_DATA_SHARE = "extra_DATA_SHARE";
     public static final String ACTION_HEADLIGHT = "com.qf.action.headlight_state";
     public static final String EXTRA_HEADLIGHT = "extra_headlight_state";
+    public static final String ACTION_ZLINK = "com.zjinnova.zlink";
+
+    private static final int EXT_NONE = 0;
+    private static final int EXT_CARPLAY = 1;
+    private static final int EXT_OTHER = 2;
 
     private static final String CHANNEL_ID = "mondeo_telemetry";
     private static final int NOTIF_ID = 3001;
@@ -84,6 +89,17 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
         public float peakBoostBar = Float.NaN;
         public float peakSpeedKmh = Float.NaN;
 
+        // v3.2 Performance & Sprint metrics
+        public float powerHp = Float.NaN;
+        public float powerKw = Float.NaN;
+        public float peakPowerHp = Float.NaN;
+        public float torqueNm = Float.NaN;
+        public float peakTorqueNm = Float.NaN;
+        public float zeroToHundredSec = Float.NaN;
+        public boolean zeroToHundredRunning = false;
+        public float eightyToOneTwentySec = Float.NaN;
+        public boolean eightyToOneTwentyRunning = false;
+
         public float lastCrankMinVolts = Float.NaN;
         public float turboHeatScore = 0f;
         public int turboCooldownSec = 0;
@@ -98,9 +114,13 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
 
     private Elm327Client elmClient;
     private OverlayAlertManager overlayAlerts;
+    private CarPlayHudManager carPlayHud;
     private boolean receiversRegistered = false;
     private boolean pausedForExternalObd = false;
     private boolean uiHighSpeed = false;
+    private boolean launcherInForeground = false;
+    private boolean zlinkBroadcastVisible = false;
+    private int externalLaunchKind = EXT_NONE;
 
     // Live cached values
     private volatile float mcuVolts = Float.NaN;
@@ -144,6 +164,23 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
     private float peakBoostBar = Float.NaN;
     private float peakSpeedKmh = Float.NaN;
 
+    // v3.2 Performance & Sprint state
+    private float curPowerHp = Float.NaN;
+    private float curPowerKw = Float.NaN;
+    private float peakPowerHp = Float.NaN;
+    private float curTorqueNm = Float.NaN;
+    private float peakTorqueNm = Float.NaN;
+    private long stopHoldStartMs = 0L;
+    private boolean sprint0100Armed = false;
+    private boolean sprint0100Running = false;
+    private long sprint0100StartMs = 0L;
+    private float sprint0100PeakSpd = 0f;
+    private float last0100Sec = Float.NaN;
+    private boolean sprint80120Armed = false;
+    private boolean sprint80120Running = false;
+    private long sprint80120StartMs = 0L;
+    private float last80120Sec = Float.NaN;
+
     // Smart engine state
     private long lastEngineTickMs = 0L;
     private float accumulatedUnsavedKm = 0f;
@@ -184,6 +221,24 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
                         l.onHeadlightChanged(headlightsOn);
                     }
                     notifyListeners();
+                }
+            } else if (ACTION_ZLINK.equals(action)) {
+                String st = intent.getStringExtra("status");
+                if (st == null) st = intent.getStringExtra("command");
+                if (st != null) {
+                    String up = st.toUpperCase(Locale.ROOT);
+                    if (up.contains("MAIN_PAGE_SHOW") || up.equals("ENTER") || up.contains("CONNECT_OK")) {
+                        zlinkBroadcastVisible = true;
+                        externalLaunchKind = EXT_CARPLAY;
+                        if (!launcherInForeground) {
+                            maybeShowCarPlayHud(false);
+                        }
+                    } else if (up.contains("MAIN_PAGE_HIDDEN") || up.contains("EXIT") || up.contains("DISCONNECT")) {
+                        zlinkBroadcastVisible = false;
+                        if (carPlayHud != null && !carPlayHud.isPreviewMode()) {
+                            carPlayHud.hide();
+                        }
+                    }
                 }
             } else if (ACTION_DATA_SHARE.equals(action)) {
                 byte[] data = intent.getByteArrayExtra(EXTRA_DATA_SHARE);
@@ -256,6 +311,25 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
         super.onCreate();
         instance = this;
         overlayAlerts = new OverlayAlertManager(this);
+        carPlayHud = new CarPlayHudManager(this, new CarPlayHudManager.HostCallbacks() {
+            @Override
+            public void onModeChanged(String mode, boolean showing) {
+                syncElmHighSpeed();
+            }
+
+            @Override
+            public void onResetPeaksRequested() {
+                resetPeaks();
+            }
+
+            @Override
+            public void onReturnToLauncherRequested() {
+                externalLaunchKind = EXT_NONE;
+                Intent home = new Intent(VehicleTelemetryService.this, MainActivity.class);
+                home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(home);
+            }
+        });
         odoKmMem = Prefs.getCurrentOdometerKm(this);
         demoStartMs = SystemClock.elapsedRealtime();
         lastEngineTickMs = SystemClock.elapsedRealtime();
@@ -316,6 +390,7 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
                 hasPhysicalOil = r.hasPhysicalOilSensor;
 
                 recordPeaks(obdRpm, obdBoost, obdSpeed);
+                updatePerformanceAndSprints(obdRpm, obdLoad, obdBoost, obdThrottle, obdSpeed);
                 notifyListeners();
             }
         });
@@ -345,6 +420,7 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
         mainHandler.removeCallbacksAndMessages(null);
         persistOdometerIfDirty(true);
         if (elmClient != null) elmClient.stop();
+        if (carPlayHud != null) carPlayHud.destroy();
         if (overlayAlerts != null) overlayAlerts.destroy();
         unregisterReceivers();
         QfMcuBridge.getInstance(this).removeListener(this);
@@ -372,9 +448,62 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
 
     public void setUiHighSpeed(boolean active) {
         this.uiHighSpeed = active;
+        syncElmHighSpeed();
+    }
+
+    private void syncElmHighSpeed() {
         if (elmClient != null) {
-            elmClient.setHighSpeedMode(active);
+            boolean hudFast = carPlayHud != null && carPlayHud.isExpandedShowing();
+            elmClient.setHighSpeedMode(uiHighSpeed || hudFast);
         }
+    }
+
+    public void onLauncherResumed() {
+        launcherInForeground = true;
+        externalLaunchKind = EXT_NONE;
+        if (carPlayHud != null && !carPlayHud.isPreviewMode()) {
+            carPlayHud.hide();
+        }
+        syncElmHighSpeed();
+    }
+
+    public void notifyExternalAppLaunching(boolean isCarPlayApp) {
+        externalLaunchKind = isCarPlayApp ? EXT_CARPLAY : EXT_OTHER;
+        if (!isCarPlayApp && carPlayHud != null) {
+            carPlayHud.hide();
+        }
+    }
+
+    public void onLauncherStopped() {
+        launcherInForeground = false;
+        // Show CarPlay HUD if user launched ZLink, ZLink broadcast active, or ZLink auto-popped on boot (EXT_NONE)
+        if (externalLaunchKind == EXT_CARPLAY || externalLaunchKind == EXT_NONE || zlinkBroadcastVisible) {
+            maybeShowCarPlayHud(false);
+        } else if (carPlayHud != null) {
+            carPlayHud.hide();
+        }
+        syncElmHighSpeed();
+    }
+
+    public void onCarPlayHudSettingChanged() {
+        if (!Prefs.isCarplayHudEnabled(this)) {
+            if (carPlayHud != null) carPlayHud.hide();
+        } else if (!launcherInForeground && (externalLaunchKind == EXT_CARPLAY || zlinkBroadcastVisible)) {
+            maybeShowCarPlayHud(false);
+        }
+    }
+
+    public void showCarPlayHudPreview() {
+        if (carPlayHud != null) {
+            carPlayHud.show(Prefs.CP_HUD_SPLIT, true);
+        }
+    }
+
+    private void maybeShowCarPlayHud(boolean asPreview) {
+        if (carPlayHud == null) return;
+        if (!asPreview && !Prefs.isCarplayHudEnabled(this)) return;
+        if (!OverlayAlertManager.canDrawOverlays(this)) return;
+        carPlayHud.show(asPreview ? Prefs.CP_HUD_SPLIT : null, asPreview);
     }
 
     public void setHealthTestFastRail(boolean active) {
@@ -447,6 +576,12 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
         peakRpm = Float.NaN;
         peakBoostBar = Float.NaN;
         peakSpeedKmh = Float.NaN;
+        peakPowerHp = Float.NaN;
+        peakTorqueNm = Float.NaN;
+        last0100Sec = Float.NaN;
+        last80120Sec = Float.NaN;
+        sprint0100Running = false;
+        sprint80120Running = false;
         notifyListeners();
     }
 
@@ -571,6 +706,16 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
         s.peakBoostBar = peakBoostBar;
         s.peakSpeedKmh = peakSpeedKmh;
 
+        s.powerHp = curPowerHp;
+        s.powerKw = curPowerKw;
+        s.peakPowerHp = peakPowerHp;
+        s.torqueNm = curTorqueNm;
+        s.peakTorqueNm = peakTorqueNm;
+        s.zeroToHundredSec = last0100Sec;
+        s.zeroToHundredRunning = sprint0100Running;
+        s.eightyToOneTwentySec = last80120Sec;
+        s.eightyToOneTwentyRunning = sprint80120Running;
+
         s.lastCrankMinVolts = Prefs.getLastCrankMinVolts(this);
         s.turboHeatScore = turboHeatScore;
         s.turboCooldownSec = turboCooldownSec;
@@ -580,13 +725,101 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
     }
 
     private void notifyListeners() {
-        if (listeners.isEmpty()) return;
         final Snapshot snap = buildSnapshot();
+        if (carPlayHud != null && carPlayHud.isShowing()) {
+            carPlayHud.updateSnapshot(snap);
+        }
+        if (listeners.isEmpty()) return;
         mainHandler.post(() -> {
             for (TelemetryListener l : listeners) {
                 l.onTelemetrySnapshot(snap);
             }
         });
+    }
+
+    private void updatePerformanceAndSprints(float rpm, float load, float boost, float throttle, float speed) {
+        // 1) Estimated 2.0 TDCi Torque (Nm) & Power (kW / LE)
+        if (Float.isNaN(rpm) || rpm < 500f) {
+            curTorqueNm = 0f;
+            curPowerKw = 0f;
+            curPowerHp = 0f;
+        } else if (!Float.isNaN(throttle) && throttle < 1.5f && !Float.isNaN(load) && load < 8f && rpm > 1100f) {
+            // Engine braking / overrun fuel cut
+            curTorqueNm = 0f;
+            curPowerKw = 0f;
+            curPowerHp = 0f;
+        } else {
+            float curve;
+            if (rpm < 1000f) curve = 0.42f;
+            else if (rpm < 1750f) curve = 0.42f + ((rpm - 1000f) / 750f) * 0.58f;
+            else if (rpm <= 2600f) curve = 1.00f;
+            else if (rpm <= 4000f) curve = 1.00f - ((rpm - 2600f) / 1400f) * 0.23f;
+            else if (rpm <= 4800f) curve = 0.77f - ((rpm - 4000f) / 800f) * 0.27f;
+            else curve = 0.50f;
+
+            float loadFrac = Float.isNaN(load) ? Float.NaN : Math.max(0f, Math.min(1.08f, (load - 10f) / 90f));
+            float boostFrac = Float.isNaN(boost) ? Float.NaN
+                    : Math.max(0.15f, Math.min(1.20f, 0.32f + (Math.max(0f, boost) / 1.35f) * 0.70f));
+            float eff;
+            if (!Float.isNaN(loadFrac) && !Float.isNaN(boostFrac)) eff = 0.58f * loadFrac + 0.42f * boostFrac;
+            else if (!Float.isNaN(loadFrac)) eff = loadFrac;
+            else if (!Float.isNaN(boostFrac)) eff = boostFrac;
+            else eff = 0.15f;
+
+            curTorqueNm = 345f * curve * eff;
+            curPowerKw = (curTorqueNm * rpm) / 9549.0f;
+            curPowerHp = curPowerKw * 1.35962f;
+            if (Float.isNaN(peakTorqueNm) || curTorqueNm > peakTorqueNm) peakTorqueNm = curTorqueNm;
+            if (Float.isNaN(peakPowerHp) || curPowerHp > peakPowerHp) peakPowerHp = curPowerHp;
+        }
+
+        // 2) Automatic 0–100 km/h & 80–120 km/h stopwatches
+        if (Float.isNaN(speed)) return;
+        long now = SystemClock.elapsedRealtime();
+
+        if (speed <= 2.0f) {
+            if (stopHoldStartMs == 0L) stopHoldStartMs = now;
+            if (now - stopHoldStartMs >= 700L) {
+                sprint0100Armed = true;
+                sprint0100Running = false;
+            }
+        } else {
+            stopHoldStartMs = 0L;
+            if (sprint0100Armed && !sprint0100Running && speed > 2.5f && speed < 30f) {
+                sprint0100Armed = false;
+                sprint0100Running = true;
+                sprint0100StartMs = now;
+                sprint0100PeakSpd = speed;
+            }
+        }
+        if (sprint0100Running) {
+            if (speed > sprint0100PeakSpd) sprint0100PeakSpd = speed;
+            long elapsed = now - sprint0100StartMs;
+            if (speed >= 100.0f && elapsed <= 25_000L) {
+                last0100Sec = elapsed / 1000.0f;
+                sprint0100Running = false;
+            } else if (elapsed > 25_000L || speed < sprint0100PeakSpd - 4.0f) {
+                sprint0100Running = false;
+            }
+        }
+
+        if (speed <= 78.5f) {
+            sprint80120Armed = true;
+            sprint80120Running = false;
+        } else if (sprint80120Armed && !sprint80120Running && speed >= 80.0f && speed < 92.0f) {
+            sprint80120Armed = false;
+            sprint80120Running = true;
+            sprint80120StartMs = now;
+        }
+        if (sprint80120Running) {
+            long elapsed = now - sprint80120StartMs;
+            if (speed >= 120.0f && elapsed <= 22_000L) {
+                last80120Sec = elapsed / 1000.0f;
+                sprint80120Running = false;
+            } else if (elapsed > 22_000L || speed < 77.0f) {
+                sprint80120Running = false;
+            }
+        }
     }
 
     private void recordPeaks(float rpm, float boost, float speed) {
@@ -867,6 +1100,7 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
         hasPhysicalOil = true;
         ecuAwake = true;
         recordPeaks(obdRpm, obdBoost, obdSpeed);
+        updatePerformanceAndSprints(obdRpm, obdLoad, obdBoost, obdThrottle, obdSpeed);
     }
 
     private static String fmtTemp(float c) {
@@ -938,6 +1172,7 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
         IntentFilter f = new IntentFilter();
         f.addAction(ACTION_DATA_SHARE);
         f.addAction(ACTION_HEADLIGHT);
+        f.addAction(ACTION_ZLINK);
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(systemReceiver, f, Context.RECEIVER_EXPORTED);
         } else {

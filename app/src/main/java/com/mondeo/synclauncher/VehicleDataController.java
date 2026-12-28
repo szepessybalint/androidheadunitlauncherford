@@ -839,6 +839,8 @@ public final class VehicleDataController {
     }
 
     private void openHeadUnitBtSettings() {
+        VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+        if (svc != null) svc.notifyExternalAppLaunching(false);
         Toast.makeText(activity, "Tipp: OBD adaptereknél normális, hogy nincs 'Connected' – elég párosítani!", Toast.LENGTH_LONG).show();
         try {
             Intent qfBt = activity.getPackageManager().getLaunchIntentForPackage("com.qf.bluetooth");

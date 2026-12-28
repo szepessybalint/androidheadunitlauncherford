@@ -126,10 +126,20 @@ public final class AppResolver {
         intent.setComponent(entry.component);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
         try {
+            VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+            if (svc != null) {
+                svc.notifyExternalAppLaunching(isCarPlayPackage(entry.component.getPackageName()));
+            }
             context.startActivity(intent);
         } catch (ActivityNotFoundException | SecurityException e) {
             Toast.makeText(context, R.string.app_launch_error, Toast.LENGTH_SHORT).show();
         }
+    }
+
+    public static boolean isCarPlayPackage(String pkg) {
+        if (pkg == null) return false;
+        String lower = pkg.toLowerCase(Locale.ROOT);
+        return lower.contains("zlink") || lower.contains("carplay") || lower.contains("autokit") || lower.contains("carlink");
     }
 
     public static void launchSlotOrPick(Context context, String slotKey, Runnable onChanged) {
@@ -144,9 +154,13 @@ public final class AppResolver {
         intent.setComponent(entry.component);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
         try {
-            if (Slots.TORQUE.equals(slotKey)) {
-                VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
-                if (svc != null) svc.pauseForExternalObdApp();
+            VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+            if (svc != null) {
+                boolean isCp = Slots.CARPLAY.equals(slotKey) || isCarPlayPackage(entry.component.getPackageName());
+                svc.notifyExternalAppLaunching(isCp);
+                if (Slots.TORQUE.equals(slotKey)) {
+                    svc.pauseForExternalObdApp();
+                }
             }
             context.startActivity(intent);
         } catch (ActivityNotFoundException | SecurityException e) {

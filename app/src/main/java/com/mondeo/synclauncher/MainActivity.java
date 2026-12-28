@@ -105,6 +105,7 @@ public class MainActivity extends Activity {
     private LinearLayout segAccentTheme;
     private Switch swHeadlightDim;
     private Switch swSmartAlerts;
+    private Switch swCarplayHud;
     private View rowOverlayPerm;
     private TextView tvOverlayPerm;
 
@@ -280,6 +281,7 @@ public class MainActivity extends Activity {
         segAccentTheme = findViewById(R.id.seg_accent_theme);
         swHeadlightDim = findViewById(R.id.sw_headlight_dim);
         swSmartAlerts = findViewById(R.id.sw_smart_alerts);
+        swCarplayHud = findViewById(R.id.sw_carplay_hud);
         rowOverlayPerm = findViewById(R.id.row_overlay_perm);
         tvOverlayPerm = findViewById(R.id.tv_overlay_perm);
 
@@ -754,8 +756,46 @@ public class MainActivity extends Activity {
             swSmartAlerts.setOnCheckedChangeListener((btn, checked) -> Prefs.setSmartAlertsEnabled(this, checked));
         }
 
+        if (swCarplayHud != null) {
+            swCarplayHud.setChecked(Prefs.isCarplayHudEnabled(this));
+            swCarplayHud.setOnCheckedChangeListener((btn, checked) -> {
+                Prefs.setCarplayHudEnabled(this, checked);
+                VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+                if (svc != null) svc.onCarPlayHudSettingChanged();
+                if (checked && !OverlayAlertManager.canDrawOverlays(this)) {
+                    Toast.makeText(this, "Engedélyezd a megjelenítést más appok felett!", Toast.LENGTH_LONG).show();
+                    try {
+                        if (svc != null) svc.notifyExternalAppLaunching(false);
+                        startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:" + getPackageName())));
+                    } catch (ActivityNotFoundException ignored) {
+                    }
+                }
+            });
+        }
+
+        View btnPreviewHud = findViewById(R.id.btn_preview_carplay_hud);
+        if (btnPreviewHud != null) {
+            btnPreviewHud.setOnClickListener(v -> {
+                VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+                if (!OverlayAlertManager.canDrawOverlays(this)) {
+                    Toast.makeText(this, "Előbb engedélyezd a megjelenítést más appok felett!", Toast.LENGTH_LONG).show();
+                    try {
+                        if (svc != null) svc.notifyExternalAppLaunching(false);
+                        startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:" + getPackageName())));
+                    } catch (ActivityNotFoundException ignored) {
+                    }
+                    return;
+                }
+                if (svc != null) svc.showCarPlayHudPreview();
+            });
+        }
+
         if (rowOverlayPerm != null) {
             rowOverlayPerm.setOnClickListener(v -> {
+                VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+                if (svc != null) svc.notifyExternalAppLaunching(false);
                 try {
                     Intent perm = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                             Uri.parse("package:" + getPackageName()));
@@ -1102,6 +1142,8 @@ public class MainActivity extends Activity {
 
     private void safeStart(Intent i) {
         try {
+            VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+            if (svc != null) svc.notifyExternalAppLaunching(false);
             startActivity(i);
         } catch (ActivityNotFoundException e) {
             Toast.makeText(this, R.string.app_launch_error, Toast.LENGTH_SHORT).show();
@@ -1123,6 +1165,7 @@ public class MainActivity extends Activity {
         vehicleController.onResume();
         VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
         if (svc != null) {
+            svc.onLauncherResumed();
             svc.setInAppAlertFallback(inAppAlertFallback);
             svc.addListener(telemetryListener);
             svc.resumeFromExternalObdApp();
@@ -1133,6 +1176,7 @@ public class MainActivity extends Activity {
             handler.postDelayed(() -> {
                 VehicleTelemetryService late = VehicleTelemetryService.getInstance();
                 if (late != null && !isDestroyed()) {
+                    late.onLauncherResumed();
                     late.setInAppAlertFallback(inAppAlertFallback);
                     late.addListener(telemetryListener);
                     late.setUiHighSpeed(activeScreen == SCREEN_HOME || activeScreen == SCREEN_VEHICLE || activeScreen == SCREEN_DIAG);
@@ -1164,6 +1208,15 @@ public class MainActivity extends Activity {
             svc.removeListener(telemetryListener);
         }
         unregisterPackageReceiver();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+        if (svc != null) {
+            svc.onLauncherStopped();
+        }
     }
 
     @Override

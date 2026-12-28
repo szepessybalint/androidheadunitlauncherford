@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "3.1",
-  "apkUrl": "https://github.com/szepessybalint/androidheadunitlauncherford/releases/download/v3.1/MondeoSyncLauncher-v3.1.apk",
-  "notes": "v3.1: Áttervezett, letisztult 2×2-es Jármű állapot kártya a kezdőképernyőn: egymástól első pillantásra megkülönböztethető borostyán/arany OLAJ (olajkanna ikonnal) és ciánkék HŰTŐVÍZ (hőmérő + hullám ikonnal) csempék, nagy TURBÓNYOMÁS és RAIL NYOMÁS kijelzők, akkufeszültség a jobb felső sarokban (olajcsere és 2.0 TDCi felirat nélkül)."
+  "versionCode": 10,
+  "versionName": "3.2",
+  "apkUrl": "https://github.com/szepessybalint/androidheadunitlauncherford/releases/download/v3.2/MondeoSyncLauncher-v3.2.apk",
+  "notes": "v3.2: CarPlay felett megjeleníthető Mondeo Teljesítmény alkalmazás 3 móddal (Kompakt elhúzható gomb, Osztott nézet Waze/Spotify mellé, Teljes műszerfal a CarPlay oldalsáv mellett), élő becsült LE/kW és Nm, automatikus 0–100 és 80–120 km/h mérés, színkódolt OLAJ (arany) / HŰTŐVÍZ (cián), azonnali ⌂ Launcher visszalépő gomb, és külön kapcsoló a Beállítások → Rendszer menüben."
 }

@@ -1,8 +1,19 @@
-# Mondeo SYNC Launcher (v3.1)
+# Mondeo SYNC Launcher (v3.2)
 
 Gyári hatású, CarPlay-ihlette Android fejegység launcher **Ford Mondeo MK4 (2.0 TDCi, DPF nélkül)** és **Ossuret S6 (6GB/64GB, QF001 / ROCO K706, UIS7862)** készülékekhez.
 
-## Újdonságok a v3.1-ben
+## Újdonságok a v3.2-ben
+
+- **CarPlay-en belüli „Mondeo Teljesítmény” felület (kapcsolható a Beállításokban!):**
+  - **Beállítások → Rendszer → Teljesítmény panel kirajzolása CarPlay felett** kapcsoló + **Előnézet** gomb.
+  - **3 mód ZLink / CarPlay felett** (érintés-átengedő, nem lop fókuszt és hangot):
+    1. **Kompakt gomb:** függőlegesen elhúzható mini-sáv (`⚡ Teljesítmény | 92°C | 89°C | +1.28 bar | ⌂`).
+    2. **Osztott nézet:** jobb 43%-on élő **LE/kW**, **Nm**, **Turbónyomás**, **Fordulat**, arany **OLAJ**, cián **HŰTŐVÍZ**, **Rail nyomás**, **0–100** és **80–120 km/h**, miközben bal oldalon tovább fut a Waze / Spotify.
+    3. **Teljes ablak:** a CarPlay bal oldali iOS oldalsávja megmarad, mellette 3 nagy 60 FPS körív-műszer (**LE**, **Nm**, **bar**) + 6 alsó kártya.
+  - **Azonnali `⌂ Launcher` visszalépő gomb** mindhárom módban.
+  - **BootReceiver:** automatikusan elindítja a telemetria szolgáltatást indításkor és OTA frissítés után is.
+
+## Korábbi újdonságok (v3.1)
 
 - **Áttervezett, jól áttekinthető Jármű állapot kártya a főképernyőn:**
   - Tiszta 2×2-es elrendezés: **OLAJ** (borostyán/arany színkód, olajkanna ikon és bal oldali színjelző sáv) és **HŰTŐVÍZ** (ciánkék színkód, hőmérő/hullám ikon és bal oldali színjelző sáv) — vezetés közben is első pillantásra egyértelmű!

@@ -49,6 +49,14 @@ public final class Prefs {
     private static final String KEY_SMART_ALERTS = "smart_alerts_enabled";
     private static final String KEY_LAST_MAINT_ALERT_DAY = "last_maint_alert_day";
 
+    // v3.2 In-CarPlay Performance HUD Overlay
+    public static final String CP_HUD_PILL = "pill";
+    public static final String CP_HUD_SPLIT = "split";
+    public static final String CP_HUD_FULL = "full";
+    private static final String KEY_CARPLAY_HUD_ENABLED = "carplay_hud_enabled";
+    private static final String KEY_CARPLAY_HUD_MODE = "carplay_hud_mode";
+    private static final String KEY_CARPLAY_PILL_Y = "carplay_pill_y";
+
     // v3.0 Winter Cranking Battery Health (#15)
     private static final String KEY_LAST_CRANK_MIN_VOLTS = "last_crank_min_volts";
     private static final String KEY_LAST_CRANK_TIME_MS = "last_crank_time_ms";
@@ -360,5 +368,32 @@ public final class Prefs {
 
     public static void setCurrentOdometerKm(Context context, float km) {
         get(context).edit().putFloat(KEY_CURRENT_ODO_KM, Math.max(0f, km)).apply();
+    }
+
+    /* ===== v3.2 In-CarPlay Performance HUD ===== */
+    public static boolean isCarplayHudEnabled(Context context) {
+        return get(context).getBoolean(KEY_CARPLAY_HUD_ENABLED, true);
+    }
+
+    public static void setCarplayHudEnabled(Context context, boolean enabled) {
+        get(context).edit().putBoolean(KEY_CARPLAY_HUD_ENABLED, enabled).apply();
+    }
+
+    public static String getCarplayHudMode(Context context) {
+        String val = get(context).getString(KEY_CARPLAY_HUD_MODE, CP_HUD_PILL);
+        return CP_HUD_SPLIT.equals(val) ? CP_HUD_SPLIT : CP_HUD_PILL;
+    }
+
+    public static void setCarplayHudMode(Context context, String mode) {
+        String clean = CP_HUD_SPLIT.equals(mode) ? CP_HUD_SPLIT : CP_HUD_PILL;
+        get(context).edit().putString(KEY_CARPLAY_HUD_MODE, clean).apply();
+    }
+
+    public static int getCarplayPillY(Context context) {
+        return get(context).getInt(KEY_CARPLAY_PILL_Y, -1);
+    }
+
+    public static void setCarplayPillY(Context context, int yPx) {
+        get(context).edit().putInt(KEY_CARPLAY_PILL_Y, Math.max(0, yPx)).apply();
     }
 }
