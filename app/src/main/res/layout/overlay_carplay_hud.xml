@@ -1,106 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content">
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
 
-    <!-- MODE A: Compact Floating Pill Dock (top-right over CarPlay) -->
-    <LinearLayout
-        android:id="@+id/cp_mode_pill"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@drawable/v3_cp_pill_bg"
-        android:elevation="12dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingLeft="6dp"
-        android:paddingTop="5dp"
-        android:paddingRight="6dp"
-        android:paddingBottom="5dp"
-        android:visibility="visible">
-
-        <TextView
-            android:id="@+id/cp_btn_open_split"
-            android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:background="@drawable/v3_cp_blue_btn"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:paddingLeft="13dp"
-            android:paddingRight="13dp"
-            android:text="⚡ Teljesítmény"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/cp_pill_oil"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="10dp"
-            android:fontFeatureSettings="tnum"
-            android:text="—°"
-            android:textColor="#FFC058"
-            android:textSize="11.5sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="6dp"
-            android:layout_marginRight="6dp"
-            android:text="|"
-            android:textColor="#40FFFFFF"
-            android:textSize="11sp" />
-
-        <TextView
-            android:id="@+id/cp_pill_cool"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFeatureSettings="tnum"
-            android:text="—°"
-            android:textColor="#56CCF2"
-            android:textSize="11.5sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="6dp"
-            android:layout_marginRight="6dp"
-            android:text="|"
-            android:textColor="#40FFFFFF"
-            android:textSize="11sp" />
-
-        <TextView
-            android:id="@+id/cp_pill_boost"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginRight="8dp"
-            android:fontFeatureSettings="tnum"
-            android:text="— bar"
-            android:textColor="#E5E7EB"
-            android:textSize="11.5sp"
-            android:textStyle="bold" />
-
-        <FrameLayout
-            android:id="@+id/cp_pill_home"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:background="@drawable/v3_cp_home_btn"
-            android:clickable="true"
-            android:focusable="true">
-
-            <ImageView
-                android:layout_width="17dp"
-                android:layout_height="17dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_home"
-                android:tint="#FFFFFF" />
-        </FrameLayout>
-    </LinearLayout>
-
-    <!-- MODE B: Split-Screen Performance Panel (right 43% over CarPlay) -->
+    <!-- MODE B: Split-Screen Performance Panel (right 43% over ZLink CarPlay) -->
     <LinearLayout
         android:id="@+id/cp_mode_split"
         android:layout_width="match_parent"
@@ -123,6 +26,7 @@
             android:orientation="horizontal">
 
             <TextView
+                android:id="@+id/cp_sp_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -186,6 +90,7 @@
             android:orientation="horizontal">
 
             <LinearLayout
+                android:id="@+id/cp_sp_tile_hp"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginRight="7dp"
@@ -256,6 +161,7 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/cp_sp_tile_nm"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -334,6 +240,7 @@
             android:orientation="horizontal">
 
             <LinearLayout
+                android:id="@+id/cp_sp_tile_boost"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginRight="7dp"
@@ -391,6 +298,7 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/cp_sp_tile_rpm"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
@@ -456,6 +364,7 @@
 
             <!-- Oil (Golden-Amber) -->
             <FrameLayout
+                android:id="@+id/cp_sp_tile_oil"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginRight="7dp"
@@ -540,6 +449,7 @@
 
             <!-- Coolant (Aqua-Cyan) -->
             <FrameLayout
+                android:id="@+id/cp_sp_tile_cool"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
@@ -719,7 +629,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- MODE C: Full In-CarPlay Performance App (leaves left 76dp iOS sidebar visible) -->
+    <!-- MODE C: Full In-CarPlay Performance App (leaves left CarPlay sidebar visible) -->
     <LinearLayout
         android:id="@+id/cp_mode_full"
         android:layout_width="match_parent"
@@ -742,6 +652,7 @@
             android:orientation="horizontal">
 
             <TextView
+                android:id="@+id/cp_fp_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -751,6 +662,7 @@
                 android:textStyle="bold" />
 
             <LinearLayout
+                android:id="@+id/cp_fp_status_pill"
                 android:layout_width="wrap_content"
                 android:layout_height="30dp"
                 android:layout_marginRight="8dp"
@@ -893,6 +805,7 @@
             android:orientation="horizontal">
 
             <LinearLayout
+                android:id="@+id/cp_fp_card_rpm"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginRight="7dp"
@@ -932,6 +845,7 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/cp_fp_card_rail"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginRight="7dp"
@@ -971,6 +885,7 @@
 
             <!-- Oil (Amber) -->
             <FrameLayout
+                android:id="@+id/cp_fp_card_oil"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginRight="7dp"
@@ -1023,6 +938,7 @@
 
             <!-- Coolant (Cyan) -->
             <FrameLayout
+                android:id="@+id/cp_fp_card_cool"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginRight="7dp"

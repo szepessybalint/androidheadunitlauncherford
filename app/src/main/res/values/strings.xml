@@ -102,7 +102,14 @@
     <string name="settings_headlight_dim">Fényszóróra lágyuló éjszakai tónus</string>
     <string name="settings_smart_alerts">Motor- és turbóvédelmi riasztások</string>
     <string name="settings_carplay_hud">Teljesítmény panel kirajzolása CarPlay felett</string>
-    <string name="settings_carplay_hud_sub">Lebegő Teljesítmény gomb, osztott/teljes műszerfal és visszalépő gomb ZLink felett</string>
+    <string name="settings_carplay_hud_sub">Kizárólag ZLink felett (CarPlay bal oldalsávjában) • hosszan nyomva igazítható</string>
+    <string name="settings_usage_perm">ZLink figyelés (Használati hozzáférés)</string>
+    <string name="settings_usage_perm_ok">Engedélyezve – szigorúan csak ZLink felett jelenik meg</string>
+    <string name="settings_usage_perm_missing">Engedély ajánlott a 100%-os ZLink felismeréshez – érintse meg</string>
+    <string name="settings_cp_theme">CarPlay panel stílusa</string>
+    <string name="settings_cp_theme_auto">Auto (fény)</string>
+    <string name="settings_cp_theme_dark">Sötét</string>
+    <string name="settings_cp_theme_light">Világos</string>
     <string name="settings_overlay_perm">Értesítések más appok (CarPlay) felett</string>
     <string name="settings_overlay_perm_ok">Engedélyezve (CarPlay felett is látható)</string>
     <string name="settings_overlay_perm_missing">Engedély szükséges – érintse meg</string>

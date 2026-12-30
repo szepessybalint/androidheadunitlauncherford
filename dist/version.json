@@ -1,6 +1,6 @@
 {
-  "versionCode": 10,
-  "versionName": "3.2",
-  "apkUrl": "https://github.com/szepessybalint/androidheadunitlauncherford/releases/download/v3.2/MondeoSyncLauncher-v3.2.apk",
-  "notes": "v3.2: CarPlay felett megjeleníthető Mondeo Teljesítmény alkalmazás 3 móddal (Kompakt elhúzható gomb, Osztott nézet Waze/Spotify mellé, Teljes műszerfal a CarPlay oldalsáv mellett), élő becsült LE/kW és Nm, automatikus 0–100 és 80–120 km/h mérés, színkódolt OLAJ (arany) / HŰTŐVÍZ (cián), azonnali ⌂ Launcher visszalépő gomb, és külön kapcsoló a Beállítások → Rendszer menüben."
+  "versionCode": 11,
+  "versionName": "3.3",
+  "apkUrl": "https://github.com/szepessybalint/androidheadunitlauncherford/releases/download/v3.3/MondeoSyncLauncher-v3.3.apk",
+  "notes": "v3.3: CarPlay bal oldalsávjának két üres helyére integrált overlay (felső: ⌂ SYNC visszalépő gomb, alsó: élő Olaj/Hűtővíz/Turbó/Akku kártya, amire nyomva nyílik az osztott/teljes Teljesítmény nézet), szigorúan CSAK ZLink feletti megjelenítés (UsageStatsManager), hosszan nyomva mm-re pontosan igazítható pozíció, és fényszóróra váltó nappali világos / éjszakai sötét CarPlay stílus."
 }

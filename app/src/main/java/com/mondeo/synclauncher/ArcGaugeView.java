@@ -51,6 +51,7 @@ public class ArcGaugeView extends View {
     private int styleMode = STYLE_RPM;
     private boolean showPlusSign = false;
     private int accentColor = 0xFF3D8BFD;
+    private boolean lightMode = false;
 
     // Critically-damped spring state
     private float targetVal = Float.NaN;
@@ -171,6 +172,19 @@ public class ArcGaugeView extends View {
     public void setAccentColor(int color) {
         if (this.accentColor != color) {
             this.accentColor = color;
+            invalidate();
+        }
+    }
+
+    public void setLightMode(boolean light) {
+        if (this.lightMode != light) {
+            this.lightMode = light;
+            trackPaint.setColor(light ? 0xFFDCE3EC : 0xFF232831);
+            tickPaint.setColor(light ? 0x44000000 : 0x55FFFFFF);
+            minorTickPaint.setColor(light ? 0x22000000 : 0x26FFFFFF);
+            zeroTickPaint.setColor(light ? 0xDD111827 : 0xEEFFFFFF);
+            titlePaint.setColor(light ? 0xFF5A6270 : 0xFF8E8E93);
+            subPaint.setColor(light ? 0xFF5A6270 : 0xFF8E8E93);
             invalidate();
         }
     }
@@ -329,7 +343,7 @@ public class ArcGaugeView extends View {
         String numStr = hasValue ? cachedNumStr : "—";
         float valueSize = Math.max(22f, size * (numStr.length() >= 5 ? 0.23f : 0.27f));
         valuePaint.setTextSize(valueSize);
-        valuePaint.setColor(hasValue ? 0xFFFFFFFF : 0xFF5A5A60);
+        valuePaint.setColor(hasValue ? (lightMode ? 0xFF111827 : 0xFFFFFFFF) : (lightMode ? 0xFF9CA3AF : 0xFF5A5A60));
         float valueY = cy + valueSize * 0.28f;
         canvas.drawText(numStr, cx, valueY, valuePaint);
 

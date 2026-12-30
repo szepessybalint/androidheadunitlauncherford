@@ -1,8 +1,17 @@
-# Mondeo SYNC Launcher (v3.2)
+# Mondeo SYNC Launcher (v3.3)
 
 Gyári hatású, CarPlay-ihlette Android fejegység launcher **Ford Mondeo MK4 (2.0 TDCi, DPF nélkül)** és **Ossuret S6 (6GB/64GB, QF001 / ROCO K706, UIS7862)** készülékekhez.
 
-## Újdonságok a v3.2-ben
+## Újdonságok a v3.3-ban
+
+- **CarPlay bal oldalsávjába integrált lebegő kijelzők (3 külön ablak — a térkép és a 3 középső ikon 100%-ban szabad!):**
+  - **Felső üres hely (óra/`4G` alatt):** kompakt **`⌂ SYNC`** visszalépő gomb a Mondeo SYNC Launcherbe.
+  - **Alsó üres hely (3. ikon alatt):** élő mini adatkártya (arany **Olaj**, cián **Hűtővíz**, **Turbónyomás**, **Akkufeszültség**). Érintésre nyílik az **Osztott nézet**, onnan a **`⛶ Teljes`** műszerfal.
+  - **Hosszan nyomva (0,4 mp) finomhangolható pozíció** közvetlenül a ZLink felett (megjegyzi, és a Beállításokban visszaállítható).
+- **Szigorúan CSAK ZLink felett jelenik meg:** a **Használati hozzáférés** (`PACKAGE_USAGE_STATS`) engedéllyel pontosan figyeli az előtérben lévő alkalmazást, így bármilyen más appnál (Beállítások, DSP, Rádió, YouTube stb.) azonnal eltűnik.
+- **Automatikus nappali/éjszakai CarPlay stílus:** fényszórójelre vált világos és sötét tejüveg panel között (Beállítások: `Auto (fény)` / `Sötét` / `Világos`).
+
+## Korábbi újdonságok (v3.2)
 
 - **CarPlay-en belüli „Mondeo Teljesítmény” felület (kapcsolható a Beállításokban!):**
   - **Beállítások → Rendszer → Teljesítmény panel kirajzolása CarPlay felett** kapcsoló + **Előnézet** gomb.

@@ -2031,27 +2031,65 @@
   }
   .cp-sim.active { display: flex; }
 
-  /* iOS CarPlay Left Sidebar (76px) */
+  /* iOS CarPlay Left Sidebar (matching user's head unit screenshot) */
   .cp-sidebar {
+    position: relative;
     width: 74px;
     flex-shrink: 0;
-    background: rgba(14, 17, 23, 0.96);
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    margin: 8px 0 8px 8px;
+    border-radius: 16px;
+    background: rgba(24, 30, 42, 0.88);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 12px 0 14px;
-    gap: 10px;
-    z-index: 5;
+    padding: 10px 0 11px;
+    z-index: 12;
   }
-  .cp-clock { font-size: 16px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.3px; }
+  .cp-clock { font-size: 16px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.3px; line-height: 1.05; }
   .cp-signal {
     display: flex; align-items: center; gap: 3px;
-    font-size: 10px; font-weight: 700; color: #AEAEB2; margin-top: -6px;
+    font-size: 10px; font-weight: 700; color: #AEAEB2; margin-top: 2px;
   }
   .cp-bars { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 9px; }
   .cp-bars i { width: 2.5px; background: #FFFFFF; border-radius: 1px; display: block; }
-  .cp-app-list { display: flex; flex-direction: column; gap: 11px; margin-top: 8px; }
+
+  /* Upper red-circled slot: Back to Mondeo SYNC Launcher */
+  .cp-slot-home {
+    width: 58px;
+    height: 36px;
+    margin-top: 8px;
+    border-radius: 11px;
+    background: rgba(61, 139, 253, 0.28);
+    border: 1px solid rgba(96, 165, 250, 0.55);
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .cp-slot-home:active { transform: scale(0.94); }
+  .cp-slot-home:hover { background: rgba(61, 139, 253, 0.42); }
+  .cp-slot-home span {
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #DBEAFE;
+    line-height: 1;
+  }
+
+  /* Authentic 3-icon CarPlay recent app stack */
+  .cp-app-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
   .cp-app-ico {
     width: 44px; height: 44px; border-radius: 12px;
     display: flex; align-items: center; justify-content: center;
@@ -2059,19 +2097,64 @@
     box-shadow: 0 3px 10px rgba(0,0,0,0.4);
   }
   .cp-app-ico.waze { background: linear-gradient(145deg, #33CCFF, #0077CC); }
-  .cp-app-ico.spotify { background: linear-gradient(145deg, #1ED760, #15883E); }
+  .cp-app-ico.spotify { background: linear-gradient(145deg, #FF4D6D, #E11D48); }
   .cp-app-ico.phone { background: linear-gradient(145deg, #34C759, #1E9E3E); }
-  .cp-app-ico.mondeo {
-    background: linear-gradient(145deg, #3D8BFD, #1D4ED8);
-    box-shadow: 0 0 0 2px rgba(61,139,253,0.45), 0 4px 14px rgba(61,139,253,0.35);
-    font-size: 18px;
-  }
-  .cp-home-dots {
+
+  /* Lower red-circled slot: Live compact data stack (tap -> next larger display!) */
+  .cp-slot-data {
+    width: 62px;
     margin-top: auto;
+    margin-bottom: 10px;
+    border-radius: 13px;
+    background: rgba(12, 16, 24, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 7px 5px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+  }
+  .cp-slot-data:active { transform: scale(0.95); }
+  .cp-slot-data:hover { border-color: rgba(96, 165, 250, 0.65); }
+  .cp-slot-data.expanded {
+    border-color: #3D8BFD;
+    box-shadow: 0 0 12px rgba(61, 139, 253, 0.42);
+  }
+  .cp-sd-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+  }
+  .cp-sd-oil { color: #FFC058; font-size: 13px; font-weight: 700; }
+  .cp-sd-oil svg { color: #FFB340; flex-shrink: 0; }
+  .cp-sd-cool { color: #56CCF2; font-size: 13px; font-weight: 700; }
+  .cp-sd-cool svg { color: #38BDF8; flex-shrink: 0; }
+  .cp-sd-boost { color: #FFFFFF; font-size: 12px; font-weight: 700; }
+  .cp-sd-boost small { color: #8E8E93; font-size: 9px; font-weight: 700; margin-left: 1px; }
+  .cp-sd-volt { color: #30D158; font-size: 10.5px; font-weight: 700; }
+  .cp-sd-sep { width: 42px; height: 1px; background: rgba(255, 255, 255, 0.09); margin: 1px 0; }
+  .cp-sd-handle {
+    width: 24px;
+    height: 2.5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.30);
+    margin-top: 2px;
+  }
+  .cp-slot-data.expanded .cp-sd-handle { background: #3D8BFD; }
+
+  .cp-home-dots {
     width: 34px; height: 34px; border-radius: 10px;
     display: grid; grid-template-columns: repeat(3, 5px);
     gap: 3px; align-content: center; justify-content: center;
     cursor: pointer; background: rgba(255,255,255,0.08);
+    flex-shrink: 0;
   }
   .cp-home-dots span { width: 5px; height: 5px; border-radius: 1.5px; background: #fff; }
 
@@ -2155,41 +2238,7 @@
   .cp-np-t { font-size: 12.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cp-np-s { font-size: 10.5px; color: #AEAEB2; white-space: nowrap; }
 
-  /* Mode A: Compact Floating Pill Dock (top-right over CarPlay) */
-  .cp-float-pill {
-    position: absolute;
-    top: 14px; right: 14px;
-    z-index: 8;
-    display: none;
-    align-items: center;
-    gap: 6px;
-    background: rgba(16, 20, 28, 0.88);
-    backdrop-filter: blur(18px);
-    border: 1px solid rgba(255,255,255,0.16);
-    border-radius: 999px;
-    padding: 5px 6px 5px 10px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.55);
-  }
-  .cp-sim.mode-pill .cp-float-pill { display: flex; }
-  .cp-fp-perf {
-    display: inline-flex; align-items: center; gap: 7px;
-    background: linear-gradient(135deg, #2B6FD6, #1D4ED8);
-    color: #fff; border: none; border-radius: 999px;
-    padding: 7px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-  }
-  .cp-fp-mini {
-    font-size: 11.5px; font-weight: 600; color: #E5E7EB;
-    padding: 0 6px; font-variant-numeric: tabular-nums;
-    display: inline-flex; align-items: center; gap: 6px;
-  }
-  .cp-fp-mini .oil-c { color: #FFC058; }
-  .cp-fp-mini .wat-c { color: #56CCF2; }
-  .cp-fp-home {
-    width: 34px; height: 34px; border-radius: 50%;
-    background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.10);
-    color: #fff; display: inline-flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: 15px;
-  }
+  /* Top-right floating pill removed: widgets live inside CarPlay's left sidebar slots */
 
   /* Mode B: Split-Screen Performance Panel (right 43% over CarPlay) */
   .cp-split-panel {
@@ -2422,7 +2471,7 @@
   </div>
 
   <div class="cp-mode-bar" id="cpModeBar">
-    <button type="button" data-cpmode="pill">Kompakt gomb</button>
+    <button type="button" data-cpmode="pill">Oldalsáv (alap)</button>
     <button type="button" data-cpmode="split" class="active">Osztott nézet</button>
     <button type="button" data-cpmode="full">Teljes ablak</button>
   </div>
@@ -2944,30 +2993,54 @@
 
             <!-- Simulated Apple CarPlay + Mondeo Teljesítmény App Overlay -->
             <div class="cp-sim mode-split" id="carplaySimOverlay">
-              <!-- CarPlay iOS Left Sidebar -->
+              <!-- CarPlay iOS Left Sidebar (both red-circled empty slots utilized) -->
               <aside class="cp-sidebar">
-                <div class="cp-clock" id="cpClock">21:15</div>
+                <div class="cp-clock" id="cpClock">10:10</div>
                 <div class="cp-signal">
-                  <span>5G</span>
                   <span class="cp-bars">
                     <i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:9px"></i>
                   </span>
+                  <span>4G</span>
                 </div>
+
+                <!-- UPPER RED-CIRCLED SLOT: Back to Mondeo SYNC Launcher -->
+                <button type="button" class="cp-slot-home" id="cpSlotHome" title="Vissza a Mondeo SYNC Launcherbe">
+                  <svg class="icon" width="16" height="16"><use href="#ic_home"/></svg>
+                  <span>SYNC</span>
+                </button>
+
+                <!-- 3 Authentic CarPlay Recent App Icons -->
                 <div class="cp-app-list">
-                  <button type="button" class="cp-app-ico waze" id="cpBtnMap" title="Waze / Térkép">
+                  <button type="button" class="cp-app-ico waze" id="cpBtnMap" title="Térképek">
                     <svg class="icon" width="23" height="23"><use href="#ic_nav"/></svg>
                   </button>
-                  <button type="button" class="cp-app-ico spotify" title="Spotify">
+                  <button type="button" class="cp-app-ico spotify" title="Zene">
                     <svg class="icon" width="23" height="23"><use href="#ic_music_note"/></svg>
-                  </button>
-                  <button type="button" class="cp-app-ico mondeo" id="cpBtnMondeo" title="Mondeo Teljesítmény">
-                    ⚡
                   </button>
                   <button type="button" class="cp-app-ico phone" title="Telefon">
                     <svg class="icon" width="21" height="21"><use href="#ic_phone"/></svg>
                   </button>
                 </div>
-                <div class="cp-home-dots" id="cpExitToLauncher" title="Vissza a Mondeo SYNC Launcherbe">
+
+                <!-- LOWER RED-CIRCLED SLOT: Compact Live Data Stack (tap -> Osztott nézet!) -->
+                <button type="button" class="cp-slot-data" id="cpSlotData" title="Érintsd meg a nagyobb Teljesítmény kijelzőhöz">
+                  <span class="cp-sd-row cp-sd-oil">
+                    <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M5,11L2,9L3,7.2L6.2,9H9V7H7V5H13V7H11V9H15.5L20.5,6.8L22,8.4L19.5,11.6L16.5,16H5V11Z"/><path d="M21,13.5C21,13.5 19,16.1 19,17.5C19,18.6 19.9,19.5 21,19.5C22.1,19.5 23,18.6 23,17.5C23,16.1 21,13.5 21,13.5Z"/></svg>
+                    <span id="cpSlotOil">92°</span>
+                  </span>
+                  <span class="cp-sd-row cp-sd-cool">
+                    <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M12,3C10.9,3 10,3.9 10,5V12.2C8.8,12.9 8,14.2 8,15.7C8,17.9 9.8,19.7 12,19.7C14.2,19.7 16,17.9 16,15.7C16,14.2 15.2,12.9 14,12.2V5C14,3.9 13.1,3 12,3Z"/><path d="M3,17.5C4.2,16.5 5.4,16.5 6.6,17.5M17.4,17.5C18.6,16.5 19.8,16.5 21,17.5M3,20.8C4.4,19.8 5.8,19.8 7.2,20.8C8.6,21.8 10,21.8 11.4,20.8M12.6,20.8C14,19.8 15.4,19.8 16.8,20.8C18.2,21.8 19.6,21.8 21,20.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span id="cpSlotCool">89°</span>
+                  </span>
+                  <span class="cp-sd-sep"></span>
+                  <span class="cp-sd-row cp-sd-boost">
+                    <span id="cpSlotBoost">+1.2</span><small>b</small>
+                  </span>
+                  <span class="cp-sd-row cp-sd-volt" id="cpSlotVolt">14.3V</span>
+                  <span class="cp-sd-handle"></span>
+                </button>
+
+                <div class="cp-home-dots" id="cpExitToLauncher" title="CarPlay kezdőképernyő">
                   <span></span><span></span><span></span>
                   <span></span><span></span><span></span>
                   <span></span><span></span><span></span>
@@ -3041,18 +3114,7 @@
                   </div>
                 </div>
 
-                <!-- MODE A: Compact Floating Pill Dock -->
-                <div class="cp-float-pill">
-                  <button type="button" class="cp-fp-perf" id="cpOpenSplit">⚡ Teljesítmény</button>
-                  <span class="cp-fp-mini">
-                    <span class="oil-c" id="cpPillOil">92°C</span>
-                    <span style="opacity:0.35">|</span>
-                    <span class="wat-c" id="cpPillWat">89°C</span>
-                    <span style="opacity:0.35">|</span>
-                    <span id="cpPillBoost">+1.28 bar</span>
-                  </span>
-                  <button type="button" class="cp-fp-home" id="cpPillHome" title="Vissza a Mondeo SYNC Launcherbe">⌂</button>
-                </div>
+                <!-- Map stays 100% clear in default sidebar mode! -->
 
                 <!-- MODE B: Split-Screen Performance Panel (right 43% over CarPlay) -->
                 <div class="cp-split-panel">
@@ -3413,10 +3475,12 @@
   let cpAnimTimer = null;
   let cpT = 0;
 
+  const cpSlotData = document.getElementById("cpSlotData");
   function setCpMode(mode) {
     cpMode = mode;
     cpSimOverlay.classList.remove("mode-pill", "mode-split", "mode-full");
     cpSimOverlay.classList.add("mode-" + mode);
+    if (cpSlotData) cpSlotData.classList.toggle("expanded", mode !== "pill");
     document.querySelectorAll("[data-cpmode]").forEach((b) => {
       b.classList.toggle("active", b.dataset.cpmode === mode);
     });
@@ -3459,7 +3523,8 @@
       document.getElementById("fpRpm").textContent = rpm;
       document.getElementById("fpRail").textContent = rail;
       document.getElementById("cpLiveSpd").textContent = spd;
-      document.getElementById("cpPillBoost").textContent = "+" + boost.toFixed(2) + " bar";
+      const sb = document.getElementById("cpSlotBoost");
+      if (sb) sb.textContent = "+" + boost.toFixed(1);
       if (cpMode === "full") {
         drawCpGauges(hp, nm, boost);
       }
@@ -3515,16 +3580,19 @@
   document.querySelectorAll("[data-cpmode]").forEach((btn) => {
     btn.addEventListener("click", () => setCpMode(btn.dataset.cpmode));
   });
-  document.getElementById("cpOpenSplit").addEventListener("click", () => setCpMode("split"));
+  document.getElementById("cpSlotData").addEventListener("click", () => {
+    setCpMode(cpMode === "pill" ? "split" : "pill");
+  });
   document.getElementById("cpToFull").addEventListener("click", () => setCpMode("full"));
   document.getElementById("cpToSplit").addEventListener("click", () => setCpMode("split"));
   document.getElementById("cpSplitClose").addEventListener("click", () => setCpMode("pill"));
   document.getElementById("cpFullToMap").addEventListener("click", () => setCpMode("pill"));
   document.getElementById("cpBtnMap").addEventListener("click", () => setCpMode("pill"));
-  document.getElementById("cpBtnMondeo").addEventListener("click", () => setCpMode(cpMode === "full" ? "split" : "full"));
-  ["cpExitToLauncher", "cpPillHome", "cpSplitHome", "cpFullHome"].forEach((id) => {
-    document.getElementById(id).addEventListener("click", () => switchScreen("home"));
+  ["cpSlotHome", "cpSplitHome", "cpFullHome"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("click", () => switchScreen("home"));
   });
+  document.getElementById("cpExitToLauncher").addEventListener("click", () => setCpMode("pill"));
 
   document.querySelectorAll("[data-screen-btn]").forEach((btn) => {
     btn.addEventListener("click", () => switchScreen(btn.dataset.screenBtn));

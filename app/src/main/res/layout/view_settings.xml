@@ -818,6 +818,107 @@
                     android:layout_height="1dp"
                     android:background="@color/v2_sep" />
 
+                <!-- CarPlay HUD Adaptive Day/Night Style + Reset Position (v3.3) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:orientation="horizontal"
+                    android:paddingLeft="14dp"
+                    android:paddingTop="8dp"
+                    android:paddingRight="14dp"
+                    android:paddingBottom="8dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/settings_cp_theme"
+                        android:textColor="@color/v2_text"
+                        android:textSize="14.5sp" />
+
+                    <LinearLayout
+                        android:id="@+id/seg_cp_theme"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginRight="8dp"
+                        android:background="@drawable/v2_segmented_bg"
+                        android:orientation="horizontal"
+                        android:padding="3dp" />
+
+                    <TextView
+                        android:id="@+id/btn_cp_reset_pos"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/v2_pill_dark"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingLeft="10dp"
+                        android:paddingTop="5dp"
+                        android:paddingRight="10dp"
+                        android:paddingBottom="5dp"
+                        android:text="Alap pozíció"
+                        android:textColor="@color/v2_text_sec"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/v2_sep" />
+
+                <!-- Usage Access Permission Row for strict ZLink-only detection (v3.3) -->
+                <LinearLayout
+                    android:id="@+id/row_usage_perm"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/item_ripple_bg"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:orientation="horizontal"
+                    android:paddingLeft="14dp"
+                    android:paddingTop="8dp"
+                    android:paddingRight="14dp"
+                    android:paddingBottom="8dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_usage_perm"
+                            android:textColor="@color/v2_text"
+                            android:textSize="15sp" />
+
+                        <TextView
+                            android:id="@+id/tv_usage_perm"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_usage_perm_missing"
+                            android:textColor="@color/v2_yellow"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:src="@drawable/ic_chevron_right"
+                        android:tint="#5A5A5E" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/v2_sep" />
+
                 <!-- Overlay Permission Row (#2) -->
                 <LinearLayout
                     android:id="@+id/row_overlay_perm"

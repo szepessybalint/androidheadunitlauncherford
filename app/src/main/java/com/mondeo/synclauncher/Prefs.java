@@ -49,13 +49,21 @@ public final class Prefs {
     private static final String KEY_SMART_ALERTS = "smart_alerts_enabled";
     private static final String KEY_LAST_MAINT_ALERT_DAY = "last_maint_alert_day";
 
-    // v3.2 In-CarPlay Performance HUD Overlay
+    // v3.2 / v3.3 In-CarPlay Performance HUD Overlay
     public static final String CP_HUD_PILL = "pill";
     public static final String CP_HUD_SPLIT = "split";
     public static final String CP_HUD_FULL = "full";
+    public static final String CP_THEME_AUTO = "auto";
+    public static final String CP_THEME_DARK = "dark";
+    public static final String CP_THEME_LIGHT = "light";
     private static final String KEY_CARPLAY_HUD_ENABLED = "carplay_hud_enabled";
     private static final String KEY_CARPLAY_HUD_MODE = "carplay_hud_mode";
     private static final String KEY_CARPLAY_PILL_Y = "carplay_pill_y";
+    private static final String KEY_CARPLAY_HUD_THEME = "carplay_hud_theme";
+    private static final String KEY_CARPLAY_HOME_X = "carplay_home_x";
+    private static final String KEY_CARPLAY_HOME_Y = "carplay_home_y";
+    private static final String KEY_CARPLAY_DATA_X = "carplay_data_x";
+    private static final String KEY_CARPLAY_DATA_Y = "carplay_data_y";
 
     // v3.0 Winter Cranking Battery Health (#15)
     private static final String KEY_LAST_CRANK_MIN_VOLTS = "last_crank_min_volts";
@@ -395,5 +403,57 @@ public final class Prefs {
 
     public static void setCarplayPillY(Context context, int yPx) {
         get(context).edit().putInt(KEY_CARPLAY_PILL_Y, Math.max(0, yPx)).apply();
+    }
+
+    public static String getCarplayHudTheme(Context context) {
+        String val = get(context).getString(KEY_CARPLAY_HUD_THEME, CP_THEME_AUTO);
+        if (CP_THEME_DARK.equals(val) || CP_THEME_LIGHT.equals(val)) {
+            return val;
+        }
+        return CP_THEME_AUTO;
+    }
+
+    public static void setCarplayHudTheme(Context context, String theme) {
+        String clean = (CP_THEME_DARK.equals(theme) || CP_THEME_LIGHT.equals(theme)) ? theme : CP_THEME_AUTO;
+        get(context).edit().putString(KEY_CARPLAY_HUD_THEME, clean).apply();
+    }
+
+    public static int getCarplayHomeX(Context context) {
+        return get(context).getInt(KEY_CARPLAY_HOME_X, -1);
+    }
+
+    public static int getCarplayHomeY(Context context) {
+        return get(context).getInt(KEY_CARPLAY_HOME_Y, -1);
+    }
+
+    public static void setCarplayHomePos(Context context, int xPx, int yPx) {
+        get(context).edit()
+                .putInt(KEY_CARPLAY_HOME_X, Math.max(0, xPx))
+                .putInt(KEY_CARPLAY_HOME_Y, Math.max(0, yPx))
+                .apply();
+    }
+
+    public static int getCarplayDataX(Context context) {
+        return get(context).getInt(KEY_CARPLAY_DATA_X, -1);
+    }
+
+    public static int getCarplayDataY(Context context) {
+        return get(context).getInt(KEY_CARPLAY_DATA_Y, -1);
+    }
+
+    public static void setCarplayDataPos(Context context, int xPx, int yPx) {
+        get(context).edit()
+                .putInt(KEY_CARPLAY_DATA_X, Math.max(0, xPx))
+                .putInt(KEY_CARPLAY_DATA_Y, Math.max(0, yPx))
+                .apply();
+    }
+
+    public static void resetCarplaySlotPositions(Context context) {
+        get(context).edit()
+                .remove(KEY_CARPLAY_HOME_X)
+                .remove(KEY_CARPLAY_HOME_Y)
+                .remove(KEY_CARPLAY_DATA_X)
+                .remove(KEY_CARPLAY_DATA_Y)
+                .apply();
     }
 }

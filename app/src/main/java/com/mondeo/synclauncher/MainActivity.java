@@ -106,6 +106,9 @@ public class MainActivity extends Activity {
     private Switch swHeadlightDim;
     private Switch swSmartAlerts;
     private Switch swCarplayHud;
+    private LinearLayout segCpTheme;
+    private View rowUsagePerm;
+    private TextView tvUsagePerm;
     private View rowOverlayPerm;
     private TextView tvOverlayPerm;
 
@@ -282,6 +285,9 @@ public class MainActivity extends Activity {
         swHeadlightDim = findViewById(R.id.sw_headlight_dim);
         swSmartAlerts = findViewById(R.id.sw_smart_alerts);
         swCarplayHud = findViewById(R.id.sw_carplay_hud);
+        segCpTheme = findViewById(R.id.seg_cp_theme);
+        rowUsagePerm = findViewById(R.id.row_usage_perm);
+        tvUsagePerm = findViewById(R.id.tv_usage_perm);
         rowOverlayPerm = findViewById(R.id.row_overlay_perm);
         tvOverlayPerm = findViewById(R.id.tv_overlay_perm);
 
@@ -792,6 +798,42 @@ public class MainActivity extends Activity {
             });
         }
 
+        if (segCpTheme != null) {
+            String[] cpThemes = {Prefs.CP_THEME_AUTO, Prefs.CP_THEME_DARK, Prefs.CP_THEME_LIGHT};
+            String[] cpLabels = {
+                    getString(R.string.settings_cp_theme_auto),
+                    getString(R.string.settings_cp_theme_dark),
+                    getString(R.string.settings_cp_theme_light)
+            };
+            buildSegmented(segCpTheme, cpThemes, cpLabels, Prefs.getCarplayHudTheme(this), val -> {
+                Prefs.setCarplayHudTheme(this, val);
+                VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+                if (svc != null) svc.refreshCarPlayHudTheme();
+            });
+        }
+
+        View btnCpReset = findViewById(R.id.btn_cp_reset_pos);
+        if (btnCpReset != null) {
+            btnCpReset.setOnClickListener(v -> {
+                VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+                if (svc != null) svc.resetCarPlayHudPositions();
+                else Prefs.resetCarplaySlotPositions(this);
+                Toast.makeText(this, "Oldalsáv dobozok alaphelyzetbe állítva!", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        if (rowUsagePerm != null) {
+            rowUsagePerm.setOnClickListener(v -> {
+                VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
+                if (svc != null) svc.notifyExternalAppLaunching(false);
+                try {
+                    startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
+                } catch (ActivityNotFoundException e) {
+                    safeStart(new Intent(Settings.ACTION_SETTINGS));
+                }
+            });
+        }
+
         if (rowOverlayPerm != null) {
             rowOverlayPerm.setOnClickListener(v -> {
                 VehicleTelemetryService svc = VehicleTelemetryService.getInstance();
@@ -876,6 +918,14 @@ public class MainActivity extends Activity {
                     ? R.string.settings_overlay_perm_ok
                     : R.string.settings_overlay_perm_missing);
             tvOverlayPerm.setTextColor(getColor(canOverlay ? R.color.v2_green : R.color.v2_yellow));
+        }
+
+        if (tvUsagePerm != null) {
+            boolean hasUsage = VehicleTelemetryService.hasUsageStatsPermission(this);
+            tvUsagePerm.setText(hasUsage
+                    ? R.string.settings_usage_perm_ok
+                    : R.string.settings_usage_perm_missing);
+            tvUsagePerm.setTextColor(getColor(hasUsage ? R.color.v2_green : R.color.v2_yellow));
         }
 
         File downloaded = new File(new File(getCacheDir(), "updates"), "update.apk");

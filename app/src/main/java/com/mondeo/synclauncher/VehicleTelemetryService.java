@@ -1,10 +1,14 @@
 package com.mondeo.synclauncher;
 
+import android.app.AppOpsManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.app.usage.UsageEvents;
+import android.app.usage.UsageStats;
+import android.app.usage.UsageStatsManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -13,6 +17,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.Process;
 import android.os.SystemClock;
 
 import java.time.LocalDate;
@@ -121,6 +126,8 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
     private boolean launcherInForeground = false;
     private boolean zlinkBroadcastVisible = false;
     private int externalLaunchKind = EXT_NONE;
+    private String liveForegroundPkg = "";
+    private long lastUsageQueryMs = 0L;
 
     // Live cached values
     private volatile float mcuVolts = Float.NaN;
@@ -217,6 +224,7 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
                 boolean on = intent.getBooleanExtra(EXTRA_HEADLIGHT, false);
                 if (on != headlightsOn) {
                     headlightsOn = on;
+                    if (carPlayHud != null) carPlayHud.setHeadlightsOn(headlightsOn);
                     for (TelemetryListener l : listeners) {
                         l.onHeadlightChanged(headlightsOn);
                     }
@@ -279,6 +287,7 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
             if (Prefs.VEH_SOURCE_DEMO.equals(Prefs.getVehicleSource(VehicleTelemetryService.this))) {
                 updateDemoValues();
             }
+            pollZlinkForegroundVisibility();
             evaluateSmartEngines();
             maybeUpdateNotification();
             if (Prefs.VEH_SOURCE_DEMO.equals(Prefs.getVehicleSource(VehicleTelemetryService.this))
@@ -289,6 +298,92 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
                     ? 100L : 500L);
         }
     };
+
+    public static boolean hasUsageStatsPermission(Context ctx) {
+        try {
+            AppOpsManager appOps = (AppOpsManager) ctx.getSystemService(Context.APP_OPS_SERVICE);
+            if (appOps == null) return false;
+            int mode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                    ? appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.getPackageName())
+                    : appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.getPackageName());
+            return mode == AppOpsManager.MODE_ALLOWED;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static boolean isZlinkPackage(String pkg) {
+        if (pkg == null || pkg.isEmpty()) return false;
+        String lower = pkg.toLowerCase(Locale.ROOT);
+        return lower.contains("zlink") || lower.contains("zjinnova");
+    }
+
+    private void pollZlinkForegroundVisibility() {
+        if (carPlayHud == null || carPlayHud.isPreviewMode()) return;
+        if (!Prefs.isCarplayHudEnabled(this) || !OverlayAlertManager.canDrawOverlays(this)) {
+            if (carPlayHud.isShowing()) carPlayHud.hide();
+            return;
+        }
+        if (launcherInForeground) {
+            if (carPlayHud.isShowing()) carPlayHud.hide();
+            return;
+        }
+
+        if (hasUsageStatsPermission(this)) {
+            try {
+                UsageStatsManager usm = (UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
+                if (usm != null) {
+                    long now = System.currentTimeMillis();
+                    if (lastUsageQueryMs == 0L) {
+                        List<UsageStats> stats = usm.queryUsageStats(
+                                UsageStatsManager.INTERVAL_DAILY, now - 15 * 60_000L, now);
+                        long latest = 0L;
+                        String best = "";
+                        if (stats != null) {
+                            for (UsageStats u : stats) {
+                                if (u.getLastTimeUsed() > latest) {
+                                    latest = u.getLastTimeUsed();
+                                    best = u.getPackageName();
+                                }
+                            }
+                        }
+                        if (!best.isEmpty()) liveForegroundPkg = best;
+                        lastUsageQueryMs = now - 2000L;
+                    } else {
+                        UsageEvents events = usm.queryEvents(lastUsageQueryMs, now);
+                        UsageEvents.Event ev = new UsageEvents.Event();
+                        while (events != null && events.hasNextEvent()) {
+                            events.getNextEvent(ev);
+                            int type = ev.getEventType();
+                            if (type == UsageEvents.Event.MOVE_TO_FOREGROUND
+                                    || (Build.VERSION.SDK_INT >= 29 && type == UsageEvents.Event.ACTIVITY_RESUMED)) {
+                                String p = ev.getPackageName();
+                                if (p != null && !p.isEmpty()) {
+                                    liveForegroundPkg = p;
+                                }
+                            }
+                        }
+                        lastUsageQueryMs = now;
+                    }
+                    // Strictly ONLY show over ZLink — hide immediately over every other app!
+                    if (isZlinkPackage(liveForegroundPkg)) {
+                        if (!carPlayHud.isShowing()) maybeShowCarPlayHud(false);
+                    } else {
+                        if (carPlayHud.isShowing()) carPlayHud.hide();
+                    }
+                    return;
+                }
+            } catch (RuntimeException ignored) {
+            }
+        }
+
+        // Strict fallback without Usage Access: ONLY show on explicit ZLink broadcast or CarPlay slot launch
+        if (zlinkBroadcastVisible || externalLaunchKind == EXT_CARPLAY) {
+            if (!carPlayHud.isShowing()) maybeShowCarPlayHud(false);
+        } else if (carPlayHud.isShowing()) {
+            carPlayHud.hide();
+        }
+    }
 
     public static VehicleTelemetryService getInstance() {
         return instance;
@@ -476,8 +571,10 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
 
     public void onLauncherStopped() {
         launcherInForeground = false;
-        // Show CarPlay HUD if user launched ZLink, ZLink broadcast active, or ZLink auto-popped on boot (EXT_NONE)
-        if (externalLaunchKind == EXT_CARPLAY || externalLaunchKind == EXT_NONE || zlinkBroadcastVisible) {
+        // Strictly ZLink-only: never pop up over arbitrary non-ZLink apps (EXT_NONE)
+        if (hasUsageStatsPermission(this)) {
+            pollZlinkForegroundVisibility();
+        } else if (externalLaunchKind == EXT_CARPLAY || zlinkBroadcastVisible) {
             maybeShowCarPlayHud(false);
         } else if (carPlayHud != null) {
             carPlayHud.hide();
@@ -488,14 +585,30 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
     public void onCarPlayHudSettingChanged() {
         if (!Prefs.isCarplayHudEnabled(this)) {
             if (carPlayHud != null) carPlayHud.hide();
-        } else if (!launcherInForeground && (externalLaunchKind == EXT_CARPLAY || zlinkBroadcastVisible)) {
-            maybeShowCarPlayHud(false);
+        } else {
+            pollZlinkForegroundVisibility();
+        }
+    }
+
+    public void refreshCarPlayHudTheme() {
+        if (carPlayHud != null) {
+            carPlayHud.setHeadlightsOn(headlightsOn);
+            carPlayHud.refreshTheme();
+        }
+    }
+
+    public void resetCarPlayHudPositions() {
+        if (carPlayHud != null) {
+            carPlayHud.resetPositions();
+        } else {
+            Prefs.resetCarplaySlotPositions(this);
         }
     }
 
     public void showCarPlayHudPreview() {
         if (carPlayHud != null) {
-            carPlayHud.show(Prefs.CP_HUD_SPLIT, true);
+            carPlayHud.setHeadlightsOn(headlightsOn);
+            carPlayHud.showSidebar(true, Prefs.CP_HUD_SPLIT);
         }
     }
 
@@ -503,7 +616,8 @@ public class VehicleTelemetryService extends Service implements QfMcuBridge.List
         if (carPlayHud == null) return;
         if (!asPreview && !Prefs.isCarplayHudEnabled(this)) return;
         if (!OverlayAlertManager.canDrawOverlays(this)) return;
-        carPlayHud.show(asPreview ? Prefs.CP_HUD_SPLIT : null, asPreview);
+        carPlayHud.setHeadlightsOn(headlightsOn);
+        carPlayHud.showSidebar(asPreview, asPreview ? Prefs.CP_HUD_SPLIT : Prefs.CP_HUD_PILL);
     }
 
     public void setHealthTestFastRail(boolean active) {
